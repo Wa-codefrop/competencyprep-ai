@@ -1,3 +1,4 @@
+import { placementOpenapiPaths } from './placement/openapi.js';
 import { evaluationOpenapiPaths } from './assessments/evaluation-openapi.js';
 import { revisionOpenapiPaths } from './revision/openapi.js';
 import { aiOpenapiPaths } from './ai/openapi.js';
@@ -62,6 +63,7 @@ export const openapi = {
     ...checkpointSessionOpenapiPaths,
     ...evaluationOpenapiPaths,
     ...revisionOpenapiPaths,
+    ...placementOpenapiPaths,
     '/health': {
       get: {
         security: [],

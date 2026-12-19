@@ -1,3 +1,5 @@
+import { placementRoutes } from './placement/routes.js';
+import type { placementService } from './placement/service.js';
 import {
   assessmentRemediationRoutes,
   type assessmentRemediationService,
@@ -70,6 +72,7 @@ type Dependencies = {
   roadmaps?: RoadmapService;
   memory?: MemoryService;
   revisionGenerations?: ReturnType<typeof revisionGenerationService>;
+  placement?: ReturnType<typeof placementService>;
   revision?: ReturnType<typeof revisionService>;
   mistakes?: ReturnType<typeof mistakeService>;
   mentor?: MentorService;
@@ -94,6 +97,7 @@ export function createApp({
   roadmaps,
   memory,
   revision,
+  placement,
   revisionGenerations,
   mistakes,
   mentor,
@@ -220,6 +224,7 @@ export function createApp({
   if (memory) protectedApi.use(memoryRoutes(memory));
   if (revisionGenerations) protectedApi.use(revisionGenerationRoutes(revisionGenerations));
   if (revision) protectedApi.use(revisionRoutes(revision));
+  if (placement) protectedApi.use(placementRoutes(placement));
   if (mistakes) protectedApi.use(mistakeRoutes(mistakes));
   if (mentor) protectedApi.use(mentorRoutes(mentor));
   if (assessmentBanks) protectedApi.use(assessmentBankRoutes(assessmentBanks));

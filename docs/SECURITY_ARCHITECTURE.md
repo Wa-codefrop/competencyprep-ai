@@ -235,3 +235,9 @@ pending. This supersedes earlier statements that all generation is unimplemented
 
 
 REVISION_SOURCE_INTEGRATION covers fixed owner-scoped mentor and written feedback readers, the existing revision transaction for copied notes, and objective-only rapid-fire attempt assembly with server-side keys.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

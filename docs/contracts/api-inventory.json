@@ -3191,6 +3191,144 @@
       "audit": "private content-free operation receipt for mutations",
       "idempotency": true,
       "status": "design-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/placement-sessions",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": false,
+      "status": "design-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placement-sessions",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/placement-sessions/{id}",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": false,
+      "status": "design-only"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/placement-sessions/{id}",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placement-sessions/{id}/submit",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/placement-sessions/{id}/feedback",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PlacementSessionRequest",
+      "responseSchema": "PlacementSessionResponse",
+      "validation": "Strict owner interview settings, UUID, issued text responses, revisions and feedback consent. Backend owns provider and evaluation provenance.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "private content-free operation receipt for mutations",
+      "idempotency": true,
+      "status": "design-only"
     }
   ]
 }

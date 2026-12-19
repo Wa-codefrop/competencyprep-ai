@@ -1,3 +1,5 @@
+import { placementRepository } from './placement/repository.js';
+import { placementService } from './placement/service.js';
 import { assessmentRemediationService } from './assessments/remediation.js';
 import { practiceEvaluationService } from './assessments/practice-evaluation.js';
 import { assessmentContentService } from './assessments/content-service.js';
@@ -231,6 +233,7 @@ export function firebaseServices(config: AppConfig) {
         moderation: promptExams.moderation,
       }),
     ),
+    placement: placementService(placementRepository(db), jobs),
     revisionGenerations: revisionGenerationService(revisionRepository(db), jobs),
     mistakes: mistakeService(
       mistakeRepository(db),

@@ -100,6 +100,22 @@ const server = createServer(async (req, res) => {
             })),
           },
     );
+  } else if (prompt.startsWith('PLACEMENT_FEEDBACK_V1')) {
+    const dimensions = [
+      'Technical correctness',
+      'Communication',
+      'Reasoning',
+      'Clarity',
+      'Completeness',
+      'Confidence cues',
+    ];
+    text = JSON.stringify({
+      observations: dimensions.map((dimension) => ({
+        dimension,
+        comment: 'Explain the join grain and test customers without orders.',
+      })),
+      improvements: ['Practise the zero-order case.'],
+    });
   } else if (prompt.startsWith('REVISION_GENERATION_V1')) {
     if (body.max_tokens !== 6000 || body.temperature !== 0) {
       res.writeHead(400).end('{}');

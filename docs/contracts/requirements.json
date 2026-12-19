@@ -888,11 +888,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/AI_CONTEXT_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/PLACEMENT_PREPARATION.md",
+      "implementation": "apps/api/src/placement/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §14; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M06_PLACEMENT_CHECKS.md",
+      "status": "Implemented in M06 and locally verified with a versioned authored bank, private interviews and consented structured synthetic-provider feedback. Exact current-head required CI and live evaluation remain separate verification gates."
     },
     {
       "id": "SR-15",
@@ -3145,11 +3145,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/AI_CONTEXT_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/PLACEMENT_PREPARATION.md",
+      "implementation": "apps/api/src/placement/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for placement and technical interview coaching",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M06_PLACEMENT_CHECKS.md",
+      "status": "Implemented in M06 and locally verified with a versioned authored bank, private interviews and consented structured synthetic-provider feedback. Exact current-head required CI and live evaluation remain separate verification gates."
     },
     {
       "id": "FR-013",

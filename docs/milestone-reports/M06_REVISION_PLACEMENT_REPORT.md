@@ -68,3 +68,9 @@ notes and topic-focused rapid-fire. See REVISION_SOURCE_INTEGRATION and
 M06_REVISION_SOURCE_CHECKS. The generation checkpoint cf7bf4c passed both push and PR CI.
 ADR-012 records autonomous continuation through milestones with verification gates.
 Placement interviews, personal analytics and remaining reminders stay in M06 scope.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

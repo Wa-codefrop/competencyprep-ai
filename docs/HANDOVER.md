@@ -297,3 +297,9 @@ develop CI verification. Do not request keys/budget now. M04 stays In Progress w
 completion tag; main remains the verified M03 release. Earlier live-key-before-M05
 instructions are superseded by this explicit owner workflow exception. All assessment
 features/security and eventual live-provider/production gates remain required.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

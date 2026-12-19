@@ -95,17 +95,19 @@
     "M06-GENERATION-SECURITY-TESTS",
     "M06-GENERATION-CHECKPOINT-PUBLISH",
     "M06-FORMATIVE-WRITTEN-INTEGRATION-LOCAL",
-    "M06-RAPID-FIRE-LOCAL"
+    "M06-RAPID-FIRE-LOCAL",
+    "M06-REVISION-SOURCES-CHECKPOINT-PUBLISH",
+    "M06-PLACEMENT-LOCAL",
+    "M06-PLACEMENT-SECURITY-TESTS"
   ],
   "inProgressTaskIds": [
-    "M06-REVISION-SOURCES-CHECKPOINT-PUBLISH"
+    "M06-PLACEMENT-CHECKPOINT-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
     "M04-CLOSE",
     "M05-GRADING-CALIBRATION",
     "M05-CLOSE",
-    "M06-PLACEMENT",
     "M06-PERSONAL-ANALYTICS",
     "M06-REMAINING-REMINDERS",
     "M06-CLOSE"
@@ -113,18 +115,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M06_REVISION_SOURCE_CHECKS.md",
-    "scope": "734 unique application cases. The full run passed 713 backend and 20 Chromium. A final 48-case focused rerun covered the additional ownership and replay case.",
+    "report": "docs/test-reports/M06_PLACEMENT_CHECKS.md",
+    "scope": "743 unique application cases: full 719 backend and 21 Chromium, plus three focused placement contract cases.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "cf7bf4c63189d3d68bfe47c687804c972d8c2141",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50507431781"
+    "commit": "83b7a73c062fadee2a1edc5fc970a6f41afb66cb",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50512863579"
   },
   "previousVerifiedCommit": "b36c355244faba977eb032310a5cbb4181170e85",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Generated-material checkpoint cf7bf4c exact remote tree 7569a7c632026a72172e225ecb740c61ebfd5fb7 and CI runs 50507427067 and 50507431781 verified. Revision sources and rapid-fire are the next checkpoint on draft PR18.",
+  "githubSynchronizationStatus": "Revision checkpoint 83b7a73, exact remote tree 3ad9538bbbc504ad4989a9dfe5671fcacfa1c100, push CI 50512858645 and PR CI 50512863579 verified. Placement local acceptance passed and is the next checkpoint on draft PR18.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -155,8 +157,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify revision-source checkpoint publication, then continue placement interviews, analytics and remaining reminder integrations under ADR-012.",
-  "lastUpdateTimestamp": "2026-12-19T16:43:40.675987+00:00",
+  "recommendedNextAction": "Verify placement checkpoint publication, then continue personal analytics and remaining M06 reminder categories under ADR-012.",
+  "lastUpdateTimestamp": "2026-12-19T16:55:48.296304+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -177,7 +179,8 @@
     "M06 first local revision checkpoint: owner-private manual flashcards/notes/personal misconceptions, organization/search/bookmarks/plain-text export/edit/delete, daily civil-date adaptive self-review with content-free history and opt-in on-demand deduplicated revision reminders.687 app cases pass; generated/trusted-mistake/placement/analytics remainder stays pending.",
     "M06 objective assessment-recorded notebook: own submitted practice/mock/diagnostic/checkpoint imports, immutable original source/version/answer history, private correction notes/bookmarks/search, saved cancellable retries with backend exact-set grading and limited recorded-miss priorities.710 app cases pass; original assessment/M03 evidence unchanged; remaining M06 scope stays pending.",
     "M06 generated saved-source cards/topic summaries: explicit selected-provider consent, minimized context, shared AI jobs/Part B fence, strict bounded drafts with server source/provider/model/prompt provenance and atomic selected owner review into new editable AI-assisted materials.726 app cases pass; draft/cache retention is explicit. Live model quality and remaining M06 scope remain unverified.",
-    "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus."
+    "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus.",
+    "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

@@ -50,3 +50,9 @@ their incomplete scope; full M06 release gates are unchanged.
 
 
 The revision source checkpoint extends item 3 with mentor formative imports, written feedback notes and topic-focused rapid-fire from reviewed banks. See REVISION_SOURCE_INTEGRATION. Items 5 and 6 and remaining reminder integrations still require implementation.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

@@ -33,3 +33,4 @@ export * from './revision.js';
 export * from './mistakes.js';
 export * from './revision-generation.js';
 export * from './revision-feedback.js';
+export * from './placement.js';

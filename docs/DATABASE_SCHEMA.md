@@ -243,3 +243,9 @@ pending. This supersedes earlier statements that all generation is unimplemented
 
 
 REVISION_SOURCE_INTEGRATION extends existing assessmentMistakes with mentor formative provenance and studyMaterials with provenance for assessment feedback. Rapid-fire uses the existing assessment attempt store.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

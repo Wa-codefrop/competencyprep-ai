@@ -1,39 +1,20 @@
-# Current status — 2026-12-07
+# Current status
 
-M05 local implementation and acceptance are complete and merged into develop. Its
-release closure remains In Progress: ADR-010 defers live Claude/Gemini verification and
-M04 closure, and the source human calibration pilot remains unexecuted. M00–M03 remain
-verified Complete. Main/completion tags stay M03; no paid activation/deployment or M06 start.
+M06 development continues under ADR-011 and ADR-012. Draft PR18 targets develop. The
+generated-material checkpoint cf7bf4c passed push CI 50507427067 and PR CI 50507431781
+at remote tree 7569a7c632026a72172e225ecb740c61ebfd5fb7. The last verified release is M03.
+M04 and M05 still need their live provider and independent human calibration evidence.
 
-Implemented: trusted practical/human evaluations; atomic M03 objective/practical/repeat-
-revision receipts with stricter checkpoint gates; corrective mentor and approval-based
-roadmap proposals; historical100 mocks with configurable practice penalties; diagnostics
-and written-practice feedback; separate NSCT Part B writing/AI locks/two evaluations/private
-moderation sampling/assessor review; question proposals/reports and accessible exam/history
-UI. Code/evidence formatting is preserved. Publishers supply reviewed content; no synthetic
-production bank is fabricated. ASSESSMENT_EVALUATION and NSCT_PROMPT_EXAMS define limits.
+The verified revision checkpoint adds submitted mentor mistake imports, source-linked
+written feedback notes and objective rapid-fire papers from reviewed banks. Weak-topic
+practice priorities can start a round tied to the same curriculum version. The existing
+grading and evidence stores remain authoritative. See REVISION_SOURCE_INTEGRATION
+and M06_REVISION_SOURCE_CHECKS. Revision checkpoint 83b7a73 passed exact push and PR CI.
 
-665 unique local cases passed:649 unit/API/Firebase cases and16 Chromium journeys. The
-full16-journey regression passed; the final affected M05 journeys passed again after the
-last UI changes. Global lines98.96% /branches96.33%; every new security/business module
-exceeds90% branches. Builds, strict test typing, lint/format, foundation/guards/artifacts,
-secrets and high-severity audit pass. Existing14 moderate tooling advisories and known
-bundle/compiler warnings remain. Read M05_FINAL_ENGINE_CHECKS for exact run scope.
+Personal analytics and the remaining reminder categories are the next M06 work. Full milestone completion requires the documented verification gates.
 
-New canonical map-order digests apply only to new M05 records; existing attempt hashes
-and opaque M03 map identifiers remain intact. Screenshots/logs use ignored synthetic QA
-artifacts. No app/package edits during browser QA; private dev records/services preserved.
 
-Implementation checkpoint3f9f7ab1abf545c91ee3274a1d28ae24e19454ac is published with
-matching remote tree c8a5efc2a856f0f86e34a95c8ecd48c6608e7f32. Push CI47700277669
-and PR CI47700283033 passed; CI reran all649 backend cases and16 browser journeys.
-PR16 merged as48c2bf7ac8926faf7b501636a1ec698745016fd9; matching tested tree
-885045fc8e05ec3938a1ec691105353de2e4f2bc and develop CI47881634695 passed all665 cases.
-The milestone/05-calibration follow-up adds a dependency-free offline comparison tool,
-anonymous worksheet and17 passing tool tests. It compares each judge/human pair against
-source targets, rejects malformed/private-content input and never certifies authenticity
-or closure. See ASSESSMENT_CALIBRATION and M05_CALIBRATION_TOOL_CHECKS. Inspect current
-GitHub head/checks for this follow-up's protected integration; GitHub is authoritative.
-Main/develop retain zero external approvals, admin enforcement and required foundation.
-No M05 completion tag substitutes for live quality/human calibration or locked-client,
-cloud/privacy/restore/load proof. Continue without requesting keys until the owner is ready.
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

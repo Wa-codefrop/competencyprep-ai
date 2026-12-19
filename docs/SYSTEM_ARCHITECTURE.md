@@ -80,3 +80,27 @@ exam UI, corrective roadmap proposals and separate Part B phase/evaluation/moder
 The original reference-only statements above are historical. Source-backed definitions
 and server policies remain authoritative. M04 live proof and source human calibration
 are unexecuted; no deployment, next-milestone start or completed release is implied.
+
+
+M06 first checkpoint (ADR-011): revision/policy/repository/service/routes back the private
+manual flashcard/note/personal-mistake editor, daily recall queue, immutable self-reported
+history and opt-in on-demand in-app revision reminders. Civil-date scheduling is separate
+from trusted M03 policy/evidence; ratings cannot grant mastery. REVISION_CENTER describes
+actual endpoints/storage/bounds. Placement, personal analytics, generated material and
+trusted assessment-mistake imports remain unimplemented M06 scope.
+
+
+M06 objective-mistake checkpoint: revision/mistake-sources uses the existing owned
+submitted assessment services and pinned curriculum. Dedicated policy/repository/service/
+routes separate original snapshots, personal annotations and new retry histories.
+Topic priorities derive only from imported misses, explicitly not full-question accuracy
+or mastery. Original M03/assessment stores stay read-only. See MISTAKE_NOTEBOOK.
+
+
+M06 generated-material update (2026-12-19): GENERATED_REVISION_MATERIALS.md describes the implemented saved-source card/summary workflow,
+selected-provider consent/quotas/Part B fence, strict bounded output, private retained
+drafts and atomic owner review into new AI-assisted materials. Source revisions, origin
+and server provider/model/prompt provenance are preserved; no scores or M03 evidence
+are written. Deleting a material does not erase retained drafts/job output. Direct
+curriculum/assessment/mentor/file generation sources and full lifecycle erasure remain
+pending. This supersedes earlier statements that all generation is unimplemented.

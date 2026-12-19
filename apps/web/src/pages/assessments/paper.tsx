@@ -81,6 +81,7 @@ export function AssessmentAttemptPage() {
           </p>
           {kind === 'practice' && <PracticeComparison id={id} />}
           <h2>Objective results</h2>
+          <MistakeImport source={{ kind: kind === 'checkpoint' ? 'checkpoint' : 'practice', id }} />
           <p>
             {view.result!.objective.percentage ?? 'Not scored'}% · {view.result!.objective.correct}{' '}
             correct · {view.result!.objective.incorrect} incorrect ·{' '}
@@ -457,3 +458,4 @@ function PracticeComparison({ id }: { id: string }) {
     </section>
   );
 }
+import { MistakeImport } from '../revision/mistake-import';

@@ -184,4 +184,14 @@ test('prompt phase preserves exact autosaved text and denies AI features until s
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.reload();
   await expect(page.getByText('100/100 · Distinguished', { exact: true })).toBeVisible();
+  await page.getByText(/^Evaluation 1 evidence/).click();
+  await page.getByRole('button', { name: 'Save feedback to revision', exact: true }).click();
+  await page.getByRole('link', { name: 'Open study materials', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Prompt writing feedback', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/Assessment feedback note.*ai-assisted/)).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'View original feedback', exact: true }),
+  ).toHaveAttribute('href', new URL(url).pathname);
 });

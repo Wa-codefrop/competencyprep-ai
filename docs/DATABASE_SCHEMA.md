@@ -196,3 +196,56 @@ requires a matching own source/topic and never applies itself without normal app
 Retention/account erasure and production index/IAM verification remain later release gates;
 local limits are not a complete retention policy. An audit record identifies actions and
 opaque references without answers, private documents, conversations or credentials.
+
+
+## Actual M06 revision storage
+
+Below users/{encodedUid}: studyMaterials holds current private student-authored content
+(300 active bound); private/revisionWorkspace holds validated counters/settings/timezone/
+consent/reminder state. revisionOperations stores content-free UUID acknowledgments/input
+digests (20,000 successful retained operations/account). revisionHistory stores immutable
+self-reported dates/ratings/policy and resource revision (1,000 reviews/card), never text
+or mastery evidence. revisionNotifications retains the newest30 due-date/count/read
+records; dedup is one civil date with a20-hour global owner frequency fence.
+
+Materials/history use document-ID pagination; notification createdAt descending is a
+single-field index. The bounded material query intentionally caps301 reads and rejects
+overflow. No new composite index or cloud application was performed. Delete removes
+current note/card text and releases its active slot; history/receipts contain no copies
+of text and remain immutable. Account erasure/cloud retention is not implemented here.
+Full field/transaction/limit rules are in REVISION_CENTER.md.
+
+
+## Actual M06 mistake notebook storage
+
+Below users/{encodedUid}: assessmentMistakes stores the immutable pinned original
+source/question/selected/correct/explanation snapshot with its canonical digest, plus
+separate personal annotation/revision and backend retry statistics. Source occurrence
+UUIDs bind source kind/ID/question/version and deduplicate imports. Original assessment
+collections and M03 evidence are never written by this service.
+
+private/mistakeWorkspace atomically bounds1,000 imported occurrences,5,000 saved retries,
+20,000 successful content-free operation receipts and one active retry. mistakePractice
+stores pinned issued questions and immutable submitted results or cancellation metadata;
+mistakeOperations stores only digest/acknowledgement, never source/note text. Lists use
+document-ID pages with30 records; bounded search reads at most1,001 and rejects overflow.
+No cloud index application, account erasure or historical notebook deletion was enabled.
+Full schema/provenance/lifecycle/retention limits:MISTAKE_NOTEBOOK.md.
+
+
+M06 generated-material update (2026-12-19): GENERATED_REVISION_MATERIALS.md describes the implemented saved-source card/summary workflow,
+selected-provider consent/quotas/Part B fence, strict bounded output, private retained
+drafts and atomic owner review into new AI-assisted materials. Source revisions, origin
+and server provider/model/prompt provenance are preserved; no scores or M03 evidence
+are written. Deleting a material does not erase retained drafts/job output. Direct
+curriculum/assessment/mentor/file generation sources and full lifecycle erasure remain
+pending. This supersedes earlier statements that all generation is unimplemented.
+
+
+REVISION_SOURCE_INTEGRATION extends existing assessmentMistakes with mentor formative provenance and studyMaterials with provenance for assessment feedback. Rapid-fire uses the existing assessment attempt store.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

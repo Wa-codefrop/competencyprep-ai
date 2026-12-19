@@ -87,15 +87,27 @@ test('mentor teaches all five stages, safely renders content, withholds keys and
   await expect(page.getByRole('heading', { name: 'Try it yourself', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Try it yourself', exact: true })).toBeVisible();
-  for (const group of await page.locator('.mentor-question').all())
-    await group.getByRole('radio', { name: 'First arrival', exact: true }).check();
+  const groups = await page.locator('.mentor-question').all();
+  for (const [index, group] of groups.entries())
+    await group
+      .getByRole('radio', { name: index === 0 ? 'Last arrival' : 'First arrival', exact: true })
+      .check();
   await page
     .getByRole('textbox', { name: 'Describe a queue example and its boundary case.', exact: true })
     .fill('First arrival is served first; the empty queue is a boundary case.');
   await page.getByRole('button', { name: 'Submit checkpoint', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: '3 of 3 scenario answers correct', exact: true }),
+    page.getByRole('heading', { name: '2 of 3 scenario answers correct', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Add missed questions to notebook', exact: true }).click();
+  await expect(page.getByText(/Missed objective questions are available/)).toBeVisible();
+  await page.getByRole('link', { name: 'Open mistake notebook', exact: true }).click();
+  await expect(
+    page.getByRole('article').filter({
+      has: page.getByRole('link', { name: 'Review original mentor lesson', exact: true }),
+    }),
+  ).toHaveCount(1);
+  await page.getByRole('link', { name: 'Review original mentor lesson', exact: true }).click();
   await page.getByRole('button', { name: 'Feedback on my practical answer', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Synthetic stage 6', exact: true })).toBeVisible();
   expect(await page.evaluate(() => 'mentorUnsafe' in window)).toBe(false);
@@ -124,7 +136,7 @@ test('mentor teaches all five stages, safely renders content, withholds keys and
   await page.screenshot({ path: '.local/qa/m04-mentor-mobile-viewport.png' });
   await page.goto(savedUrl);
   await expect(
-    page.getByRole('heading', { name: '3 of 3 scenario answers correct', exact: true }),
+    page.getByRole('heading', { name: '2 of 3 scenario answers correct', exact: true }),
   ).toBeVisible();
 });
 test('mentor keeps saved lessons during provider outage, records reports and clears conversation on consent withdrawal/deletion', async ({

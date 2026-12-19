@@ -95,6 +95,14 @@ export function Workspace() {
             <BookOpen size={20} aria-hidden="true" />
             Learning memory
           </NavLink>
+          <NavLink to="/revision">
+            <BookOpen size={20} aria-hidden="true" />
+            Revision center
+          </NavLink>
+          <NavLink to="/placement">
+            <UserRound size={20} aria-hidden="true" />
+            Placement preparation
+          </NavLink>
         </nav>
         <div className="sidebar-note">
           <BookOpen size={24} aria-hidden="true" />

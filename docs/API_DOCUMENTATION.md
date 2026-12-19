@@ -261,3 +261,24 @@ AI requests may return423 WRITING_AI_LOCKED. Writing issuance can return409 AI_R
 No model, API key, URL, owner override, arbitrary timer, grades or mastery flag can be supplied
 through student evaluation/start inputs. Assessment job/day/token and writing/save/record
 limits are documented in ASSESSMENT_EVALUATION. No paid/live call was made during development.
+
+
+## Actual M06 revision checkpoint
+
+REVISION_CENTER.md and runtime revision/openapi.ts describe /study-materials CRUD,
+/revision queue/review, /revision-history, /me/revision-settings and /revision-reminders.
+/notifications now exposes own revision notifications and read:true updates. Material
+mutations require UUID Idempotency-Key plus expectedRevision for changes, and return
+content-free acknowledgements; GET reads current text. Ratings remain self-report and
+never write mastery. Original design-only /flashcards and /notes paths are not exposed;
+the implemented combined material API includes kind filters. Broader M06 remains open.
+
+
+## Actual M06 assessment-recorded mistakes
+
+MISTAKE_NOTEBOOK and runtime revision/openapi.ts document /mistake-imports, /mistakes,
+/mistake-priorities and /mistake-practice start/active/history/detail/submit/cancel.
+Imports accept only an owned saved source reference; no client question/key/grade.
+Each mutation requires a UUID key; annotation/submit/cancel also fence expectedRevision.
+Retries are separate known-question practice, not new official exams or mastery receipts.
+Source scores/keys/evaluations remain immutable; source IDs are preserved exactly.

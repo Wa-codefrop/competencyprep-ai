@@ -48,7 +48,7 @@ export const attemptOpenapiPaths = {
     post: {
       summary: 'Issue one owner-bound version-pinned practice attempt; verified email required',
       description:
-        'UUID is the attempt ID within this owner. Generic practice settings are bounded; NSCT Part A practice fixes 120 minutes/no negative marking and excludes Part B. A maximum of one active and 100 saved attempts per owner. Replay preserves the paper and deadline.',
+        'UUID is the attempt ID within this owner. Rapid-fire issues one to ten objective questions at one minute per question, optionally pinned to a curriculum topic. Generic practice settings are bounded. NSCT Part A practice fixes 120 minutes/no negative marking and excludes Part B. A maximum of one active and 100 saved attempts per owner. Replay preserves the paper and deadline.',
       parameters: [key],
       requestBody: body(z.toJSONSchema(attemptCreateSchema)),
       responses: { '201': response, '200': response, ...errors },

@@ -1675,3 +1675,32 @@ nav a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Revision workspace: flexible controls and preserved personal material text. */
+.revision-tabs {
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.revision-form {
+  display: grid;
+  gap: 1rem;
+}
+.revision-filters {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.revision-material {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.revision-material .stack-actions {
+  flex-wrap: wrap;
+}
+.revision-notification {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+.revision-reminder-check {
+  margin-top: 1rem;
+}

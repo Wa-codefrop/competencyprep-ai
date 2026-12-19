@@ -633,6 +633,57 @@ describe('assessment AI budgets, provenance, reporting and diagnostics', () => {
 });
 
 describe('M05 HTTP and failure-path regression', () => {
+  it('copies only owned saved rubric explanations through the revision API and preserves results on replay', async () => {
+    const t = await fixture(),
+      other = await fixture(),
+      id = await t.session();
+    const auth = { type: 'bearer' as const },
+      key = randomUUID();
+    const item = t.f.material.practical[0]!.question.id;
+    const source = { kind: 'checkpoint', id, item };
+    const save = (app: typeof t.api, body: object, operation: string = key) =>
+      request(app)
+        .post('/api/v1/revision-feedback')
+        .auth('synthetic', auth)
+        .set('Idempotency-Key', operation)
+        .send(body);
+    await save(t.api, source).expect(404);
+    await request(t.api)
+      .post(`/api/v1/checkpoint-sessions/${id}/evaluate`)
+      .auth('synthetic', auth)
+      .set('Idempotency-Key', randomUUID())
+      .send({ aiConsent: true })
+      .expect(200);
+    const good = await save(t.api, source).expect(201);
+    const replay = await save(t.api, source).expect(201);
+    expect(replay.body.data).toEqual(good.body.data);
+    await save(t.api, { ...source, providerId: 'forged' }).expect(400);
+    await save(other.api, source, randomUUID()).expect(404);
+    const note = (
+      await request(t.api)
+        .get(`/api/v1/study-materials/${good.body.data.id}`)
+        .auth('synthetic', auth)
+        .expect(200)
+    ).body.data;
+    expect(note).toMatchObject({
+      origin: 'assessment-feedback',
+      kind: 'note',
+      feedback: { assistance: 'ai-assisted', source },
+    });
+    expect(note.body).toContain('Synthetic rubric evidence');
+    expect(note.body).not.toContain('score');
+    expect((await t.evaluator.get(t.uid, id)).evaluations[0].evaluation.evaluationId).toBe(
+      note.feedback.evaluationId,
+    );
+    const receipt = await db
+      .collection('users')
+      .doc(t.uid)
+      .collection('revisionOperations')
+      .doc(key)
+      .get();
+    expect(JSON.stringify(receipt.data())).not.toContain('Synthetic rubric evidence');
+  });
+
   it('exposes protected evaluation, writing, reports and diagnostic routes without granting a score setter', async () => {
     const t = await fixture(),
       auth = { type: 'bearer' as const },

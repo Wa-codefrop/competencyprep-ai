@@ -1,3 +1,115 @@
+# Active M06 revision source handover
+
+Read AGENTS and ADR-012 for the owner's continuous progression instruction. The draft
+PR18 generation checkpoint cf7bf4c was verified by CI 50507427067 and 50507431781.
+Current scope and retention are in REVISION_SOURCE_INTEGRATION. M06_REVISION_SOURCE_CHECKS
+records the full emulator and Chromium results and focused verification.
+
+Resume with current PR and required CI status. Next implementation work is the placement
+question bank and text interview workflow, followed by analytics and reminder categories.
+Keep the original full brief and external calibration gates in view. Existing user
+development services and data remain independent from isolated synthetic QA.
+
+## Previous checkpoint
+
+# Active M06 generation handover — 2026-12-19
+
+Prior notebook implementation5acb1a4 exact remote treef6cdcf5 and required push/PR
+CI48411120535/48411131108 are verified. The owner-renamed canonical repository is
+Wa-codefrop/competencyprep-ai; old URLs/origin redirect. Existing draft PR18 remains open
+on milestone/06-revision-placement against develop39da9cf. Main code/release tags stay M03. Remote main36cf96c adds an owner README-only PR19
+above55b20cf; preserve it. Develop remains39da9cf. No README change is part of this PR.
+
+Read GENERATED_REVISION_MATERIALS, M06_IMPLEMENTATION_PLAN and state/CURRENT_STATUS.
+New contracts, revision generation-service/routes and Generations UI support saved-owner
+source cards/summaries, explicit consent, shared aiJobs/Part B gate, retained proposals
+and one-time atomic selected application into AI-assisted materials. Source changes fail
+closed; origin/provenance survive edits/exports; no assessed evidence writes. Draft/cache
+retention is explicit before consent; deletion is not whole-account erasure. Direct
+curriculum/assessment/mentor/file sources remain future integration.
+
+Final local acceptance passes726 unique app cases (706 backend across39 files +20
+Chromium), including full regressions and generated-material mobile/dark/axe/safe text/
+selected review/retention/origin/export. Global branches96.57%; new generation service/
+routes/contracts100%, combined revision repository97.59%. Read M06_GENERATION_CHECKS.
+Build/type/lint/format/strict typing/foundation/guards/secrets/high audit pass;14 existing
+moderate tooling advisories remain. Finish staged/publication/exact new-head CI gates. No app/package edits during browser runs. QA ports9299/8280/9399,
+5183/3101/8181; preserve user dev services. Logs under /tmp/m06-gen-*. Never print raw
+Firebase logs, credentials or private dev data. New browser journeys use synthetic local
+provider/credentials only. ADR-010/011 defer live evaluation; do not ask for keys again.
+No deployment, partial tag, merge of draft PR18, M07 start or main promotion.
+
+## Earlier checkpoint handover (historical; inspect current GitHub metadata)
+
+# Active M06 objective-mistake handover — 2026-12-10
+
+Read AGENTS/ADR-011, state/CURRENT_STATUS/NEXT_ACTIONS, M06_IMPLEMENTATION_PLAN,
+MISTAKE_NOTEBOOK and M06_MISTAKE_NOTEBOOK_CHECKS. The original M06 revision checkpoint
+3d3a39d exact remote/tree and push/PR CI48395778724/48395894606 are verified in draft
+PR18; same milestone branch continues. Do not ask for progression approval or keys.
+
+New actual modules: revision/mistake-policy/sources/repository/service/routes plus shared
+contracts/mistakes and revision notebook/practice/import UI. Source adapters use original
+validated owner services, exact pinned curriculum and real submitted objective outcomes.
+Original grades/evidence stay immutable; personal annotations and new practice results
+are separate, never M03 mastery. Only practice/checkpoint objective imports are supported;
+mentor formative/written feedback is not misrepresented as objective errors.
+
+Final local acceptance:710 app cases (691 backend across37 files +19 browser journeys),
+plus17 separate retained offline calibration tests. Global lines99%/branches96.56%;
+new mistake policy/sources/service/routes/contracts100%, repository98.59% branches.
+Build/type/lint/format/strict test typing/foundation/negative/artifact/secrets/high audit
+pass;14 existing moderate tooling advisories and known build warnings remain. No deps.
+
+Logs:/tmp/m06-mistakes-acceptance3.log (691 backend+18 browser regression passes),
+/tmp/m06-mistakes-browser4.log (final affected notebook pass,14.4s). Test role-based
+textbox selection fixes getByLabel failing when a reloaded textarea contains saved
+text. Draft persistence/stale-save rejection/reload are asserted; no timeout/assertion
+weakening. Screenshot .local/diagnostics/screenshots/m06-mistakes-mobile-dark.png was
+viewed; all synthetic/ignored. No app/package source changed during Chromium QA.
+
+Finish reviewed staged/secrets/commit/push/exact remote SHA/tree and required push/PR
+CI on existing draft PR18. Inspect current GitHub refs/checks before redoing publication.
+Then remaining generated/formative/written/rapid-fire/placement/analytics work. QA ports
+9299/8280/9399 and5183/3101/8181 remain isolated; preserve dev services/data. M04/M05
+external sign-off stays deferred; no M06 completion tag, deployment or M07 start.
+
+## Earlier checkpoint handover (superseded by active status above)
+
+# Active M06 handover — 2026-12-10
+
+Read AGENTS, ADR-011, state, CURRENT_STATUS/NEXT_ACTIONS, M06_IMPLEMENTATION_PLAN,
+REVISION_CENTER and M06_REVISION_CHECKS before continuing. Owner approved starting M06
+while M04/M05 external sign-off remains deferred. Do not request that exception again.
+
+Baseline verified develop39da9cfdb1dceee61c8082331659bc398031348d, tree
+ac7e210b060c016d73b0a0034558a9126788a8b8; PR17 merged and exact CI47898177760 passed.
+M06 first checkpoint now has actual service/API/UI for private manual materials, daily
+civil-date self-reported recall and opt-in on-demand revision reminders. Strict schemas,
+owner/revision/UUID/quota fences and content-free history preserve assessed M03 authority.
+No generated/interview/analytics module is implied. Remaining scope is in the plan.
+
+Local acceptance passed687 app cases:669 backend/18 browser, with final M06 reruns;
+17 offline calibration regressions also pass. Global lines98.97%/branches96.42%; new
+policy100/repository98.14/service95% branches. Build/type/lint/format/strict test typing/
+foundation/negative/artifact/secrets/high audit pass;14 existing moderate tooling
+advisories and bundle warnings remain. No new dependencies. Initial note test dropdown
+timeout was a getByLabel locator issue; role-based combobox selection fixed it, and both
+M06 journeys pass. No app/package edits during browser QA. Read final M06_REVISION_CHECKS.
+
+QA ports9299/8280/9399 and5183/3101/8181; never stop dev services. Logs:
+/tmp/m06-acceptance2.log (669 backend+final2 browser); /tmp/m06-browser1.log (prior16
+regression+one M06 pass/one locator timeout). Browser screenshot is ignored under
+.local/diagnostics/screenshots/m06-revision-reminders-mobile-dark.png and was visually
+inspected. Current M06 head/tree/required push+PR CI/protected integration remain a
+publication gate; inspect GitHub state and finish if open, without redoing completed code.
+
+Main/tags remain M03; M04/M05 real quality/human calibration and M06 closure remain open.
+ADR-011 permits M06 only; no M07 progression, paid calls/activation, code execution or
+deployment. No production data or private dev records were used.
+
+## Historical handover (superseded by active M06 status above)
+
 # Active M05 handover — 2026-12-07
 
 Read AGENTS, ADR-010, state, CURRENT_STATUS, NEXT_ACTIONS, ASSESSMENT_EVALUATION,
@@ -185,3 +297,9 @@ develop CI verification. Do not request keys/budget now. M04 stays In Progress w
 completion tag; main remains the verified M03 release. Earlier live-key-before-M05
 instructions are superseded by this explicit owner workflow exception. All assessment
 features/security and eventual live-provider/production gates remain required.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

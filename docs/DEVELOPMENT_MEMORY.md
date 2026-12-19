@@ -675,3 +675,111 @@ digest and never authenticates labels or authorizes closure. Standard-library tr
 repo with an empty environment. No app runtime, dependency, provider call, real human
 labels or deployment changed. Tool publication/exact CI/protected integration must be
 verified through current GitHub refs; M04/M05 external closure and release tags stay open.
+
+
+## M06 revision checkpoint implementation — 2026-12-10
+
+Owner replied “ok continue” to the explicit M06-with-M04/M05-sign-off-deferred question;
+ADR-011/AGENTS record that scoped progression authorization. Verified PR17/develop39da9cf
+and exact CI47898177760/treeac7e210b060c016d73b0a0034558a9126788a8b8, then created
+milestone/06-revision-placement from that develop. No completion gate was waived.
+
+Implemented private manual material CRUD/search/folders/subjects/bookmarks/export, daily
+flashcard queue, versioned self-reported civil-date adaptation, immutable content-free
+review metadata and opt-in on-demand in-app reminders with transactional dedup/frequency
+fences. No M03 grade/evidence adapter exists for self-ratings. Added strict contracts,
+protected runtime OpenAPI and app wiring, React route/nav and synthetic unit/Firebase/
+browser journeys. Initial667 backend pass, branches96.39%; final added review-race/rules
+checks and affected browser rerun are underway. Initial18-browser run17 passed/one material
+selector timeout; role-based locator fixes it without product/security/assertion weakening.
+Build/type/lint pass; explicit test-helper typing was corrected. No dependency install,
+real provider, student execution, paid activation/deployment or private dev record access.
+Full M06 remainder stays in M06_IMPLEMENTATION_PLAN; source/live closure stays deferred.
+
+
+Final first M06 local acceptance:669 backend cases across35 files and both affected
+M06 browser journeys pass; with the earlier16 browser regressions this is687 unique
+app cases.17 existing offline-calibration tests remain separate. Global lines98.97%/
+branches96.42%; new policy100/repository98.14/service95% branches. Added a real competing
+review-key race and direct client read/write denials. Exact note-flow combobox locator
+fix passed persistence/export/edit/delete/account-isolation checks; no timeouts/assertions
+were weakened. Mobile/dark/keyboard/axe and reminder consent/dedup/read persistence pass.
+Screenshot was visually inspected. Build/type/lint/format/strict test typing/static/
+secret gates pass. High audit passed after sandbox DNS failure/network retry;14 moderate
+tooling advisories remain, no packages changed. App/package source stayed unchanged
+during browser QA; subsequent route/test edits are formatting only. Publish current
+checkpoint via normal reviewed commit/push/exact CI/protected PR, then remaining M06
+modules. No completion tag/main promotion/M07 progression or external closure claim.
+
+
+## M06 assessment-recorded mistakes — 2026-12-10
+
+Rechecked clean branch/remote and first M06 head3d3a39d8b5c23fc103bb5949187079f97a9d0866
+with tree6984cbe872f02d097b2a7960b43f42bd4153e27c and passing push/PR
+CI48395778724/48395894606. Continue the same draft PR18/milestone branch, no new exception.
+Implemented objective source adapters/import dedup, immutable source/answer snapshots,
+private notes/bookmarks/search, separate retry start/resume/cancel/backend grading/history
+and recorded-miss topic priorities. Wrong/unanswered objective items only; pending written
+feedback and mentor formative questions remain explicit later integrations. Exact source
+IDs survive case; pinned curriculum membership/names/version are checked. Annotation
+drafts retain their base revision over background practice changes. No original evidence
+or mastery setter, key/provider call, dependency install, code execution or deployment.
+
+Initial688 backend run687 passed; import validation threw synchronously while a test
+expected promise rejection. Import is now consistently asynchronous. Added exact source
+curriculum-version regression and reran full backend; final acceptance/coverage/browser
+evidence must be recorded, not inferred. Unit-only first run also hit sandbox EPERM on
+existing Supertest sockets; loopback-permitted/full emulator regression is authoritative.
+
+
+Final M06 objective-mistake local acceptance:691 backend/37 files and19 unique browser
+journeys pass (710 app cases;17 offline-calibration tool regressions separate). Global
+lines99%/branches96.56%; new policy/sources/service/routes/contracts100% branches and
+repository98.59%. Real source/counter corruption, foreign owners, key omission, dedup/
+quota/UUID/revision/races, immutable original results and version-separated priorities
+are verified. The notebook journey also checks reload/resume, exact new grading without
+changing source result, private search/account switches, mobile/dark/keyboard/axe and
+unsaved-draft persistence/stale-save rejection. A role-based textbox locator corrects
+getByLabel failing after reload despite the saved value being present; no assertions/
+timeouts were relaxed. No app/package edits during browser QA. Screenshot was viewed.
+Build/type/lint/format/strict test typing/static/guards/artifact/secrets/high audit pass;
+14 moderate tooling advisories remain, no dependencies changed. Publish current accepted
+checkpoint on existing draft PR18 with exact remote/required CI, then remaining M06
+modules. No live provider/human calibration, paid activation, deployment or completion tag.
+
+
+2026-12-19: saved-source generated flashcards/topic summaries are locally accepted under
+M06 (GENERATED_REVISION_MATERIALS; M06_GENERATION_CHECKS). Explicit selected-provider
+consent and minimized context reuse shared AI jobs/quotas/Part B egress fencing. Private
+retained drafts require selected owner review into new AI-assisted materials, with source
+revision/provider/model/prompt provenance and transactional duplicate/quota/stale fences.
+Original sources, scores and M03 evidence are unchanged. Deletion/cache retention is
+explained before consent. No direct curriculum/assessment/mentor/file generation source
+selection or live quality claim.726 app cases pass (706 backend across39 files+20 browser),
+plus17 separate offline-calibration cases. Global branches96.57%, new generation service/
+routes/contracts100%, combined revision repository97.59%. Build/type/lint/format/strict
+typing/foundation/guards/secrets/high audit pass;14 moderate tooling advisories remain.
+Full new browser workflow/mobile/dark/axe/safe text/export and all regressions pass; screenshot
+was visually inspected; no app/package source changed during browser QA. No dependencies.
+
+Earlier notebook checkpoint5acb1a4 exact remotetreef6cdcf5 and CI48411120535/48411131108
+are verified. Existing draft PR18 now resolves under owner-renamed Wa-codefrop/competencyprep-ai;
+old origin redirects. Main36cf96c contains an external owner README-only PR19 above the
+M03 code; it was preserved. Develop39da9cf remains the verified M06 base. Review/publish
+this checkpoint to PR18 and verify exact new-head tree/required push+PR CI externally.
+M06 remains In Progress for formative/written/rapid-fire/placement/analytics/other reminders
+and release gates. M04/M05 real-provider/human calibration stay deferred under ADR-010/011;
+no key request, paid/live call, deployment, main promotion, partial completion tag or M07.
+
+
+The revision source checkpoint adds mentor formative imports, saved written feedback
+notes and topic-focused rapid-fire. See REVISION_SOURCE_INTEGRATION and
+M06_REVISION_SOURCE_CHECKS. The generation checkpoint cf7bf4c passed both push and PR CI.
+ADR-012 records autonomous continuation through milestones with verification gates.
+Placement interviews, personal analytics and remaining reminders stay in M06 scope.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.

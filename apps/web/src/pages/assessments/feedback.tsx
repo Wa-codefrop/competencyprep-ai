@@ -1,3 +1,4 @@
+import { FeedbackSave } from '../revision/feedback-save';
 import type { PracticalEvaluation } from '@competencyprep/contracts';
 type CriterionObservation = {
   criterionId: string;
@@ -36,7 +37,11 @@ function IndicatorFeedback({ criteria }: { criteria: CriterionObservation[] }) {
 export function EvaluationEvidence({
   value,
   original,
+  kind,
+  id,
 }: {
+  kind: 'practice' | 'checkpoint' | 'prompt';
+  id: string;
   value: EvaluationEvidenceData;
   original: EvaluationEvidenceData | null | undefined;
 }) {
@@ -58,6 +63,7 @@ export function EvaluationEvidence({
               </li>
             ))}
           </ul>
+          {kind !== 'prompt' && <FeedbackSave source={{ kind, id, item: entry.question.id }} />}
         </details>
       ))}
       {original?.runs?.map((run, i) => (
@@ -66,12 +72,14 @@ export function EvaluationEvidence({
             Evaluation {i + 1} evidence · {run.providerId} / {run.model}
           </summary>
           <IndicatorFeedback criteria={run.rating.criteria} />
+          <FeedbackSave source={{ kind: 'prompt', id, item: run.id }} />
         </details>
       ))}
       {value.rating && (
         <details>
           <summary>Human indicator feedback</summary>
           <IndicatorFeedback criteria={value.rating.criteria} />
+          <FeedbackSave source={{ kind: 'prompt', id, item: 'moderation' }} />
         </details>
       )}
       {(value.evaluationNotice ?? original?.evaluationNotice) && (

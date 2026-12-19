@@ -10,7 +10,24 @@ import {
 } from './assessment.js';
 import { programmeSchema } from './learning.js';
 
+export const rapidFireTopicSchema = z
+  .object({
+    curriculum: assessmentCurriculumRefSchema,
+    courseId: assessmentIdSchema,
+    topicId: assessmentIdSchema,
+  })
+  .strict();
+export type RapidFireTopic = z.infer<typeof rapidFireTopicSchema>;
+
 export const attemptCreateSchema = z.discriminatedUnion('mode', [
+  z
+    .object({
+      bank: assessmentVersionRefSchema,
+      mode: z.literal('rapid-fire'),
+      questionCount: z.number().int().min(1).max(10),
+      topic: rapidFireTopicSchema.optional(),
+    })
+    .strict(),
   z
     .object({
       bank: assessmentVersionRefSchema,
@@ -108,7 +125,13 @@ export const attemptStateSchema = z
     bank: assessmentVersionRefSchema,
     curriculum: assessmentCurriculumRefSchema,
     title: z.string().min(1).max(160),
-    mode: z.enum(['practice', 'nsct-part-a-practice', 'legacy-weighted-mock', 'diagnostic']),
+    mode: z.enum([
+      'practice',
+      'nsct-part-a-practice',
+      'legacy-weighted-mock',
+      'diagnostic',
+      'rapid-fire',
+    ]),
     programme: programmeSchema.nullable(),
     blueprint: attemptBlueprintSchema.nullable(),
     policyVersion: z.literal('objective-practice-v1'),

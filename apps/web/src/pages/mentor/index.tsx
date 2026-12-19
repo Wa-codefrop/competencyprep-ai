@@ -1,3 +1,4 @@
+import { MistakeImport } from '../revision/mistake-import';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -527,6 +528,7 @@ function Lesson({
                   </Button>
                 )}
               </form>
+              {cp.result && <MistakeImport source={{ kind: 'mentor', id: s.id }} />}
               {cp.result && (
                 <div role="status">
                   <h3>

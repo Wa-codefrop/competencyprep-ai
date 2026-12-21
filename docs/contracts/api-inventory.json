@@ -3329,6 +3329,29 @@
       "audit": "private content-free operation receipt for mutations",
       "idempotency": true,
       "status": "design-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/personal-performance",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "PersonalPerformanceRequest",
+      "responseSchema": "PersonalPerformanceResponse",
+      "validation": "Strict period and optional owner map and roadmap UUIDs. Return bounded metrics without submitted answers.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": false,
+      "status": "design-only"
     }
   ]
 }

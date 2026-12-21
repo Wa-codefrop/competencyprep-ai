@@ -241,3 +241,6 @@ Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPAR
 describes the versioned bank, private interview drafts and submitted responses, and
 consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
 for the recorded results. Current GitHub metadata remains authoritative for publication.
+
+
+PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.

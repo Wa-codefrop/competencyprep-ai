@@ -103,6 +103,10 @@ export function Workspace() {
             <UserRound size={20} aria-hidden="true" />
             Placement preparation
           </NavLink>
+          <NavLink to="/analytics">
+            <LayoutDashboard size={20} aria-hidden="true" />
+            Personal analytics
+          </NavLink>
         </nav>
         <div className="sidebar-note">
           <BookOpen size={24} aria-hidden="true" />

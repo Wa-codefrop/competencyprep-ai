@@ -64,6 +64,31 @@ export const openapi = {
     ...evaluationOpenapiPaths,
     ...revisionOpenapiPaths,
     ...placementOpenapiPaths,
+    '/personal-performance': {
+      get: {
+        summary:
+          'Owner analytics of recorded study, graded assessments, revision and roadmap adherence',
+        parameters: [
+          { name: 'mapId', in: 'query', schema: { type: 'string', format: 'uuid' } },
+          { name: 'roadmapId', in: 'query', schema: { type: 'string', format: 'uuid' } },
+          {
+            name: 'days',
+            in: 'query',
+            schema: { type: 'string', enum: ['7', '30', '90'], default: '30' },
+          },
+        ],
+        responses: {
+          '200': {
+            description:
+              'Personal metrics and bounded submission history without private response text',
+          },
+          '400': { description: 'Invalid query' },
+          '401': { description: 'Authentication required' },
+          '404': { description: 'Selected owner resource unavailable' },
+          '503': { description: 'Recorded history unavailable' },
+        },
+      },
+    },
     '/health': {
       get: {
         security: [],

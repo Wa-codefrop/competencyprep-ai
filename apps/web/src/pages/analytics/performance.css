@@ -1,0 +1,107 @@
+.performance-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+}
+.performance-facts dd {
+  margin: 0.3rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.performance-metric {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block: 0.8rem;
+}
+.performance-ring {
+  display: grid;
+  place-items: center;
+  flex: 0 0 4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.performance-ring span {
+  display: grid;
+  place-items: center;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+.performance-bars {
+  padding: 0;
+  list-style: none;
+}
+.performance-bars li {
+  display: grid;
+  grid-template-columns: 4rem 1fr minmax(4rem, auto);
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.35rem;
+}
+.performance-bar {
+  height: 0.6rem;
+  border-radius: 0.25rem;
+  background: var(--line);
+}
+.performance-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.performance-heatmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(1rem, 1fr));
+  gap: 0.2rem;
+  margin-block: 0.7rem;
+}
+.performance-heatmap > span {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 0.2rem;
+  background: var(--accent);
+}
+.performance-heatmap [data-minutes='none'] {
+  background: var(--surface);
+}
+.performance-heatmap [data-minutes='light'] {
+  opacity: 0.42;
+}
+.performance-heatmap [data-minutes='medium'] {
+  opacity: 0.7;
+}
+.performance-line {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  color: var(--accent);
+  margin-block: 0.7rem;
+}
+.performance-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.performance-table table {
+  min-width: 34rem;
+  width: 100%;
+  border-collapse: collapse;
+}
+.performance-table :is(th, td) {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.performance-report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.performance-table caption {
+  text-align: left;
+  margin-block: 0.75rem;
+}

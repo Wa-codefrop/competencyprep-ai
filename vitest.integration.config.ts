@@ -17,6 +17,8 @@ export default defineConfig({
         'packages/contracts/src/revision.ts',
         'packages/contracts/src/revision-feedback.ts',
         'packages/contracts/src/placement.ts',
+        'packages/contracts/src/performance.ts',
+        'apps/api/src/analytics/{projection,source,service,routes}.ts',
         'apps/api/src/placement/{bank,repository,service,routes}.ts',
         'apps/api/src/revision/{feedback,formative}-source.ts',
         'packages/contracts/src/revision-generation.ts',

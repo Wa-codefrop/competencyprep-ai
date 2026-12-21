@@ -1126,11 +1126,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/ANALYTICS_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/PERSONAL_PERFORMANCE.md",
+      "implementation": "apps/api/src/analytics/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §17; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M06_ANALYTICS_CHECKS.md",
+      "status": "Owner dashboard with separate study, assessment, roadmap and revision metrics. Readiness is an estimate."
     },
     {
       "id": "SR-18",
@@ -3434,11 +3434,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/ANALYTICS_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/PERSONAL_PERFORMANCE.md",
+      "implementation": "apps/api/src/analytics/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for student analytics with tested formulas",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M06_ANALYTICS_CHECKS.md",
+      "status": "Owner dashboard with separate study, assessment, roadmap and revision metrics. Readiness is an estimate."
     },
     {
       "id": "FR-033",

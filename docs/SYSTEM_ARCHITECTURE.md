@@ -104,3 +104,6 @@ and server provider/model/prompt provenance are preserved; no scores or M03 evid
 are written. Deleting a material does not erase retained drafts/job output. Direct
 curriculum/assessment/mentor/file generation sources and full lifecycle erasure remain
 pending. This supersedes earlier statements that all generation is unimplemented.
+
+
+PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.

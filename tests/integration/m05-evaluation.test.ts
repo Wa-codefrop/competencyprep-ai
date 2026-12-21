@@ -1,3 +1,7 @@
+import { performanceService } from '../../apps/api/src/analytics/service.js';
+import { performanceSources } from '../../apps/api/src/analytics/source.js';
+import { revisionRepository } from '../../apps/api/src/revision/repository.js';
+import { revisionService } from '../../apps/api/src/revision/service.js';
 import { assessmentRecordDigest } from '../../apps/api/src/assessments/record-digest.js';
 import { roadmapService } from '../../apps/api/src/roadmaps/service.js';
 import { roadmapRepository } from '../../apps/api/src/roadmaps/repository.js';
@@ -1736,5 +1740,95 @@ describe('remaining assessment failure boundaries', () => {
     await expect(t.prompt.result(t.uid, s.id)).rejects.toMatchObject({
       code: 'PROMPT_RECORD_INVALID',
     });
+  });
+});
+
+describe('authoritative personal performance records', () => {
+  it('returns an owner-only projection of saved assessments, feedback and recall without private response content', async () => {
+    const t = await fixture();
+    const checkpointId = await t.session();
+    await t.evaluator.evaluate(t.identity, checkpointId, { aiConsent: true }, randomUUID());
+    const paper = await t.attempts.create(
+      t.identity,
+      { ...t.f.input, questionCount: 6 },
+      randomUUID(),
+    );
+    await t.attempts.change(
+      t.uid,
+      paper.attempt.id,
+      'submit',
+      {
+        expectedRevision: 0,
+        answers: t.f.answers.filter((answer) =>
+          paper.attempt.questions.some((q) => q.id === answer.questionId),
+        ),
+      },
+      randomUUID(),
+    );
+    await t.practice.evaluate(t.identity, paper.attempt.id, { aiConsent: true }, randomUUID());
+    const writing = await t.writing();
+    await t.prompt.change(
+      t.uid,
+      writing.id,
+      'submit',
+      { expectedRevision: 0, text: promptFixture().text },
+      randomUUID(),
+    );
+    await t.prompt.evaluate(t.identity, writing.id, { aiConsent: true }, randomUUID());
+    const repo = revisionRepository(db, t.now);
+    const card = await repo.create(t.uid, randomUUID(), {
+      kind: 'flashcard',
+      title: 'Private fixture flashcard',
+      body: 'Private fixture answer',
+      subject: '',
+      folder: '',
+      bookmarked: false,
+    });
+    await repo.review(t.uid, card.id, randomUUID(), 0, 'good');
+    const performance = performanceService({
+      memory: t.memory,
+      roadmaps: services.roadmaps,
+      revision: revisionService(repo, t.now),
+      source: performanceSources(db, {
+        attempts: t.attempts,
+        checkpoints: services.checkpointSessions,
+        practice: t.practice,
+        approved: t.evaluator,
+        writing: t.prompt,
+      }),
+      now: t.now,
+    });
+    const app = createApp({
+      ...services,
+      config,
+      performance,
+      identities: { ...services.identities, verify: async () => t.identity },
+      logger: pino({ level: 'silent' }),
+    });
+    const url = '/api/v1/personal-performance';
+    await request(app).get(url).expect(401);
+    const read = (query: string) =>
+      request(app)
+        .get(url + query)
+        .auth('synthetic', { type: 'bearer' });
+    await read('?days=365').expect(400);
+    await read(`?roadmapId=${randomUUID()}`).expect(404);
+    await read(`?mapId=${randomUUID()}`).expect(404);
+    const value = (await read(`?mapId=${t.mapId}&days=7`).expect(200)).body.data;
+    expect(value.map.id).toBe(t.mapId);
+    expect(value.history).toHaveLength(3);
+    expect(value.history.find((row: { id: string }) => row.id === writing.id)).toMatchObject({
+      objectiveScore: null,
+      writingScore: 100,
+    });
+    expect(value.practical.evaluated).toBe(2);
+    expect(value.objective.questions).toBeGreaterThan(5);
+    expect(value.revision).toEqual({ due: 0, reviewedToday: 1, completionToday: 100 });
+    const projection = JSON.stringify(value);
+    expect(projection).not.toContain(promptFixture().text);
+    expect(projection).not.toContain('Private fixture answer');
+    expect(projection).not.toContain('correctOptionIds');
+    expect(projection).not.toContain('Synthetic rubric evidence');
+    expect((await read('').expect(200)).body.data.map).toBeNull();
   });
 });

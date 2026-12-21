@@ -282,3 +282,5 @@ Imports accept only an owned saved source reference; no client question/key/grad
 Each mutation requires a UUID key; annotation/submit/cancel also fence expectedRevision.
 Retries are separate known-question practice, not new official exams or mastery receipts.
 Source scores/keys/evaluations remain immutable; source IDs are preserved exactly.
+
+GET /api/v1/personal-performance accepts optional mapId and roadmapId UUIDs and days of 7, 30 or 90. See PERSONAL_PERFORMANCE for report scope, privacy and formulas.

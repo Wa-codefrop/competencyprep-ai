@@ -783,3 +783,12 @@ Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPAR
 describes the versioned bank, private interview drafts and submitted responses, and
 consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
 for the recorded results. Current GitHub metadata remains authoritative for publication.
+
+## Personal analytics
+
+Placement checkpoint 3c90139 passed push 50514005601 and PR 50514010979 on the
+exact remote tree f3ac78ae690a938d72d292070c38232388f8b57f. The personal performance
+dashboard now uses owner-scoped data, map-local study dates and revision-local due
+counts. See PERSONAL_PERFORMANCE and M06_ANALYTICS_CHECKS. ADR-013 records the
+owner's authorization to continue development across milestones. Keep M04/M05
+live and independent human evidence open.

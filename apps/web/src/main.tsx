@@ -1,3 +1,4 @@
+import { PersonalAnalyticsPage } from './pages/analytics';
 import { PlacementPage, PlacementInterviewPage } from './pages/placement';
 import { AssessmentsPage, AssessmentAttemptPage, PromptAttemptPage } from './pages/assessments';
 import { AssessmentAdminPage } from './pages/assessments/admin';
@@ -61,6 +62,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/revision" element={<RevisionPage />} />
                 <Route path="/placement" element={<PlacementPage />} />
                 <Route path="/placement/:id" element={<PlacementInterviewPage />} />
+                <Route path="/analytics" element={<PersonalAnalyticsPage />} />
                 <Route path="/mentor/:id" element={<MentorLessonPage />} />
                 <Route path="/memory-maps" element={<MemoryMapsPage />} />
                 <Route path="/memory-maps/:id" element={<MemoryMapPage />} />

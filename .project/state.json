@@ -98,35 +98,35 @@
     "M06-RAPID-FIRE-LOCAL",
     "M06-REVISION-SOURCES-CHECKPOINT-PUBLISH",
     "M06-PLACEMENT-LOCAL",
-    "M06-PLACEMENT-SECURITY-TESTS"
+    "M06-PLACEMENT-SECURITY-TESTS",
+    "M06-PLACEMENT-CHECKPOINT-PUBLISH",
+    "M06-PERSONAL-ANALYTICS"
   ],
   "inProgressTaskIds": [
-    "M06-PLACEMENT-CHECKPOINT-PUBLISH"
+    "M06-REMAINING-REMINDERS"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
     "M04-CLOSE",
     "M05-GRADING-CALIBRATION",
     "M05-CLOSE",
-    "M06-PERSONAL-ANALYTICS",
-    "M06-REMAINING-REMINDERS",
     "M06-CLOSE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M06_PLACEMENT_CHECKS.md",
-    "scope": "743 unique application cases: full 719 backend and 21 Chromium, plus three focused placement contract cases.",
+    "report": "docs/test-reports/M06_ANALYTICS_CHECKS.md",
+    "scope": "Focused rerun passed 49 backend cases and the mobile Chromium analytics journey.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "83b7a73c062fadee2a1edc5fc970a6f41afb66cb",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50512863579"
+    "commit": "3c90139f4d2016f34b74667910b0671a7c4f96d5",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50514010979"
   },
   "previousVerifiedCommit": "b36c355244faba977eb032310a5cbb4181170e85",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Revision checkpoint 83b7a73, exact remote tree 3ad9538bbbc504ad4989a9dfe5671fcacfa1c100, push CI 50512858645 and PR CI 50512863579 verified. Placement local acceptance passed and is the next checkpoint on draft PR18.",
+  "githubSynchronizationStatus": "Placement 3c90139 verified on PR18. Remote tree f3ac78ae690a938d72d292070c38232388f8b57f and push 50514005601 and PR 50514010979 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -157,8 +157,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify placement checkpoint publication, then continue personal analytics and remaining M06 reminder categories under ADR-012.",
-  "lastUpdateTimestamp": "2026-12-19T16:55:48.296304+00:00",
+  "recommendedNextAction": "Finish study reminders, verify PR18 integration and proceed to M07 under ADR-013.",
+  "lastUpdateTimestamp": "2026-12-19T18:00:00+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -180,7 +180,8 @@
     "M06 objective assessment-recorded notebook: own submitted practice/mock/diagnostic/checkpoint imports, immutable original source/version/answer history, private correction notes/bookmarks/search, saved cancellable retries with backend exact-set grading and limited recorded-miss priorities.710 app cases pass; original assessment/M03 evidence unchanged; remaining M06 scope stays pending.",
     "M06 generated saved-source cards/topic summaries: explicit selected-provider consent, minimized context, shared AI jobs/Part B fence, strict bounded drafts with server source/provider/model/prompt provenance and atomic selected owner review into new editable AI-assisted materials.726 app cases pass; draft/cache retention is explicit. Live model quality and remaining M06 scope remain unverified.",
     "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus.",
-    "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed."
+    "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed.",
+    "Private personal performance dashboard with study, assessments, roadmap, revision, mastery and qualified readiness estimates."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

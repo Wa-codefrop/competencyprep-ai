@@ -1,3 +1,5 @@
+import { performanceSources } from './analytics/source.js';
+import { performanceService } from './analytics/service.js';
 import { placementRepository } from './placement/repository.js';
 import { placementService } from './placement/service.js';
 import { assessmentRemediationService } from './assessments/remediation.js';
@@ -214,6 +216,16 @@ export function firebaseServices(config: AppConfig) {
     enabled:
       config.AI_MENTOR_ENABLED === undefined ? config.local : config.AI_MENTOR_ENABLED === 'true',
   });
+  const revision = revisionService(
+    revisionRepository(db),
+    undefined,
+    feedbackSource({
+      practice: practiceEvaluations.get,
+      checkpoint: checkpointEvaluations.get,
+      prompt: promptExams.result,
+      moderation: promptExams.moderation,
+    }),
+  );
   return {
     identities,
     profiles,
@@ -223,16 +235,19 @@ export function firebaseServices(config: AppConfig) {
     memory,
     roadmaps,
     mentor,
-    revision: revisionService(
-      revisionRepository(db),
-      undefined,
-      feedbackSource({
-        practice: practiceEvaluations.get,
-        checkpoint: checkpointEvaluations.get,
-        prompt: promptExams.result,
-        moderation: promptExams.moderation,
+    revision,
+    performance: performanceService({
+      memory,
+      roadmaps,
+      revision,
+      source: performanceSources(db, {
+        attempts: assessmentAttempts,
+        checkpoints: checkpointSessions,
+        practice: practiceEvaluations,
+        approved: checkpointEvaluations,
+        writing: promptExams,
       }),
-    ),
+    }),
     placement: placementService(placementRepository(db), jobs),
     revisionGenerations: revisionGenerationService(revisionRepository(db), jobs),
     mistakes: mistakeService(

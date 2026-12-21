@@ -120,15 +120,33 @@ export function prepareAttemptPaper(
       partBIncluded: false,
     };
   } else {
-    const candidates =
-      input.mode === 'diagnostic'
-        ? snapshot.entries.filter((e) => 'key' in e.publication)
-        : snapshot.entries;
+    const topic = input.mode === 'rapid-fire' ? input.topic : undefined;
+    if (
+      topic &&
+      (topic.curriculum.id !== snapshot.bank.curriculum.id ||
+        topic.curriculum.version !== snapshot.bank.curriculum.version)
+    )
+      throw new ApiError(
+        422,
+        'RAPID_FIRE_CURRICULUM_MISMATCH',
+        'Choose a bank from the same curriculum version as the topic.',
+      );
+    const candidates = snapshot.entries.filter(({ publication }) => {
+      if ((input.mode === 'rapid-fire' || input.mode === 'diagnostic') && !('key' in publication))
+        return false;
+      return (
+        !topic ||
+        (publication.question.courseId === topic.courseId &&
+          publication.question.topicId === topic.topicId)
+      );
+    });
     if (candidates.length < input.questionCount)
       throw new ApiError(
         422,
         'ASSESSMENT_BANK_TOO_SMALL',
-        'The reviewed bank has fewer questions than requested.',
+        input.mode === 'rapid-fire'
+          ? 'The reviewed bank has too few objective questions for this selection. Choose fewer questions or a different bank.'
+          : 'The reviewed bank has fewer questions than requested.',
       );
     questions = ordered(
       candidates,
@@ -171,14 +189,22 @@ export function prepareAttemptPaper(
     paper: {
       bank: input.bank,
       curriculum: snapshot.bank.curriculum,
-      title: snapshot.bank.title,
+      title:
+        input.mode === 'rapid-fire'
+          ? `Rapid-fire · ${snapshot.bank.title}`.slice(0, 160)
+          : snapshot.bank.title,
       mode: input.mode,
       programme: input.mode === 'nsct-part-a-practice' ? input.programme : null,
       blueprint,
       policyVersion: 'objective-practice-v1',
       practiceOnly: true,
       masteryEligible: false,
-      durationSeconds: input.mode !== 'nsct-part-a-practice' ? input.durationMinutes * 60 : 7200,
+      durationSeconds:
+        input.mode === 'rapid-fire'
+          ? input.questionCount * 60
+          : input.mode === 'nsct-part-a-practice'
+            ? 7200
+            : input.durationMinutes * 60,
       wrongAnswerPenaltyBps:
         input.mode === 'practice' || input.mode === 'legacy-weighted-mock'
           ? (input.wrongAnswerPenaltyBps ?? 0)

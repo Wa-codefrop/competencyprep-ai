@@ -5,6 +5,11 @@ Read this file before changing the repository. The user-supplied brief in
 to the MVP or claim planned functionality works. Owner-authorized ADR-007/ADR-008
 updates take precedence for provider choice and the active NSCT test pattern. ADR-010
 records the owner instruction to defer live provider tests and continue M05.
+ADR-011 records the subsequent owner approval to start M06 while M04/M05 external
+calibration and release sign-off remain deferred; no completion gates are waived.
+ADR-012 records the owner's instruction to proceed through authorized stages and
+milestones without pausing for routine confirmation. ADR-013 extends that direction
+to subsequent development from verified develop while external evidence is deferred.
 
 ## Resume and inspect
 
@@ -67,8 +72,10 @@ exact remote SHA and required CI → PR/merge as applicable → annotated comple
 → verify tag remotely. Stop at a failing gate and record the reason. Do not begin the
 next milestone until the preceding one passes all gates, except the owner-authorized
 ADR-010 M05 progression while M04 live-provider verification/closure remains deferred.
-Do not create completion
-tags for partial milestones.
+ADR-011 also permits M06 development from verified develop while M04/M05 external
+sign-off stays pending. ADR-013 permits subsequent development after verified protected
+integration despite deferred external sign-off. Preserve release requirements.
+Do not create completion tags for partial milestones.
 
 Run meaningful business/security tests as modules arrive; see `docs/TEST_STRATEGY.md`.
 Record unexecuted checks explicitly. M00's static validator does not prove runtime

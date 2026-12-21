@@ -49,6 +49,13 @@ export function memoryService(
     async get(uid: string, id: string) {
       return (await view(uid, id)).view;
     },
+    async analyticsSource(uid: string, id: string) {
+      const loaded = await view(uid, id);
+      return {
+        view: loaded.view,
+        sessions: [...loaded.states.values()].flatMap((state) => state.personal.studySessions),
+      };
+    },
     async detail(uid: string, id: string, topicId: string): Promise<MemoryTopicDetail> {
       const { view: map, states } = await view(uid, id),
         node = map.nodes.find((n) => n.kind === 'topic' && n.id === topicId);

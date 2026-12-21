@@ -1,3 +1,9 @@
+import { studyReminderRoutes } from './reminders/routes.js';
+import type { studyReminderRepository } from './reminders/repository.js';
+import { performanceRoutes } from './analytics/routes.js';
+import type { performanceService } from './analytics/service.js';
+import { placementRoutes } from './placement/routes.js';
+import type { placementService } from './placement/service.js';
 import {
   assessmentRemediationRoutes,
   type assessmentRemediationService,
@@ -41,6 +47,12 @@ import type { RoadmapService } from './roadmaps/service.js';
 import { roadmapRoutes } from './roadmaps/routes.js';
 import { memoryRoutes } from './memory/routes.js';
 import type { MemoryService } from './memory/service.js';
+import { revisionGenerationRoutes } from './revision/generation-routes.js';
+import type { revisionGenerationService } from './revision/generation-service.js';
+import { revisionRoutes } from './revision/routes.js';
+import type { revisionService } from './revision/service.js';
+import { mistakeRoutes } from './revision/mistake-routes.js';
+import type { mistakeService } from './revision/mistake-service.js';
 
 import { mentorRoutes } from './mentor/routes.js';
 import type { MentorService } from './mentor/service.js';
@@ -63,6 +75,12 @@ type Dependencies = {
   catalogue?: CurriculumCatalogue;
   roadmaps?: RoadmapService;
   memory?: MemoryService;
+  revisionGenerations?: ReturnType<typeof revisionGenerationService>;
+  studyReminders?: ReturnType<typeof studyReminderRepository>;
+  performance?: ReturnType<typeof performanceService>;
+  placement?: ReturnType<typeof placementService>;
+  revision?: ReturnType<typeof revisionService>;
+  mistakes?: ReturnType<typeof mistakeService>;
   mentor?: MentorService;
   assessmentBanks?: AssessmentBankService;
   assessmentAttempts?: AssessmentAttemptService;
@@ -84,6 +102,12 @@ export function createApp({
   catalogue,
   roadmaps,
   memory,
+  revision,
+  placement,
+  studyReminders,
+  performance,
+  revisionGenerations,
+  mistakes,
   mentor,
   assessmentBanks,
   assessmentAttempts,
@@ -206,6 +230,12 @@ export function createApp({
   if (preferences) protectedApi.use(learningRoutes(preferences, catalogue));
   if (roadmaps) protectedApi.use(roadmapRoutes(roadmaps));
   if (memory) protectedApi.use(memoryRoutes(memory));
+  if (revisionGenerations) protectedApi.use(revisionGenerationRoutes(revisionGenerations));
+  if (revision) protectedApi.use(revisionRoutes(revision));
+  if (placement) protectedApi.use(placementRoutes(placement));
+  if (studyReminders) protectedApi.use(studyReminderRoutes(studyReminders));
+  if (performance) protectedApi.use(performanceRoutes(performance));
+  if (mistakes) protectedApi.use(mistakeRoutes(mistakes));
   if (mentor) protectedApi.use(mentorRoutes(mentor));
   if (assessmentBanks) protectedApi.use(assessmentBankRoutes(assessmentBanks));
   if (assessmentAttempts) protectedApi.use(assessmentAttemptRoutes(assessmentAttempts));

@@ -37,3 +37,6 @@ export. No actual outreach or message sending is authorized by this design docum
 Administration is a separate route group, but policies live on the backend. Curriculum
 editors, content reviewers, business analysts and lead managers have distinct grants.
 Use aggregates for business reports; no blanket private student file/conversation access.
+
+
+PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.

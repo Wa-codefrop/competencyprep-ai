@@ -248,3 +248,50 @@ test('synthetic trusted evidence drives all six graph states; optional deletion 
       .getByRole('heading', { name: topics[4]!.name, exact: true }),
   ).toBeVisible();
 });
+
+test('personal analytics shows saved study time, civil dates and an accessible activity table', async ({
+  page,
+}) => {
+  await register(page, 'Analytics Learner');
+  await page.getByRole('link', { name: 'Learning memory', exact: true }).click();
+  await page.getByLabel('Map title', { exact: true }).fill('Analytics study map');
+  await page.getByRole('button', { name: 'Create memory map', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Analytics study map', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Expand Programming Fundamentals', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Open topic: Introduction to problem solving', exact: true })
+    .click();
+  const details = page.getByRole('region', { name: 'Topic memory details' });
+  await details.getByRole('spinbutton', { name: 'Study minutes', exact: true }).fill('25');
+  await details.getByRole('button', { name: 'Add self-reported session', exact: true }).click();
+  await details.getByRole('button', { name: 'Save personal memory', exact: true }).click();
+  await expect(
+    page.getByText('Your personal memory has been saved.', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Personal analytics', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Personal analytics', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('Recorded on Analytics study map', { exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Reporting period', exact: true }).selectOption('7');
+  await page.getByText('Daily activity table', { exact: true }).click();
+  const table = page.getByRole('table', { name: 'Activity by date', exact: true });
+  await expect(table.getByRole('row')).toHaveCount(8);
+  await expect(table.getByRole('cell', { name: '25', exact: true })).toHaveCount(1);
+  await expect(
+    page.getByText('More matched objective practice needed', { exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Use dark theme', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await mkdir('.local/diagnostics/screenshots', { recursive: true });
+  await page.screenshot({
+    path: '.local/diagnostics/screenshots/m06-analytics-mobile-dark.png',
+    fullPage: true,
+  });
+});

@@ -100,6 +100,35 @@ const server = createServer(async (req, res) => {
             })),
           },
     );
+  } else if (prompt.startsWith('PLACEMENT_FEEDBACK_V1')) {
+    const dimensions = [
+      'Technical correctness',
+      'Communication',
+      'Reasoning',
+      'Clarity',
+      'Completeness',
+      'Confidence cues',
+    ];
+    text = JSON.stringify({
+      observations: dimensions.map((dimension) => ({
+        dimension,
+        comment: 'Explain the join grain and test customers without orders.',
+      })),
+      improvements: ['Practise the zero-order case.'],
+    });
+  } else if (prompt.startsWith('REVISION_GENERATION_V1')) {
+    if (body.max_tokens !== 6000 || body.temperature !== 0) {
+      res.writeHead(400).end('{}');
+      return;
+    }
+    const count = Number(/Create (\d)/.exec(prompt)![1]);
+    const data = JSON.parse(prompt.split('DATA_JSON\n')[1]!.split('\nEND_DATA_JSON')[0]!);
+    text = JSON.stringify({
+      items: Array.from({ length: count }, (_, i) => ({
+        title: `Synthetic recall ${i + 1}`,
+        body: `Synthetic draft based on: ${data.body}`,
+      })),
+    });
   } else if (prompt.startsWith('ROADMAP_PRIORITIES_V1\n')) {
     const content = prompt.split('\nDATA_JSON\n')[1]?.split('\nEND_DATA_JSON')[0];
     const data = JSON.parse(content ?? '{}') as { courses?: { id: string }[] };

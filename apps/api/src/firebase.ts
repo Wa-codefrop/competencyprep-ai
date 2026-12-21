@@ -1,3 +1,8 @@
+import { studyReminderRepository } from './reminders/repository.js';
+import { performanceSources } from './analytics/source.js';
+import { performanceService } from './analytics/service.js';
+import { placementRepository } from './placement/repository.js';
+import { placementService } from './placement/service.js';
 import { assessmentRemediationService } from './assessments/remediation.js';
 import { practiceEvaluationService } from './assessments/practice-evaluation.js';
 import { assessmentContentService } from './assessments/content-service.js';
@@ -5,6 +10,14 @@ import { aiJobs } from './ai/jobs.js';
 import { checkpointEvaluationService } from './assessments/checkpoint-evaluation.js';
 import { promptExamService } from './assessments/prompt-exam.js';
 import { aiAccess } from './ai/access.js';
+import { revisionRepository } from './revision/repository.js';
+import { revisionGenerationService } from './revision/generation-service.js';
+import { feedbackSource } from './revision/feedback-source.js';
+import { revisionService } from './revision/service.js';
+import { mistakeRepository } from './revision/mistake-repository.js';
+import { mistakeService } from './revision/mistake-service.js';
+import { formativeSource } from './revision/formative-source.js';
+import { mistakeSources } from './revision/mistake-sources.js';
 import { createHash } from 'node:crypto';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -204,6 +217,16 @@ export function firebaseServices(config: AppConfig) {
     enabled:
       config.AI_MENTOR_ENABLED === undefined ? config.local : config.AI_MENTOR_ENABLED === 'true',
   });
+  const revision = revisionService(
+    revisionRepository(db),
+    undefined,
+    feedbackSource({
+      practice: practiceEvaluations.get,
+      checkpoint: checkpointEvaluations.get,
+      prompt: promptExams.result,
+      moderation: promptExams.moderation,
+    }),
+  );
   return {
     identities,
     profiles,
@@ -213,6 +236,31 @@ export function firebaseServices(config: AppConfig) {
     memory,
     roadmaps,
     mentor,
+    revision,
+    studyReminders: studyReminderRepository(db),
+    performance: performanceService({
+      memory,
+      roadmaps,
+      revision,
+      source: performanceSources(db, {
+        attempts: assessmentAttempts,
+        checkpoints: checkpointSessions,
+        practice: practiceEvaluations,
+        approved: checkpointEvaluations,
+        writing: promptExams,
+      }),
+    }),
+    placement: placementService(placementRepository(db), jobs),
+    revisionGenerations: revisionGenerationService(revisionRepository(db), jobs),
+    mistakes: mistakeService(
+      mistakeRepository(db),
+      mistakeSources(
+        assessmentAttempts,
+        checkpointSessions,
+        catalogue,
+        formativeSource(mentor, memory),
+      ),
+    ),
     assessmentBanks,
     assessmentAttempts,
     checkpoints,

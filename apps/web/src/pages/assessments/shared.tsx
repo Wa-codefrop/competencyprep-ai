@@ -7,8 +7,12 @@ import { useSession } from '../../lib/session';
 import { Button } from '../../components/ui/button';
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
-export const post = <T,>(path: string, body: unknown, method = 'POST', id = crypto.randomUUID()) =>
-  api<T>(path, { method, headers: { 'Idempotency-Key': id }, body: JSON.stringify(body) });
+export const post = <T,>(
+  path: string,
+  body: unknown,
+  method = 'POST',
+  id: string = crypto.randomUUID(),
+) => api<T>(path, { method, headers: { 'Idempotency-Key': id }, body: JSON.stringify(body) });
 
 export function useOwned<T>(path: string) {
   const { user } = useSession();
@@ -158,7 +162,7 @@ export function EvaluationPanel({
               </ul>
             </div>
           ))}
-          <EvaluationEvidence value={value} original={query.data} />
+          <EvaluationEvidence value={value} original={query.data} kind={kind} id={id} />
           <p>{value.progress?.explanation}</p>
           <p>{value.nextAction}</p>
           {kind === 'checkpoint' && value.grade?.outcome === 'needs-corrective-practice' && (

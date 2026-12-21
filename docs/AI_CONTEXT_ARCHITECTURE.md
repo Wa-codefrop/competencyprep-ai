@@ -94,3 +94,12 @@ request/token limits are documented in ASSESSMENT_EVALUATION and are independent
 mentor budget. Writing locks every provider egress path. AI observations cannot set marks,
 mastery, roles or queries. Exact quote validation does not establish semantic judgment
 quality; actual provider compatibility and human calibration remain deferred/unverified.
+
+
+M06 generated-material update (2026-12-19): GENERATED_REVISION_MATERIALS.md describes the implemented saved-source card/summary workflow,
+selected-provider consent/quotas/Part B fence, strict bounded output, private retained
+drafts and atomic owner review into new AI-assisted materials. Source revisions, origin
+and server provider/model/prompt provenance are preserved; no scores or M03 evidence
+are written. Deleting a material does not erase retained drafts/job output. Direct
+curriculum/assessment/mentor/file generation sources and full lifecycle erasure remain
+pending. This supersedes earlier statements that all generation is unimplemented.

@@ -188,3 +188,64 @@ preferences are backend-derived and preserved across editable preference replace
 All new collections retain denied direct client reads/writes and safe no-content logging.
 Local test evidence is M05_FINAL_ENGINE_CHECKS; live quality/human calibration, cloud IAM,
 account erasure/retention and locked-examination certification remain external gates.
+
+
+## Actual M06 revision boundary
+
+The protected API derives owner uid exclusively from verified identity. Strict material/
+review/settings schemas reject owner/origin/schedule/score/mastery assignment. Revision
+ratings are explicitly self-reported practice and have no M03 evidence or mastery adapter.
+Transactions fence UUID content, resource/settings revisions, active count and retained
+operation limits; concurrent reviews cannot duplicate history. Receipts/history omit
+note/card text, so deleting current material does not leave text snapshots. All direct
+client database access remains denied. UI renders plain text and exports text files.
+
+Reminder consent defaults off. A transactional civil-date key plus20 elapsed hours
+prevents duplicates across races and timezone changes. Notifications contain due counts,
+not material text. No worker/background/email/push delivery or new provider egress exists.
+Runtime policies/retention/bounds and unimplemented lifecycle gates: REVISION_CENTER.md.
+
+
+## Actual M06 mistake-import and retry boundary
+
+Static source adapters use existing validated owner attempt/checkpoint services and
+exact curriculum membership/version. Active-before-deadline sources and foreign sources
+fail before any key disclosure; elapsed source deadlines use existing authoritative
+finalization. Client input cannot supply question snapshots, correct options, scores or
+owner identity. Original objective outcomes are validated against saved selections/keys.
+
+Notebook provenance is immutable/digested; only note/bookmark fields are editable under
+revision/UUID fences. Dedicated retry records omit correct options/explanations while
+active; submitted exact-set results are immutable and practiceOnly, with no M03 writer.
+Transactions coordinate dedup/quota/active slot/cancel/submit/revision/statistics. Direct
+client notebook/retry/receipt/counter reads/writes remain denied. Data corruption fails
+closed; private text is absent from receipts/errors/logs. MISTAKE_NOTEBOOK defines limits
+and explains that original answers may already be known: this is recall practice, not
+locked/unseen examination certification. Existing assessment-report review remains
+available for questionable original keys; the notebook cannot silently revise them.
+
+
+M06 generated-material update (2026-12-19): GENERATED_REVISION_MATERIALS.md describes the implemented saved-source card/summary workflow,
+selected-provider consent/quotas/Part B fence, strict bounded output, private retained
+drafts and atomic owner review into new AI-assisted materials. Source revisions, origin
+and server provider/model/prompt provenance are preserved; no scores or M03 evidence
+are written. Deleting a material does not erase retained drafts/job output. Direct
+curriculum/assessment/mentor/file generation sources and full lifecycle erasure remain
+pending. This supersedes earlier statements that all generation is unimplemented.
+
+
+REVISION_SOURCE_INTEGRATION covers fixed owner-scoped mentor and written feedback readers, the existing revision transaction for copied notes, and objective-only rapid-fire attempt assembly with server-side keys.
+
+
+Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPARATION
+describes the versioned bank, private interview drafts and submitted responses, and
+consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
+for the recorded results. Current GitHub metadata remains authoritative for publication.
+
+
+PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.
+
+Study schedule checks resolve the token owner before reading the private schedule
+and selected roadmap in one Firestore transaction. The client cannot send a computed
+notice, a delivery timestamp, another owner ID or a roadmap payload. The server computes
+eligibility, enforces opt-in and rate limits, and invalidates canceled schedules.

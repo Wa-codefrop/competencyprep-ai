@@ -1,3 +1,5 @@
+import { PersonalAnalyticsPage } from './pages/analytics';
+import { PlacementPage, PlacementInterviewPage } from './pages/placement';
 import { AssessmentsPage, AssessmentAttemptPage, PromptAttemptPage } from './pages/assessments';
 import { AssessmentAdminPage } from './pages/assessments/admin';
 import { StrictMode } from 'react';
@@ -15,6 +17,7 @@ import { RoadmapsPage, RoadmapPage } from './pages/roadmaps';
 import { NewRoadmapPage, EditRoadmapPage } from './pages/roadmaps/editor';
 import { MemoryMapsPage, MemoryMapPage } from './pages/memory';
 import { MentorPage, MentorLessonPage } from './pages/mentor';
+import { RevisionPage } from './pages/revision';
 import './styles.css';
 
 document.documentElement.dataset.theme =
@@ -56,6 +59,10 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/roadmaps/:id" element={<RoadmapPage />} />
                 <Route path="/roadmaps/:id/edit" element={<EditRoadmapPage />} />
                 <Route path="/mentor" element={<MentorPage />} />
+                <Route path="/revision" element={<RevisionPage />} />
+                <Route path="/placement" element={<PlacementPage />} />
+                <Route path="/placement/:id" element={<PlacementInterviewPage />} />
+                <Route path="/analytics" element={<PersonalAnalyticsPage />} />
                 <Route path="/mentor/:id" element={<MentorLessonPage />} />
                 <Route path="/memory-maps" element={<MemoryMapsPage />} />
                 <Route path="/memory-maps/:id" element={<MemoryMapPage />} />

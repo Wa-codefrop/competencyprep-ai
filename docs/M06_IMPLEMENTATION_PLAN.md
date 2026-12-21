@@ -65,3 +65,11 @@ dashboard now uses owner-scoped data, map-local study dates and revision-local d
 counts. See PERSONAL_PERFORMANCE and M06_ANALYTICS_CHECKS. ADR-013 records the
 owner's authorization to continue development across milestones. Keep M04/M05
 live and independent human evidence open.
+
+## Study schedules and reminders
+
+Revision center now supports opt-in study reminders alongside due-card reminders.
+Students can schedule exams, assessments and mock exams and include an active roadmap
+in an on-demand check. The server uses private source dates, category preferences,
+a daily delivery limit and a transaction to avoid duplicate notices. Storage warnings
+require the M07 quota ledger. Background, email and push delivery are disabled.

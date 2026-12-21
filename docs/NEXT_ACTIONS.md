@@ -1,6 +1,8 @@
-# Next actions
+# Development integration and digital library
 
-Finish opt-in study reminders and run full M06 verification. Publish to PR18 and
-verify the remote tree, required CI and protected integration on develop. Proceed
-to M07 from verified develop under ADR-013. Keep storage warnings with the actual
-M07 quota ledger. Release sign-off and deferred external evidence remain separate.
+1. Verify final M06 remote tree and required PR18 and push CI. Integrate normally
+   into develop and verify the exact merge and foundation run.
+2. Continue to milestone/07-digital-library from verified develop under ADR-013.
+   Use the full §15 scope. Implement storage warnings from actual quota accounting.
+3. Keep deferred evidence and completion tags separate from development integration.
+   Do not enable paid processing, public deployment or unrestricted client access.

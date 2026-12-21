@@ -124,3 +124,6 @@ pending. This supersedes earlier statements that all generation is unimplemented
 
 
 REVISION_SOURCE_INTEGRATION describes saved written feedback notes, formative imports and exam rapid-fire.
+
+The Reminders tab also offers optional study and exam schedules.
+See STUDY_REMINDERS for the separate preferences, limits and retention.

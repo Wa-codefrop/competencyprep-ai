@@ -95,11 +95,12 @@ test('daily recall and consented deduplicated reminders work with keyboard, mobi
     page.getByRole('heading', { name: 'Which structure preserves arrival order?', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Reminders', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Reminders disabled');
+  const revisionStatus = page.getByRole('status').filter({ hasText: 'Current timezone:' });
+  await expect(revisionStatus).toContainText('Reminders disabled');
   await page.getByLabel('Revision timezone', { exact: true }).fill('Asia/Karachi');
   await page.getByLabel('Enable in-app revision reminders', { exact: true }).check();
   await page.getByRole('button', { name: 'Save revision preferences', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Reminders enabled');
+  await expect(revisionStatus).toContainText('Reminders enabled');
   await page.getByRole('button', { name: 'Check due reminders', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Mark read', exact: true })).toHaveCount(1);
   await page.getByRole('button', { name: 'Check due reminders', exact: true }).click();
@@ -139,4 +140,39 @@ test('daily recall and consented deduplicated reminders work with keyboard, mobi
     path: '.local/diagnostics/screenshots/m06-revision-reminders-mobile-dark.png',
     fullPage: true,
   });
+});
+
+test('study schedules require opt-in, survive reload and remove associated notices', async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByRole('button', { name: 'Reminders', exact: true }).click();
+  await page.getByLabel('Assessment schedules', { exact: true }).check();
+  await page.getByRole('button', { name: 'Save study reminders' }).click();
+  await expect(page.getByText('1 of 7 categories enabled')).toBeVisible();
+  const date = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  await page.getByLabel('Event name').fill('Programming assessment');
+  await page.getByLabel('Event date').fill(date);
+  await page.getByRole('button', { name: 'Schedule event' }).click();
+  await expect(page.getByRole('button', { name: 'Remove event' })).toBeVisible();
+  await page.reload();
+  const check = page.getByRole('button', { name: 'Check study reminders' });
+  await check.click();
+  const notice = page.getByRole('article', { name: 'Study reminder' });
+  await expect(notice).toHaveCount(1);
+  await expect(notice).toContainText('Programming assessment');
+  await check.click();
+  await expect(check).toBeEnabled();
+  await expect(notice).toHaveCount(1);
+  await notice.getByRole('button', { name: 'Mark study reminder read' }).click();
+  await expect(notice.getByText('Read', { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Remove event' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByText('No study reminders yet.')).toBeVisible();
 });

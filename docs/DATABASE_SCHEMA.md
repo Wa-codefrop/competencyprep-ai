@@ -252,3 +252,8 @@ for the recorded results. Current GitHub metadata remains authoritative for publ
 
 
 PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.
+
+M06 stores the owner schedule in users/{uid}/private/studyReminders. The transaction
+also reads revisionWorkspace for the timezone and optionally the owner roadmap.
+The document has bounded preferences, schedules, retired IDs, delivery receipts and
+notices. See STUDY_REMINDERS for retention. Direct client writes and reads are denied.

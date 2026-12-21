@@ -50,3 +50,9 @@ reuse expires in 24 hours; saved lessons remain readable without a provider.
 Content-free request/usage metadata records a 90-day expiry timestamp. No deployed TTL/
 sweeper, backup/provider erasure or full-account deletion is claimed. Preserve the broader
 account/file/analytics/privacy gates of later milestones. Use synthetic local fixtures only.
+
+Study reminders keep at most 30 recent notices. Canceling an event removes the
+schedule and its notices, retaining an opaque retired UUID for replay protection.
+Roadmap-based notices are snapshots of the title and planned time. They remain
+until superseded in the 30-notice history or account erasure. Full lifecycle erasure
+remains a separate gate.

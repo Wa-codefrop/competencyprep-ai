@@ -1,3 +1,4 @@
+import { studyReminderRepository } from './reminders/repository.js';
 import { performanceSources } from './analytics/source.js';
 import { performanceService } from './analytics/service.js';
 import { placementRepository } from './placement/repository.js';
@@ -236,6 +237,7 @@ export function firebaseServices(config: AppConfig) {
     roadmaps,
     mentor,
     revision,
+    studyReminders: studyReminderRepository(db),
     performance: performanceService({
       memory,
       roadmaps,

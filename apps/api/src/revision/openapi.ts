@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import {
+  studyEventInputSchema,
+  studyPreferencesSchema,
+  studyCheckSchema,
   revisionGenerationInputSchema,
   revisionFeedbackInputSchema,
   revisionGenerationApplySchema,
@@ -43,6 +46,27 @@ const operation = (summary: string, schema?: z.ZodType, parameters: unknown[] = 
   responses: { '200': response, ...errors },
 });
 export const revisionOpenapiPaths = {
+  '/study-reminders': { get: operation('List private preferences, schedules and in-app notices') },
+  '/study-reminders/preferences': {
+    put: operation('Set opted-in categories', studyPreferencesSchema),
+  },
+  '/study-reminders/events': {
+    post: operation('Schedule an assessment, mock or exam', studyEventInputSchema, [key]),
+  },
+  '/study-reminders/events/{id}': {
+    delete: operation('Cancel schedule and remove its notices', undefined, [id]),
+  },
+  '/study-reminders/check': {
+    post: operation(
+      'Check eligible private schedules and optional active roadmap',
+      studyCheckSchema,
+    ),
+  },
+  '/study-reminders/notices/{id}': {
+    patch: operation('Mark a study notice read', z.object({ read: z.literal(true) }).strict(), [
+      id,
+    ]),
+  },
   '/revision-feedback': {
     post: {
       ...operation(

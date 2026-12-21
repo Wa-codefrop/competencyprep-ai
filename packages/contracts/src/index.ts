@@ -35,3 +35,4 @@ export * from './revision-generation.js';
 export * from './revision-feedback.js';
 export * from './placement.js';
 export * from './performance.js';
+export * from './study-reminders.js';

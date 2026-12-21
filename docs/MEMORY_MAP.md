@@ -15,7 +15,7 @@ flowchart TB
   Data --> Context[IN PROGRESS M04: private context / consent / quota / mentor]
   Context --> Gemini[LOCAL connections, roadmap advice, mentor/private cache; PENDING real-model evaluation]
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
-  Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / schedule reminders in progress; ADR-013]
+  Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
   Policy --> Files[PENDING M07: private quarantine / Storage / metadata]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
   Policy --> Events[PENDING M09: consented traffic / daily aggregates]

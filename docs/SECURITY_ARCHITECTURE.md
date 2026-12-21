@@ -244,3 +244,8 @@ for the recorded results. Current GitHub metadata remains authoritative for publ
 
 
 PERSONAL_PERFORMANCE documents the M06 owner analytics projection, source bounds, date windows and tested formulas. It reuses retained study, roadmap, assessment and revision records and returns aggregate metrics without response content or keys.
+
+Study schedule checks resolve the token owner before reading the private schedule
+and selected roadmap in one Firestore transaction. The client cannot send a computed
+notice, a delivery timestamp, another owner ID or a roadmap payload. The server computes
+eligibility, enforces opt-in and rate limits, and invalidates canceled schedules.

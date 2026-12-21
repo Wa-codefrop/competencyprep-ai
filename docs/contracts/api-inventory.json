@@ -3352,6 +3352,144 @@
       "audit": "content-free request metadata",
       "idempotency": false,
       "status": "design-only"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/study-reminders",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": false,
+      "status": "design-only"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/study-reminders/preferences",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/study-reminders/events",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/study-reminders/events/{id}",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/study-reminders/check",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": true,
+      "status": "design-only"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/study-reminders/notices/{id}",
+      "authentication": "student",
+      "authorization": "self",
+      "requestSchema": "StudyReminderRequest",
+      "responseSchema": "StudyReminderResponse",
+      "validation": "Strict owner, category, date, revision and UUID checks. Server chooses eligibility, deduplication and timestamps.",
+      "errors": [
+        400,
+        401,
+        404,
+        409,
+        413,
+        422,
+        429,
+        503
+      ],
+      "rateLimit": "global per uid limit",
+      "audit": "content-free request metadata",
+      "idempotency": true,
+      "status": "design-only"
     }
   ]
 }

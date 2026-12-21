@@ -792,3 +792,23 @@ dashboard now uses owner-scoped data, map-local study dates and revision-local d
 counts. See PERSONAL_PERFORMANCE and M06_ANALYTICS_CHECKS. ADR-013 records the
 owner's authorization to continue development across milestones. Keep M04/M05
 live and independent human evidence open.
+
+## Study schedules and reminders
+
+Revision center now supports opt-in study reminders alongside due-card reminders.
+Students can schedule exams, assessments and mock exams and include an active roadmap
+in an on-demand check. The server uses private source dates, category preferences,
+a daily delivery limit and a transaction to avoid duplicate notices. Storage warnings
+require the M07 quota ledger. Background, email and push delivery are disabled.
+
+The personal analytics checkpoint da912d1 on PR18 matches remote tree
+895e787edf007c7c8d90dd7c84514643d08fd9a0. Push CI 50877176418 and PR CI
+50877183487 passed at that commit. The PR job ran 730 backend cases and 22
+Chromium journeys plus 17 offline calibration tests. The 437 unit tests are
+also part of the backend run.
+
+M06 local regression covered 733 passing backend tests and 23 passing Chromium
+journeys (756 distinct application cases across the full and focused runs). The separate offline calibration suite passed 17 cases.
+The new study check verifies opt-in, event creation, persistence across reload,
+duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
+passed. The new analytics journey also passed after the date and keyboard fixes.

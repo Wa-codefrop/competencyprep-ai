@@ -878,7 +878,7 @@
       "implementation": "apps/api/src/revision/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §13; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M06_REVISION_SOURCE_CHECKS.md",
-      "status": "Partial M06: manual and generated materials, objective and formative mistake imports, written feedback notes and topic-focused rapid-fire are implemented and locally verified. Formula-based weak-topic analytics and remaining reminder integrations are pending."
+      "status": "Partial M06: manual and generated materials, objective and formative mistake imports, written feedback notes and topic-focused rapid-fire are implemented and locally verified. Personal metrics and schedule integration are mapped in SR-17 and SR-18."
     },
     {
       "id": "SR-14",
@@ -1140,11 +1140,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/REVISION_CENTER.md",
-      "implementation": "apps/api/src/revision/repository.ts",
+      "designArtifact": "docs/STUDY_REMINDERS.md",
+      "implementation": "apps/api/src/reminders/repository.ts",
       "requiredTest": "Scenario coverage of every clause in brief §18; see TEST_STRATEGY and milestone gate",
-      "testEvidence": "docs/test-reports/M06_REVISION_CHECKS.md",
-      "status": "Partial M06: opt-in on-demand in-app revision reminders with timezone/dedup/frequency/read-state implemented; 687-case local app acceptance passed; exact remote publication/CI still required. Other reminder kinds/background/email/push integrations remain pending."
+      "testEvidence": "docs/test-reports/M06_REMINDER_CHECKS.md",
+      "status": "Opt-in in-app reminders for revision, study, examinations, assessments, mock practice, deadlines and milestones. Storage warnings depend on M07. Background, email and push delivery are disabled."
     },
     {
       "id": "SR-19",
@@ -3135,7 +3135,7 @@
       "implementation": "apps/api/src/revision/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for revision flashcards notes and mistake notebook",
       "testEvidence": "docs/test-reports/M06_REVISION_SOURCE_CHECKS.md",
-      "status": "Partial M06: manual and generated materials, objective and formative mistake imports, written feedback notes and topic-focused rapid-fire are implemented and locally verified. Formula-based weak-topic analytics and remaining reminder integrations are pending."
+      "status": "Partial M06: manual and generated materials, objective and formative mistake imports, written feedback notes and topic-focused rapid-fire are implemented and locally verified. Personal metrics and schedule integration are mapped in SR-17 and SR-18."
     },
     {
       "id": "FR-012",
@@ -3420,11 +3420,11 @@
       "milestones": [
         6
       ],
-      "designArtifact": "docs/REVISION_CENTER.md",
-      "implementation": "apps/api/src/revision/repository.ts",
+      "designArtifact": "docs/STUDY_REMINDERS.md",
+      "implementation": "apps/api/src/reminders/repository.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for timezone-aware deduplicated configurable notifications",
-      "testEvidence": "docs/test-reports/M06_REVISION_CHECKS.md",
-      "status": "Partial M06: opt-in on-demand in-app revision reminders with timezone/dedup/frequency/read-state implemented; 687-case local app acceptance passed; exact remote publication/CI still required. Other reminder kinds/background/email/push integrations remain pending."
+      "testEvidence": "docs/test-reports/M06_REMINDER_CHECKS.md",
+      "status": "Opt-in in-app reminders for revision, study, examinations, assessments, mock practice, deadlines and milestones. Storage warnings depend on M07. Background, email and push delivery are disabled."
     },
     {
       "id": "FR-032",

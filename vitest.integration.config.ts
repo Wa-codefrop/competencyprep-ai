@@ -18,6 +18,8 @@ export default defineConfig({
         'packages/contracts/src/revision-feedback.ts',
         'packages/contracts/src/placement.ts',
         'packages/contracts/src/performance.ts',
+        'packages/contracts/src/study-reminders.ts',
+        'apps/api/src/reminders/{policy,repository,routes}.ts',
         'apps/api/src/analytics/{projection,source,service,routes}.ts',
         'apps/api/src/placement/{bank,repository,service,routes}.ts',
         'apps/api/src/revision/{feedback,formative}-source.ts',

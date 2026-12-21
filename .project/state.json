@@ -100,10 +100,13 @@
     "M06-PLACEMENT-LOCAL",
     "M06-PLACEMENT-SECURITY-TESTS",
     "M06-PLACEMENT-CHECKPOINT-PUBLISH",
-    "M06-PERSONAL-ANALYTICS"
+    "M06-PERSONAL-ANALYTICS",
+    "M06-ANALYTICS-PUBLISH",
+    "M06-REMAINING-REMINDERS",
+    "M06-REGRESSION-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M06-REMAINING-REMINDERS"
+    "M06-INTEGRATE"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -115,18 +118,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M06_ANALYTICS_CHECKS.md",
-    "scope": "Focused rerun passed 49 backend cases and the mobile Chromium analytics journey.",
+    "report": "docs/test-reports/M06_REMINDER_CHECKS.md",
+    "scope": "733 backend cases in 45 files and 23 Chromium journeys passed. 17 separate offline calibration cases passed.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "3c90139f4d2016f34b74667910b0671a7c4f96d5",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50514010979"
+    "commit": "da912d1fb43beadb5e40da7003762b1108c8c3da",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50877183487"
   },
   "previousVerifiedCommit": "b36c355244faba977eb032310a5cbb4181170e85",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Placement 3c90139 verified on PR18. Remote tree f3ac78ae690a938d72d292070c38232388f8b57f and push 50514005601 and PR 50514010979 passed.",
+  "githubSynchronizationStatus": "Analytics da912d1 verified on PR18. Remote tree 895e787edf007c7c8d90dd7c84514643d08fd9a0, push CI 50877176418 and PR CI 50877183487 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -157,8 +160,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Finish study reminders, verify PR18 integration and proceed to M07 under ADR-013.",
-  "lastUpdateTimestamp": "2026-12-19T18:00:00+00:00",
+  "recommendedNextAction": "Verify the final PR18 head and protected develop integration, then branch M07 from verified develop under ADR-013.",
+  "lastUpdateTimestamp": "2026-12-21T19:19:07.529750+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -181,7 +184,8 @@
     "M06 generated saved-source cards/topic summaries: explicit selected-provider consent, minimized context, shared AI jobs/Part B fence, strict bounded drafts with server source/provider/model/prompt provenance and atomic selected owner review into new editable AI-assisted materials.726 app cases pass; draft/cache retention is explicit. Live model quality and remaining M06 scope remain unverified.",
     "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus.",
     "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed.",
-    "Private personal performance dashboard with study, assessments, roadmap, revision, mastery and qualified readiness estimates."
+    "Private personal performance dashboard with study, assessments, roadmap, revision, mastery and qualified readiness estimates.",
+    "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

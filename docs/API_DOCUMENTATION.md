@@ -284,3 +284,10 @@ Retries are separate known-question practice, not new official exams or mastery 
 Source scores/keys/evaluations remain immutable; source IDs are preserved exactly.
 
 GET /api/v1/personal-performance accepts optional mapId and roadmapId UUIDs and days of 7, 30 or 90. See PERSONAL_PERFORMANCE for report scope, privacy and formulas.
+
+## Study schedules
+
+Under /api/v1/study-reminders, GET reads owner state. PUT /preferences sets the
+category list with expectedRevision. POST /events requires a UUID Idempotency-Key.
+DELETE /events/{id} cancels it. POST /check accepts an optional roadmapId.
+PATCH /notices/{id} accepts only read set to true. See STUDY_REMINDERS for limits.

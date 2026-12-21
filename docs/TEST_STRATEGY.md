@@ -73,3 +73,10 @@ public retry-state invariants, version-separated priority denominators/ordering/
 client-rule denials. Browser acceptance exercises import/reimport, note/bookmark/search,
 resume/new result versus unchanged original, keyboard/mobile/dark/axe/account isolation.
 M06_MISTAKE_NOTEBOOK_CHECKS records executed results and real remaining limitations.
+
+M06 schedule checks cover simultaneous requests, repeated creates and deletes,
+separate owners, empty and paused plans, changes of timezone, event capacity,
+read acknowledgments, stale preferences and retained source IDs. Browser coverage
+includes mobile, reload, cancellation and keyboard-accessible regions. Analytics
+checks include real graded sources, moderation, separate civil days and 40,000
+logged sessions. See M06_REMINDER_CHECKS and M06_ANALYTICS_CHECKS for results.

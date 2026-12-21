@@ -17,3 +17,9 @@ report. Only evaluations for the selected submissions are read.
 The browser saved 25 minutes, selected a seven-day view, verified the numeric table
 and insufficient evidence state, and passed mobile dark-mode layout and axe checks.
 The screenshot was inspected. Full regression counts are recorded at M06 integration.
+
+The personal analytics checkpoint da912d1 on PR18 matches remote tree
+895e787edf007c7c8d90dd7c84514643d08fd9a0. Push CI 50877176418 and PR CI
+50877183487 passed at that commit. The PR job ran 730 backend cases and 22
+Chromium journeys plus 17 offline calibration tests. The 437 unit tests are
+also part of the backend run.

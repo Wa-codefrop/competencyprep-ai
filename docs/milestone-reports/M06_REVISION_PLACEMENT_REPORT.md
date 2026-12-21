@@ -1,3 +1,58 @@
+# M06 revision, placement and personal analytics
+
+## Development integration
+
+The objective is to turn saved learning evidence into private revision, interview
+practice and an understandable account of progress. The branch is
+milestone/06-revision-placement in [CompetencyPrep AI](https://github.com/Wa-codefrop/competencyprep-ai).
+[PR18](https://github.com/Wa-codefrop/competencyprep-ai/pull/18) targets develop.
+The individual sections below are historical checkpoints.
+
+| Delivered workflow | Code and storage | Evidence |
+| --- | --- | --- |
+| Recall, notes, folders, adaptive reviews and due-card reminders | apps/api/src/revision, private materials, review history and revisionWorkspace | M06_REVISION_CHECKS |
+| Objective and formative notebook imports, saved retries, rubric notes and rapid-fire | revision source adapters and assessments, immutable original evidence | M06_MISTAKE_NOTEBOOK_CHECKS and M06_REVISION_SOURCE_CHECKS |
+| Reviewed generated cards and summaries | revision generation service, drafts and accepted copies | M06_GENERATION_CHECKS |
+| Placement portal, text interviews and structured feedback | apps/api/src/placement, private sessions and shared AI job policy | M06_PLACEMENT_CHECKS |
+| Study, progress, readiness and assessment history | apps/api/src/analytics, read-only GET /personal-performance | M06_ANALYTICS_CHECKS |
+| Category preferences, scheduled events, deduplicated notices and active plan checks | apps/api/src/reminders, private studyReminders and /study-reminders routes | M06_REMINDER_CHECKS |
+
+Each report lives in docs/test-reports. Shared schemas live in packages/contracts/src.
+Corresponding browser pages live in apps/web/src/pages. The integration modifies
+the API registry, Firebase dependencies, OpenAPI, navigation and routing, test
+configuration, security and schema docs, requirements register and project state.
+The PR Files changed view lists individual additions and edits.
+
+The personal analytics checkpoint da912d1 on PR18 matches remote tree
+895e787edf007c7c8d90dd7c84514643d08fd9a0. Push CI 50877176418 and PR CI
+50877183487 passed at that commit. The PR job ran 730 backend cases and 22
+Chromium journeys plus 17 offline calibration tests. The 437 unit tests are
+also part of the backend run.
+
+The dashboard fixes include local-midnight study dates, keyboard access to scrollable
+tables and scoped evaluation reads. Schedule checks resolve the requesting owner and
+plan in a transaction. Explicit preferences and daily limits apply. Study logs,
+practice feedback and analytics cannot grant assessed mastery. Read STUDY_REMINDERS
+and PERSONAL_PERFORMANCE for exact policies, retention and remaining limitations.
+
+The latest verified release is M03. No M06 completion tag exists. M04/M05 external
+provider verification and genuine human calibration remain deferred. M06 AI content
+has synthetic verification only. No paid resource was activated. Future costs include
+Firestore transactions and bounded history reads, plus optional selected-provider
+usage. No background delivery, push or email is active. Storage quota warnings
+depend on actual usage in M07. ADR-013 authorizes development from verified develop
+after protected integration. M07 is the private digital library.
+
+M06 local regression covered 733 passing backend tests and 23 passing Chromium
+journeys (756 distinct application cases across the full and focused runs). The separate offline calibration suite passed 17 cases.
+The new study check verifies opt-in, event creation, persistence across reload,
+duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
+passed. The new analytics journey also passed after the date and keyboard fixes.
+
+Local development verification passed. The final reminder commit needs exact new-head CI and protected integration.
+
+## Historical milestone evidence
+
 # M06 revision, placement and personal analytics — first checkpoint
 
 Date:2026-12-10. Status: In Progress. ADR-011 permits M06 development while M04/M05

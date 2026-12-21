@@ -1,3 +1,4 @@
+import { StudyReminders } from './study-reminders';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Generations } from './generations';
@@ -286,7 +287,10 @@ export function RevisionPage() {
       ) : tab === 'mistakes' ? (
         <MistakeNotebook />
       ) : (
-        <Reminders />
+        <>
+          <Reminders />
+          <StudyReminders />
+        </>
       )}
     </>
   );

@@ -1,10 +1,17 @@
-# M06 development
+# M06 local development acceptance
 
-Placement checkpoint 3c90139 passed push 50514005601 and PR 50514010979 on the
-exact remote tree f3ac78ae690a938d72d292070c38232388f8b57f. The personal performance
-dashboard now uses owner-scoped data, map-local study dates and revision-local due
-counts. See PERSONAL_PERFORMANCE and M06_ANALYTICS_CHECKS. ADR-013 records the
-owner's authorization to continue development across milestones. Keep M04/M05
-live and independent human evidence open.
+M06 local regression covered 733 passing backend tests and 23 passing Chromium
+journeys (756 distinct application cases across the full and focused runs). The separate offline calibration suite passed 17 cases.
+The new study check verifies opt-in, event creation, persistence across reload,
+duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
+passed. The new analytics journey also passed after the date and keyboard fixes.
 
-PR18 remains open against develop. M03 remains the latest verified release.
+The analytics checkpoint da912d1 passed push 50877176418 and PR 50877183487.
+Use PR18 on Wa-codefrop/competencyprep-ai for the latest integration status.
+The final changes add study and examination schedules to Revision center. Read
+STUDY_REMINDERS, PERSONAL_PERFORMANCE and M06_REVISION_PLACEMENT_REPORT for scope,
+retention and limitations. See M06_REMINDER_CHECKS for regression evidence.
+
+M03 is the latest tagged release. M04/M05 live provider and independent grading
+evidence remain open. Do not request keys again. ADR-013 authorizes progression
+through protected development integrations without routine owner confirmation.

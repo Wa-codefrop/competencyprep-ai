@@ -1,3 +1,5 @@
+import { studyReminderRoutes } from './reminders/routes.js';
+import type { studyReminderRepository } from './reminders/repository.js';
 import { performanceRoutes } from './analytics/routes.js';
 import type { performanceService } from './analytics/service.js';
 import { placementRoutes } from './placement/routes.js';
@@ -74,6 +76,7 @@ type Dependencies = {
   roadmaps?: RoadmapService;
   memory?: MemoryService;
   revisionGenerations?: ReturnType<typeof revisionGenerationService>;
+  studyReminders?: ReturnType<typeof studyReminderRepository>;
   performance?: ReturnType<typeof performanceService>;
   placement?: ReturnType<typeof placementService>;
   revision?: ReturnType<typeof revisionService>;
@@ -101,6 +104,7 @@ export function createApp({
   memory,
   revision,
   placement,
+  studyReminders,
   performance,
   revisionGenerations,
   mistakes,
@@ -229,6 +233,7 @@ export function createApp({
   if (revisionGenerations) protectedApi.use(revisionGenerationRoutes(revisionGenerations));
   if (revision) protectedApi.use(revisionRoutes(revision));
   if (placement) protectedApi.use(placementRoutes(placement));
+  if (studyReminders) protectedApi.use(studyReminderRoutes(studyReminders));
   if (performance) protectedApi.use(performanceRoutes(performance));
   if (mistakes) protectedApi.use(mistakeRoutes(mistakes));
   if (mentor) protectedApi.use(mentorRoutes(mentor));

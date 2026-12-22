@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+export const documentStudyPurposes = [
+  'Summary',
+  'Question',
+  'Quiz',
+  'Flashcards',
+  'Definitions',
+  'Study notes',
+  'Key concepts',
+  'Syllabus analysis',
+  'Study plan',
+  'Topic comparison',
+] as const;
+export const studyDocumentSchema = z
+  .object({
+    purpose: z.enum(documentStudyPurposes),
+    expectedRevision: z.number().int().nonnegative(),
+    firstLine: z.number().int().positive().max(32768),
+    lastLine: z.number().int().positive().max(32768),
+    question: z.string().trim().max(600),
+    aiConsent: z.literal(true),
+  })
+  .strict()
+  .superRefine((s, ctx) => {
+    if (s.lastLine < s.firstLine || s.lastLine - s.firstLine >= 60)
+      ctx.addIssue({ code: 'custom', message: 'Select one to sixty consecutive lines.' });
+    if ((s.purpose === 'Question' || s.purpose === 'Topic comparison') && !s.question)
+      ctx.addIssue({ code: 'custom', message: 'Include a question or the topics to compare.' });
+  });
+export const studyItemSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    explanation: z.string().trim().min(1).max(1200),
+    line: z.number().int().positive().max(32768),
+    quote: z.string().trim().min(4).max(240),
+  })
+  .strict();
+export const studyReplySchema = z.object({ items: z.array(studyItemSchema).max(8) }).strict();
+export type DocumentStudyResult = z.infer<typeof studyReplySchema> & {
+  providerId: string;
+  model: string;
+  sourceName: string;
+  purpose: (typeof documentStudyPurposes)[number];
+};

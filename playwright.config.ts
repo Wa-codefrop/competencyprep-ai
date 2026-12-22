@@ -1,4 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { defineConfig } from '@playwright/test';
+const testSocket =
+  process.env.LIBRARY_REAL_SCAN === '1' ? '' : '/tmp/competencyprep-qa-' + randomUUID() + '.sock';
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
@@ -9,13 +12,14 @@ export default defineConfig({
     {
       command: 'node --import tsx tests/fixtures/ai-provider.ts',
       url: 'http://127.0.0.1:8181/health',
-      env: { APP_ENV: 'test' },
+      env: { APP_ENV: 'test', LIBRARY_TEST_SOCKET: testSocket },
       reuseExistingServer: false,
     },
     {
       command: 'npm run start:api',
       env: {
         PORT: '3101',
+        LIBRARY_TEST_SOCKET: testSocket,
         APP_ENV: 'test',
         FIREBASE_PROJECT_ID: 'demo-competencyprep',
         AI_CREDENTIAL_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),

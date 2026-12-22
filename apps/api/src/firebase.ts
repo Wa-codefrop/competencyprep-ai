@@ -1,3 +1,9 @@
+import { libraryMaintenance } from './library/maintenance.js';
+import { getStorage } from 'firebase-admin/storage';
+import { libraryRepository } from './library/repository.js';
+import { privateObjects } from './library/objects.js';
+import { localTextScan } from './library/inspection.js';
+import { libraryService } from './library/service.js';
 import { studyReminderRepository } from './reminders/repository.js';
 import { performanceSources } from './analytics/source.js';
 import { performanceService } from './analytics/service.js';
@@ -58,6 +64,7 @@ export function firebaseServices(config: AppConfig) {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = config.FIREBASE_AUTH_EMULATOR_HOST;
     process.env.FIRESTORE_EMULATOR_HOST = config.FIRESTORE_EMULATOR_HOST;
     process.env.FIREBASE_STORAGE_EMULATOR_HOST = config.FIREBASE_STORAGE_EMULATOR_HOST;
+    process.env.STORAGE_EMULATOR_HOST = 'http://' + config.FIREBASE_STORAGE_EMULATOR_HOST;
   }
   const app =
     getApps().find((a) => a.name === config.FIREBASE_PROJECT_ID) ??
@@ -217,6 +224,24 @@ export function firebaseServices(config: AppConfig) {
     enabled:
       config.AI_MENTOR_ENABLED === undefined ? config.local : config.AI_MENTOR_ENABLED === 'true',
   });
+  const libraryStore = libraryRepository(db);
+  const libraryPolicy = {
+    formats: config.LIBRARY_TEXT_FORMATS,
+    allowanceBytes: config.LIBRARY_ALLOWANCE_BYTES,
+    maxFileBytes: config.LIBRARY_MAX_TEXT_BYTES,
+    dailyLimit: config.LIBRARY_DAILY_UPLOADS,
+    scanLimit: config.LIBRARY_DAILY_SCANS,
+  };
+  const library = config.local
+    ? libraryService(
+        libraryStore,
+        privateObjects(getStorage(app).bucket(config.FIREBASE_PROJECT_ID + '.appspot.com')),
+        config.APP_ENV === 'test' && process.env.LIBRARY_TEST_SOCKET
+          ? (bytes) => localTextScan(bytes, process.env.LIBRARY_TEST_SOCKET)
+          : localTextScan,
+        libraryPolicy,
+      )
+    : undefined;
   const revision = revisionService(
     revisionRepository(db),
     undefined,
@@ -237,7 +262,20 @@ export function firebaseServices(config: AppConfig) {
     roadmaps,
     mentor,
     revision,
-    studyReminders: studyReminderRepository(db),
+    libraryJobs: config.local ? jobs : undefined,
+    library,
+    sweepLibrary: library
+      ? libraryMaintenance(db, async (uid) => {
+          await library.list(uid, true);
+        })
+      : undefined,
+    studyReminders: studyReminderRepository(
+      db,
+      undefined,
+      config.local
+        ? (tx, uid, at) => libraryStore.quotaWarning(tx, uid, at, libraryPolicy)
+        : undefined,
+    ),
     performance: performanceService({
       memory,
       roadmaps,

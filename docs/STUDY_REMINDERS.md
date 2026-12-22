@@ -1,7 +1,7 @@
 # Study and examination reminders
 
 Open Revision center → Reminders. The existing due-card switch is separate.
-Select any of the seven study categories, save the preferences, then add dated
+Select any of the eight study categories, save the preferences, then add dated
 events or choose an active roadmap. Check study reminders builds the in-app inbox
 on demand. All categories default off. There are no background jobs, email, push
 or marketing messages. A schedule does not create or start an assessment.
@@ -14,6 +14,7 @@ or marketing messages. A schedule does not create or start an assessment.
 | Roadmap deadline | Target within seven days with open tasks |
 | Assessment schedule | User-scheduled assessment today or tomorrow |
 | Mock exam schedule | User-scheduled mock or open roadmap mock today or tomorrow |
+| Storage quota | At least 80% of the local library allowance in use |
 | Learning milestone | Most recent reached threshold of 1, 5, 10, 25, 50 or 100 completed tasks within the last seven days |
 
 Scheduled dates and the daily check limit use the revision timezone, initially UTC.
@@ -30,5 +31,4 @@ A read acknowledgment keeps the original timestamp. Event cancellation removes
 the event and its notices and retains only its ID for replay prevention. Up to
 50 current events and 500 current plus retired IDs are supported per workspace.
 
-Storage warnings need actual quota accounting in M07. Plain study schedules do
-not infer storage usage. The card review reminder policy is in REVISION_CENTER.
+Storage warnings use the M07 local library ledger, including unexpired reservations. The check emits at most one storage notice in 14 days once occupancy reaches 80%. No filename, file ID or document text is included. The card review reminder policy is in REVISION_CENTER.

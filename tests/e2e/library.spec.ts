@@ -1,0 +1,131 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { authEmulatorUrl } from '../fixtures/emulators.js';
+import { mkdir, readFile } from 'node:fs/promises';
+
+test('private library organizes folders and safely handles a text upload and deletion', async ({
+  page,
+  request,
+}) => {
+  let keyCollision = false;
+  page.on('console', (entry) => {
+    if (entry.type() === 'error' && entry.text().includes('children with the same key'))
+      keyCollision = true;
+  });
+  const email = 'library-' + randomUUID() + '@example.test';
+  await page.goto('/register');
+  await page.getByLabel('Your name').fill('Library Learner');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('Synthetic-only!2026');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome, Library Learner.' })).toBeVisible();
+  const codes = (
+    await (
+      await request.get(authEmulatorUrl + '/emulator/v1/projects/demo-competencyprep/oobCodes')
+    ).json()
+  ).oobCodes as { email: string; oobCode: string }[];
+  await page.goto(
+    '/auth/action?mode=verifyEmail&oobCode=' +
+      encodeURIComponent(codes.find((c) => c.email === email)!.oobCode),
+  );
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('link', { name: 'AI connections', exact: true }).click();
+  await page
+    .getByRole('combobox', { name: 'AI provider', exact: true })
+    .selectOption('qa-provider');
+  await page
+    .getByRole('textbox', { name: 'Model name', exact: true })
+    .fill('synthetic/library-model');
+  await page.getByLabel('API key', { exact: true }).fill('synthetic-browser-provider-credential');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Save connection', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('has been saved');
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  await page.getByText('Manage folders (0)').click();
+  await page.getByLabel('Folder name').fill('Data structures');
+  await page.getByRole('button', { name: 'Create folder' }).click();
+  await expect(page.getByText('Folder saved.')).toBeVisible();
+  await page.getByLabel('View and upload folder').selectOption({ label: 'Data structures' });
+  const text = 'Queue example\nFirst-in first-out. <b>Plain text</b>';
+  await page.getByLabel('Add text files').setInputFiles([
+    { name: 'Queues.txt', mimeType: 'text/plain', buffer: Buffer.from(text) },
+    {
+      name: 'Examples.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Topic,Example\r\nQueues,"FIFO, first out"\r\n'),
+    },
+  ]);
+  const csv = page.getByRole('article').filter({ hasText: 'Examples.csv' });
+  await csv.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(csv.getByRole('cell', { name: 'FIFO, first out' })).toBeVisible();
+  await expect(csv.getByRole('table')).toHaveAccessibleName('2 rows · 2 columns');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(csv.getByRole('region', { name: 'CSV table preview' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const getCsv = page.waitForEvent('download');
+  await csv.getByRole('button', { name: 'Download', exact: true }).click();
+  const saved = await getCsv;
+  expect(saved.suggestedFilename()).toBe('Examples.csv');
+  expect(await readFile(await saved.path(), 'utf8')).toBe(
+    'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
+  );
+  await csv.getByRole('button', { name: 'Remove file' }).click();
+  await csv.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(csv).toHaveCount(0);
+  const article = page.getByRole('article').filter({ hasText: 'Queues.txt' });
+  await expect(article).toBeVisible();
+  await expect(article).toContainText('Data structures');
+  await article.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(article.getByRole('region', { name: 'Private text preview' })).toHaveText(text);
+  await expect(article.locator('b')).toHaveCount(0);
+  await article.getByText('Study selected lines with AI').click();
+  const send = article.getByRole('button', { name: 'Request document assistance' });
+  await expect(send).toBeDisabled();
+  const consent = article.getByRole('checkbox', { name: /I agree to send/ });
+  await consent.check();
+  await article.getByLabel('First line').fill('2');
+  await expect(consent).not.toBeChecked();
+  await expect(article.getByRole('region', { name: 'Selected passage for AI' })).not.toContainText(
+    'Queue example',
+  );
+  await consent.check();
+  await send.click();
+  const results = article.getByRole('region', { name: 'Document study results' });
+  await expect(results).toContainText('Queues.txt · Line 2');
+  await expect(results).toContainText('First-in first-out.');
+  await expect(consent).not.toBeChecked();
+  await results.getByRole('button', { name: 'Clear results' }).click();
+  await expect(results).toHaveCount(0);
+  await article.getByRole('button', { name: 'Edit details' }).click();
+  await article.getByLabel('Bookmark file').check();
+  await article.getByLabel('Subject').fill('Algorithms');
+  await article.getByRole('button', { name: 'Save file details' }).click();
+  await expect(article).toContainText('Bookmarked');
+  await page.reload();
+  await page.getByLabel('Search my files').fill('Algorithms');
+  await page.getByLabel('Bookmarks only').check();
+  await expect(article).toBeVisible();
+  const download = page.waitForEvent('download');
+  await article.getByRole('button', { name: 'Download', exact: true }).click();
+  expect(await readFile(await (await download).path(), 'utf8')).toBe(text);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await mkdir('.local/diagnostics/screenshots', { recursive: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: '.local/diagnostics/screenshots/m07-library.png', fullPage: true });
+  await article.getByRole('button', { name: 'Remove file' }).click();
+  await article.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(article).toHaveCount(0);
+  await expect(page.getByText('File removed.')).toBeVisible();
+  expect(keyCollision).toBe(false);
+});

@@ -1,0 +1,96 @@
+import { z } from 'zod';
+
+export const maxTextBytes = 32768;
+export const libraryTextTypes = { txt: 'text/plain', csv: 'text/csv' } as const;
+export type LibraryFormat = keyof typeof libraryTextTypes;
+export type LibraryMime = (typeof libraryTextTypes)[LibraryFormat];
+export const libraryFormatSchema = z.enum(['txt', 'csv']);
+const mime = z.enum(['text/plain', 'text/csv']);
+export function libraryFormat(name: string) {
+  const extension = name.toLowerCase().split('.').at(-1);
+  return extension === 'txt' || extension === 'csv' ? extension : undefined;
+}
+function matchesName(file: { name: string; mime: LibraryMime }) {
+  return libraryTextTypes[libraryFormat(file.name)!] === file.mime;
+}
+const id = z
+  .string()
+  .uuid()
+  .transform((s) => s.toLowerCase());
+const name = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .refine(
+    (value) =>
+      !/[\\/<>:"|?*\p{Cc}\p{Cf}]/u.test(value) && !value.startsWith('.') && !value.endsWith('.'),
+    'Choose a file or folder name without hidden or path characters.',
+  );
+const fileName = name.refine(
+  (s) => /^[^.]+\.(?:txt|csv)$/i.test(s),
+  'Use one .txt or .csv extension.',
+);
+const revision = z.number().int().nonnegative();
+export const folderInputSchema = z.object({ name, parentId: id.nullable() }).strict();
+export const folderEditSchema = folderInputSchema.extend({ expectedRevision: revision });
+export const libraryFolderSchema = folderInputSchema.extend({ id, revision });
+export const libraryFileDetailsSchema = z
+  .object({
+    name: fileName,
+    folderId: id.nullable(),
+    description: z.string().trim().max(500),
+    tags: z
+      .array(z.string().trim().min(1).max(40))
+      .max(8)
+      .refine((tags) => new Set(tags.map((t) => t.toLowerCase())).size === tags.length),
+    subject: z.string().trim().max(100),
+    topic: z.string().trim().max(120),
+    roadmapId: id.nullable(),
+    bookmarked: z.boolean(),
+  })
+  .strict();
+export const libraryEditSchema = libraryFileDetailsSchema.extend({ expectedRevision: revision });
+export const uploadIntentSchema = libraryFileDetailsSchema
+  .extend({
+    mime,
+    bytes: z.number().int().positive().max(maxTextBytes),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .refine(matchesName, 'File extension and MIME type must match.');
+export const textUploadSchema = z
+  .object({
+    base64: z
+      .string()
+      .min(4)
+      .max(Math.ceil(maxTextBytes / 3) * 4)
+      .base64(),
+  })
+  .strict();
+export const libraryFileSchema = libraryFileDetailsSchema
+  .extend({
+    id,
+    revision,
+    mime,
+    bytes: z.number().int().positive().max(maxTextBytes),
+    createdAt: z.string().datetime(),
+    expiresAt: z.string().datetime().nullable(),
+    status: z.enum(['reserved', 'uploading', 'available', 'deleting']),
+  })
+  .refine(matchesName, 'File extension and MIME type must match.');
+export type LibraryFile = z.infer<typeof libraryFileSchema>;
+export type LibraryFolder = z.infer<typeof libraryFolderSchema>;
+export type LibraryDetails = z.infer<typeof libraryFileDetailsSchema>;
+export type UploadIntent = z.infer<typeof uploadIntentSchema>;
+export type LibraryView = {
+  folders: LibraryFolder[];
+  files: LibraryFile[];
+  usedBytes: number;
+  reservedBytes: number;
+  allowanceBytes: number;
+  maxFileBytes: number;
+  formats: LibraryFormat[];
+  quotaWarning: boolean;
+  dailyRemaining: number;
+  scansRemaining: number;
+};

@@ -1,0 +1,131 @@
+import { z } from 'zod';
+import {
+  libraryFileSchema,
+  libraryFolderSchema,
+  type LibraryFormat,
+  type LibraryFolder,
+  type LibraryView,
+} from '@competencyprep/contracts';
+import { ApiError } from '../domain.js';
+
+export type LibraryPolicy = {
+  formats: LibraryFormat[];
+  maxFileBytes: number;
+  allowanceBytes: number;
+  dailyLimit: number;
+  scanLimit: number;
+};
+export const libraryDefaults: LibraryPolicy = {
+  formats: ['txt', 'csv'],
+  maxFileBytes: 32768,
+  allowanceBytes: 1024 * 1024,
+  dailyLimit: 30,
+  scanLimit: 60,
+};
+const row = z
+  .object({
+    file: libraryFileSchema,
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    objectId: z.string().uuid().nullable(),
+    generation: z.string().min(1).max(50).nullable(),
+    leaseUntil: z.string().datetime().nullable(),
+  })
+  .strict()
+  .superRefine(({ file, objectId, generation, leaseUntil }, ctx) => {
+    if (
+      (file.status === 'available' && (!generation || !objectId || file.expiresAt)) ||
+      (file.status === 'reserved' && (!file.expiresAt || objectId || generation)) ||
+      (file.status === 'uploading' && (!objectId || !leaseUntil || !file.expiresAt)) ||
+      (file.status === 'deleting' && !objectId)
+    )
+      ctx.addIssue({ code: 'custom', message: 'Invalid stored lifecycle.' });
+  });
+const times = z.array(z.number().int().nonnegative()).max(100);
+export const libraryState = z
+  .object({
+    folders: z.array(libraryFolderSchema).max(50),
+    rows: z.array(row).max(100),
+    intents: times,
+    scans: times.default([]),
+    edits: times,
+    downloads: times,
+  })
+  .strict()
+  .superRefine((s, ctx) => {
+    const ids = [...s.folders.map((f) => f.id), ...s.rows.map((r) => r.file.id)];
+    if (new Set(ids).size !== ids.length)
+      ctx.addIssue({ code: 'custom', message: 'Duplicate record.' });
+  });
+export type State = z.infer<typeof libraryState>;
+export const missing = () => new ApiError(404, 'NOT_FOUND', 'Library item not found.');
+export const conflict = (message: string) => new ApiError(409, 'LIBRARY_CONFLICT', message);
+export const rowById = (s: State, id: string) => {
+  const row = s.rows.find((item) => item.file.id === id);
+  if (!row) throw missing();
+  return row;
+};
+export function checkFolder(s: State, id: string | null) {
+  if (id && !s.folders.some((f) => f.id === id)) throw missing();
+}
+export function validateFolder(s: State, folder: LibraryFolder) {
+  const seen = new Set([folder.id]);
+  let next = folder.parentId;
+  while (next) {
+    if (seen.has(next)) throw conflict('Folders cannot contain themselves.');
+    seen.add(next);
+    const parent = s.folders.find((f) => f.id === next);
+    if (!parent) throw missing();
+    next = parent.parentId;
+  }
+  if (
+    s.folders.some(
+      (f) =>
+        f.id !== folder.id &&
+        f.parentId === folder.parentId &&
+        f.name.toLowerCase() === folder.name.toLowerCase(),
+    )
+  )
+    throw conflict('A folder with this name already exists here.');
+}
+export function consume(
+  s: State,
+  kind: 'intents' | 'edits' | 'downloads' | 'scans',
+  at: number,
+  policy: LibraryPolicy,
+) {
+  const window = kind === 'intents' || kind === 'scans' ? 86400000 : 60000;
+  const limit = { intents: policy.dailyLimit, scans: policy.scanLimit, edits: 30, downloads: 5 }[
+    kind
+  ];
+  const recent = s[kind].filter((t) => at - t < window);
+  if (
+    recent.length >= limit ||
+    (kind === 'intents' && recent.filter((t) => at - t < 3600000).length >= 10)
+  )
+    throw new ApiError(429, 'LIBRARY_LIMIT', 'Library rate limit reached. Try again later.');
+  s[kind] = [...recent, at];
+}
+export function view(s: State, at: number, policy: LibraryPolicy): LibraryView {
+  const files = s.rows.map((row) => row.file);
+  let usedBytes = 0,
+    reservedBytes = 0;
+  for (const file of files) {
+    if (file.status === 'available' || file.status === 'deleting') usedBytes += file.bytes;
+    else reservedBytes += file.bytes;
+  }
+  return {
+    files,
+    folders: s.folders,
+    usedBytes,
+    reservedBytes,
+    allowanceBytes: policy.allowanceBytes,
+    maxFileBytes: policy.maxFileBytes,
+    formats: policy.formats,
+    quotaWarning: usedBytes + reservedBytes >= policy.allowanceBytes * 0.8,
+    scansRemaining: Math.max(0, policy.scanLimit - s.scans.filter((t) => at - t < 86400000).length),
+    dailyRemaining: Math.max(
+      0,
+      policy.dailyLimit - s.intents.filter((t) => at - t < 86400000).length,
+    ),
+  };
+}

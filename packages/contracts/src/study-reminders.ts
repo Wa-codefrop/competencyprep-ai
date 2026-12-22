@@ -8,6 +8,7 @@ export const studyReminderKinds = [
   'missed-study',
   'roadmap-deadline',
   'learning-milestone',
+  'storage-quota',
 ] as const;
 const kindSchema = z.enum(studyReminderKinds);
 export const studyEventInputSchema = z

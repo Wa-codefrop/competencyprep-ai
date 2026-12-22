@@ -28,6 +28,7 @@ export function aiJobs(deps: {
         call: (prompt: string) => Promise<string>,
         provenance: { providerId: string; model: string },
       ) => Promise<T>,
+      oneTime?: { beforeSend: () => Promise<void> },
     ): Promise<T> {
       if (!identity.emailVerified)
         throw new ApiError(
@@ -46,6 +47,13 @@ export function aiJobs(deps: {
           'IDEMPOTENCY_CONFLICT',
           'This evaluation UUID belongs to different content.',
         );
+      const consumed = () =>
+        new ApiError(
+          409,
+          'AI_REQUEST_DELIVERED',
+          'This one-time request was already processed. Start a new request to obtain another response.',
+        );
+      if (cached.data()?.status === 'delivered') throw consumed();
       if (cached.data()?.status === 'complete') return parse(cached.data()!.result);
       const connection = await deps.credentials.read(identity.uid),
         vault = deps.vault;
@@ -73,6 +81,7 @@ export function aiJobs(deps: {
           row = job!.data();
         if (row && row.digest !== digest)
           throw new ApiError(409, 'IDEMPOTENCY_CONFLICT', 'Evaluation content changed.');
+        if (row?.status === 'delivered') throw consumed();
         if (row?.status === 'complete') return parse(row.result);
         if (row?.leaseUntil > now().getTime())
           throw new ApiError(409, 'AI_EVALUATION_ACTIVE', 'This evaluation is already running.');
@@ -158,6 +167,7 @@ export function aiJobs(deps: {
                   reservedTokens: globalTokens + estimated,
                 });
               });
+              await oneTime?.beforeSend();
               const reply = await ownerTransport(deps.access, identity.uid, deps.transport)(
                 provider,
                 key,
@@ -204,8 +214,7 @@ export function aiJobs(deps: {
               'The provider connection changed during evaluation.',
             );
           tx.update(ref, {
-            status: 'complete',
-            result,
+            ...(oneTime ? { status: 'delivered' } : { status: 'complete', result }),
             completedAt: now().toISOString(),
             leaseUntil: 0,
           });

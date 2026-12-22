@@ -83,6 +83,12 @@ export function Workspace() {
             <BookOpen size={20} aria-hidden="true" />
             Curriculum library
           </NavLink>
+          {isLocalWorkspace && (
+            <NavLink to="/library">
+              <BookOpen size={20} aria-hidden="true" />
+              Digital library
+            </NavLink>
+          )}
           <NavLink to="/roadmaps">
             <BookOpen size={20} aria-hidden="true" />
             Study roadmaps

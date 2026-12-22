@@ -1,17 +1,19 @@
-# M06 local development acceptance
+# M07 private digital library
 
-M06 local regression covered 733 passing backend tests and 23 passing Chromium
-journeys (756 distinct application cases across the full and focused runs). The separate offline calibration suite passed 17 cases.
-The new study check verifies opt-in, event creation, persistence across reload,
-duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
-passed. The new analytics journey also passed after the date and keyboard fixes.
+The current branch is milestone/07-digital-library from protected develop 1cb7846.
+PR18 integrated M06 and the exact develop CI 50880593696 passed. M03 remains
+the last verified release. ADR-013 authorizes continued development. M04/M05 live
+verification and independent calibration are still deferred.
 
-The analytics checkpoint da912d1 passed push 50877176418 and PR 50877183487.
-Use PR18 on Wa-codefrop/competencyprep-ai for the latest integration status.
-The final changes add study and examination schedules to Revision center. Read
-STUDY_REMINDERS, PERSONAL_PERFORMANCE and M06_REVISION_PLACEMENT_REPORT for scope,
-retention and limitations. See M06_REMINDER_CHECKS for regression evidence.
+The local TXT and CSV pilot covers private storage, folders, metadata, quotas,
+scanning, recovery, text and table previews, download, deletion, background
+expiry, opt-in quota alerts and consented document study.
+Read DIGITAL_LIBRARY and M07_TEXT_LIBRARY_CHECKS for actual limits and test results.
+The milestone is open. The remaining formats and processing requirements are in
+M07_IMPLEMENTATION_PLAN.
 
-M03 is the latest tagged release. M04/M05 live provider and independent grading
-evidence remain open. Do not request keys again. ADR-013 authorizes progression
-through protected development integrations without routine owner confirmation.
+The initial full regression passed 760 backend cases and 24 Chromium journeys.
+After CSV and automatic cleanup, 43 focused library cases passed. The updated
+mixed upload journey passed with local ClamAV. The offline calibration suite
+passed 17 cases. Verify the complete combined regression against the exact
+branch commit on GitHub.

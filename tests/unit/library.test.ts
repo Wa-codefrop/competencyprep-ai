@@ -1,0 +1,235 @@
+import { scheduleLibraryMaintenance } from '../../apps/api/src/library/maintenance.js';
+import { parseLibraryCsv } from '../../packages/contracts/src/library-csv.js';
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  libraryState,
+  consume,
+  view,
+  libraryDefaults,
+  validateFolder,
+} from '../../apps/api/src/library/policy.js';
+import {
+  uploadIntentSchema,
+  libraryEditSchema,
+  libraryFileSchema,
+  libraryFormat,
+} from '../../packages/contracts/src/library.js';
+import { digest } from '../../apps/api/src/library/inspection.js';
+import { loadConfig } from '../../apps/api/src/config.js';
+const newState = () =>
+  libraryState.parse({ folders: [], rows: [], intents: [], edits: [], downloads: [] });
+const file = {
+  id: randomUUID(),
+  name: 'Library.txt',
+  subject: '',
+  topic: '',
+  folderId: null,
+  roadmapId: null,
+  bookmarked: true,
+  description: '',
+  tags: [],
+  bytes: 20,
+  mime: 'text/plain' as const,
+  revision: 0,
+  status: 'reserved' as const,
+  createdAt: '2028-02-29T00:00:00Z',
+  expiresAt: '2028-03-01T00:00:00Z',
+};
+const row = { file, leaseUntil: null, generation: null, objectId: null, sha256: digest('a') };
+describe('library policy and stored state', () => {
+  it('requires the declared type to match the file name in storage and at intake', () => {
+    const details = {
+      name: 'Lecture.CsV',
+      mime: 'text/csv',
+      bytes: 10,
+      sha256: digest('test'),
+      folderId: randomUUID().toUpperCase(),
+      roadmapId: null,
+      bookmarked: false,
+      description: '',
+      tags: ['lecture'],
+      subject: '',
+      topic: '',
+    };
+    expect(libraryFormat(details.name)).toBe('csv');
+    expect(libraryFormat('other.bin')).toBeUndefined();
+    expect(uploadIntentSchema.parse(details).folderId).toBe(details.folderId.toLowerCase());
+    expect(uploadIntentSchema.safeParse({ ...details, name: 'Lecture.txt' }).success).toBe(false);
+    expect(libraryFileSchema.parse(file)).toEqual(file);
+    expect(libraryFileSchema.safeParse({ ...file, mime: 'text/csv' }).success).toBe(false);
+  });
+  it('fails closed on forged status, mismatched storage metadata, duplicate IDs and bad leases', () => {
+    const s = newState();
+    s.rows = [row];
+    expect(libraryState.safeParse(s).success).toBe(true);
+    expect(libraryState.safeParse({ ...s, rows: [row, row] }).success).toBe(false);
+    for (const status of ['available', 'uploading', 'deleting', 'unknown'])
+      expect(
+        libraryState.safeParse({ ...s, rows: [{ ...row, file: { ...file, status } }] }).success,
+      ).toBe(false);
+    expect(
+      libraryState.safeParse({ ...s, rows: [{ ...row, objectId: randomUUID() }] }).success,
+    ).toBe(false);
+    expect(
+      libraryState.safeParse({ ...s, rows: [{ ...row, file: { ...file, expiresAt: null } }] })
+        .success,
+    ).toBe(false);
+    expect(
+      libraryState.safeParse({
+        ...s,
+        rows: [
+          {
+            ...row,
+            file: { ...file, status: 'available', expiresAt: null },
+            objectId: randomUUID(),
+            generation: '8',
+          },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+  it('rejects invalid folder chains, handles nested moves and protects sibling uniqueness', () => {
+    const s = newState();
+    const root = { name: 'Root', id: randomUUID(), parentId: null, revision: 0 };
+    const child = { ...root, id: randomUUID(), parentId: root.id };
+    s.folders.push(root, child);
+    expect(() => validateFolder(s, { ...child, parentId: randomUUID() })).toThrow();
+    expect(() => validateFolder(s, { ...root, parentId: child.id })).toThrow();
+    expect(() => validateFolder(s, { ...child, name: 'Lesson', parentId: null })).not.toThrow();
+  });
+  it('checks rolling hourly, daily and minute limits at exact boundaries', () => {
+    const s = newState();
+    const settings = { ...libraryDefaults, dailyLimit: 2, allowanceBytes: 25 };
+    consume(s, 'intents', 0, settings);
+    consume(s, 'intents', 1, settings);
+    expect(() => consume(s, 'intents', 80000000, settings)).toThrow();
+    consume(s, 'intents', 86400000, settings);
+    for (let i = 0; i < 5; i++) consume(s, 'downloads', i, settings);
+    expect(() => consume(s, 'downloads', 59999, settings)).toThrow();
+    consume(s, 'downloads', 60000, settings);
+    s.rows.push(row);
+    expect(view(s, 86400000, settings)).toMatchObject({
+      dailyRemaining: 0,
+      quotaWarning: true,
+      reservedBytes: 20,
+      usedBytes: 0,
+    });
+  });
+  it('rejects hidden paths, duplicate tags, forged size and incompatible operator limits', () => {
+    const details = {
+      name: 'Notes.txt',
+      tags: ['notes', 'NOTES'],
+      folderId: null,
+      description: '',
+      subject: '',
+      topic: '',
+      roadmapId: null,
+      bookmarked: false,
+      expectedRevision: 1,
+    };
+    expect(libraryEditSchema.safeParse(details).success).toBe(false);
+    expect(libraryEditSchema.safeParse({ ...details, tags: [], bytes: 9 }).success).toBe(false);
+    for (const name of [
+      '../lecture.txt',
+      '.secret.txt',
+      'a/b.txt',
+      'a\\b.txt',
+      'a\u202etxt.txt',
+      'q.exe.txt',
+      'file.pdf',
+    ]) {
+      expect(uploadIntentSchema.shape.name.safeParse(name).success).toBe(false);
+    }
+    expect(() => loadConfig({ LIBRARY_MAX_TEXT_BYTES: '32769' })).toThrow();
+    expect(() => loadConfig({ LIBRARY_DAILY_UPLOADS: '0' })).toThrow();
+    expect(() => loadConfig({ LIBRARY_DAILY_SCANS: '101' })).toThrow();
+    expect(() => loadConfig({ LIBRARY_ALLOWANCE_BYTES: '-1' })).toThrow();
+  });
+});
+
+describe('CSV intake and preview', () => {
+  it('keeps exact text in escaped quotes, multiline cells, trailing empty cells and signed numbers', () => {
+    expect(
+      parseLibraryCsv('lesson,score,comment\r\n"Intro, ""A""",-7.5,"one\r\ntwo"\r\nExams,+8,\r\n'),
+    ).toEqual([
+      ['lesson', 'score', 'comment'],
+      ['Intro, "A"', '-7.5', 'one\r\ntwo'],
+      ['Exams', '+8', ''],
+    ]);
+    expect(parseLibraryCsv('a,b\n,2')).toEqual([
+      ['a', 'b'],
+      ['', '2'],
+    ]);
+  });
+  it('rejects malformed or unbounded tables', () => {
+    for (const value of [
+      '',
+      'only text',
+      'a,b\na,b,c',
+      'a,b"',
+      '"a"b,c',
+      '"a,b',
+      'a,b\rc,d',
+      'a,b\n\n',
+      'x'.repeat(32769),
+      'a,'.repeat(64) + 'b',
+      'a,b\n'.repeat(1001),
+      'a,' + 'b'.repeat(4097),
+    ])
+      expect(parseLibraryCsv(value)).toBeNull();
+    expect(parseLibraryCsv('a,b\n'.repeat(1000))).toHaveLength(1000);
+    expect(parseLibraryCsv('a,'.repeat(63) + 'b')![0]).toHaveLength(64);
+  });
+  it('rejects formula prefixes, quoted formulas and disguised or alternate delimiters', () => {
+    for (const cell of [
+      '=2+2',
+      '+SUM(1)',
+      '-SUM(1)',
+      '@SUM(1)',
+      '"=1"',
+      '\t =1',
+      '\ufeff＝1',
+      '\u200b@1',
+      'x;=1',
+      '"x,=1"',
+      '"x\n=1"',
+      '"x\t-abc"',
+    ])
+      expect(parseLibraryCsv('test,' + cell)).toBeNull();
+  });
+  it('parses an explicit operator allowlist and rejects unknown, duplicate or empty entries', () => {
+    expect(loadConfig({}).LIBRARY_TEXT_FORMATS).toEqual(['txt', 'csv']);
+    expect(loadConfig({ LIBRARY_TEXT_FORMATS: ' CSV ' }).LIBRARY_TEXT_FORMATS).toEqual(['csv']);
+    for (const value of ['', 'txt,', 'txt,txt', 'exe', 'pdf,txt', 'csv,txt,exe'])
+      expect(() => loadConfig({ LIBRARY_TEXT_FORMATS: value })).toThrow();
+  });
+});
+
+it('runs cleanup on startup, skips overlapping ticks and continues after failures until stopped', async () => {
+  vi.useFakeTimers();
+  let resolve!: (value: { failed: number }) => void;
+  const pending = new Promise<{ failed: number }>((done) => {
+    resolve = done;
+  });
+  const sweep = vi
+    .fn<() => Promise<{ failed: number }>>()
+    .mockReturnValueOnce(pending)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue({ failed: 0 });
+  const warn = vi.fn();
+  const stop = scheduleLibraryMaintenance(sweep, warn);
+  try {
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(sweep).toHaveBeenCalledTimes(1);
+    resolve({ failed: 1 });
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(warn).toHaveBeenCalledTimes(2);
+    stop();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(sweep).toHaveBeenCalledTimes(3);
+  } finally {
+    stop();
+    vi.useRealTimers();
+  }
+});

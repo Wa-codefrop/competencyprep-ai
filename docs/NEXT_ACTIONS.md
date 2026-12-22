@@ -1,8 +1,11 @@
-# Development integration and digital library
+# M07 next actions
 
-1. Verify final M06 remote tree and required PR18 and push CI. Integrate normally
-   into develop and verify the exact merge and foundation run.
-2. Continue to milestone/07-digital-library from verified develop under ADR-013.
-   Use the full §15 scope. Implement storage warnings from actual quota accounting.
-3. Keep deferred evidence and completion tags separate from development integration.
-   Do not enable paid processing, public deployment or unrestricted client access.
+1. Verify the private text checkpoint, including the full Firebase and Chromium
+   regression, staged artifacts, GitHub branch, exact remote tree and required CI.
+2. Extend the format allowlist with independent MIME, signature, size, quota,
+   preview and malicious-input tests. Plan bounded resumable transfers before media.
+3. Establish an isolated file worker and prove resource, network, metadata and
+   lifecycle controls before parsing complex documents, OCR or transcription.
+4. Keep source attribution, consent, usage, cleanup and erasure evidence current.
+   Complete the protected workflow and continue authorized development per ADR-013.
+   Keep live provider evaluation and independent calibration open until verified.

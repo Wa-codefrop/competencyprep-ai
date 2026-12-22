@@ -812,3 +812,27 @@ journeys (756 distinct application cases across the full and focused runs). The 
 The new study check verifies opt-in, event creation, persistence across reload,
 duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
 passed. The new analytics journey also passed after the date and keyboard fixes.
+
+## M06 integration and M07 development base
+
+PR18 merged into protected develop at 1cb78464a81bc6c108dfe033ed150e4f744809d0.
+The merge parents were 39da9cf and cd6acb0. The published head and merge match
+tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4. Push CI 50879069765, required
+PR CI 50879079038 and develop CI 50880593696 passed. The PR verified 733 backend
+cases, 23 Chromium journeys and 17 separate offline calibration cases in one run.
+The implementation is integrated. M04 live evaluation, M05 human and live calibration
+and release closure through M06 remain open. No release or completion tag was issued.
+ADR-013 allows M07 development from this verified integration.
+
+## M07 local private library
+
+The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
+inspection, retention, per-student usage and one-time study requests. See
+M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
+Binary uploads, complex file workers and full lifecycle verification remain open.
+
+The initial full regression passed 760 backend cases and 24 Chromium journeys.
+After CSV and automatic cleanup, 43 focused library cases passed. The updated
+mixed upload journey passed with local ClamAV. The offline calibration suite
+passed 17 cases. Verify the complete combined regression against the exact
+branch commit on GitHub.

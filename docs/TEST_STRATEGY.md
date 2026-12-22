@@ -80,3 +80,5 @@ read acknowledgments, stale preferences and retained source IDs. Browser coverag
 includes mobile, reload, cancellation and keyboard-accessible regions. Analytics
 checks include real graded sources, moderation, separate civil days and 40,000
 logged sessions. See M06_REMINDER_CHECKS and M06_ANALYTICS_CHECKS for results.
+
+M07 uses synthetic owner accounts and content, isolated Storage and Firestore, real local ClamAV for an opt-in browser run, a two-sample test socket in CI, and a synthetic model for citation, consent and Part B checks. Keep real provider quality, scanner freshness and cloud security unverified until separately tested.

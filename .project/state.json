@@ -3,8 +3,8 @@
   "projectVersion": "0.1.0",
   "projectName": "CompetencyPrep AI",
   "repositoryUrl": "https://github.com/Wa-codefrop/Full-stack-AI-powered-website",
-  "currentBranch": "milestone/06-revision-placement",
-  "currentMilestone": 6,
+  "currentBranch": "milestone/07-digital-library",
+  "currentMilestone": 7,
   "milestoneStatus": "In Progress",
   "lastVerifiedMilestone": 3,
   "completedTaskIds": [
@@ -103,33 +103,48 @@
     "M06-PERSONAL-ANALYTICS",
     "M06-ANALYTICS-PUBLISH",
     "M06-REMAINING-REMINDERS",
-    "M06-REGRESSION-LOCAL"
+    "M06-REGRESSION-LOCAL",
+    "M06-INTEGRATE",
+    "M07-PLAN",
+    "M07-PRIVATE-TEXT-LIBRARY",
+    "M07-TEXT-STUDY-LOCAL",
+    "M07-QUOTA-ALERT-LOCAL",
+    "M07-CSV-LOCAL",
+    "M07-RESERVATION-CLEANUP-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M06-INTEGRATE"
+    "M07-TEXT-CHECKPOINT-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
     "M04-CLOSE",
     "M05-GRADING-CALIBRATION",
     "M05-CLOSE",
-    "M06-CLOSE"
+    "M06-CLOSE",
+    "M07-DOCUMENTS",
+    "M07-IMAGES",
+    "M07-AUDIO-VIDEO",
+    "M07-RESUMABLE-UPLOADS",
+    "M07-EXTRACTION",
+    "M07-GROUNDING",
+    "M07-LIFECYCLE",
+    "M07-CLOSE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M06_REMINDER_CHECKS.md",
-    "scope": "733 backend cases in 45 files and 23 Chromium journeys passed. 17 separate offline calibration cases passed.",
+    "report": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+    "scope": "Initial TXT regression passed 760 backend and 24 Chromium tests. Combined TXT and CSV passed 43 focused tests and the updated Chromium journey with real local scanning. Separate offline calibration passed 17 cases.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "da912d1fb43beadb5e40da7003762b1108c8c3da",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50877183487"
+    "commit": "1cb78464a81bc6c108dfe033ed150e4f744809d0",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50880593696"
   },
-  "previousVerifiedCommit": "b36c355244faba977eb032310a5cbb4181170e85",
+  "previousVerifiedCommit": "1cb78464a81bc6c108dfe033ed150e4f744809d0",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Analytics da912d1 verified on PR18. Remote tree 895e787edf007c7c8d90dd7c84514643d08fd9a0, push CI 50877176418 and PR CI 50877183487 passed.",
+  "githubSynchronizationStatus": "M06 PR18 merged at 1cb78464a81bc6c108dfe033ed150e4f744809d0. Verified tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4 and develop CI 50880593696.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -148,7 +163,7 @@
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/17",
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/18"
   ],
-  "latestMilestoneReportPath": "docs/milestone-reports/M06_REVISION_PLACEMENT_REPORT.md",
+  "latestMilestoneReportPath": "docs/milestone-reports/M07_DIGITAL_LIBRARY_REPORT.md",
   "knownIssueReferences": [
     "KI-003",
     "KI-004",
@@ -160,8 +175,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the final PR18 head and protected develop integration, then branch M07 from verified develop under ADR-013.",
-  "lastUpdateTimestamp": "2026-12-21T19:19:07.529750+00:00",
+  "recommendedNextAction": "Verify the exact M07 text branch commit and GitHub CI, then proceed with the isolated file processing boundary and resumable transfers before enabling larger formats.",
+  "lastUpdateTimestamp": "2026-12-22T16:38:23.958992+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -185,7 +200,10 @@
     "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus.",
     "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed.",
     "Private personal performance dashboard with study, assessments, roadmap, revision, mastery and qualified readiness estimates.",
-    "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand."
+    "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand.",
+    "Local owner-only TXT and CSV library with reservations, private object storage, ClamAV checks, text and table previews, folders, metadata, download, deletion and opt-in quota alerts.",
+    "One-time consent for selected file lines and exact source quotations through the configured AI connection. Verification uses synthetic providers.",
+    "A development timer processes expired uploads and pending deletions. Independent object inventory reconciliation is pending."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",
@@ -251,6 +269,17 @@
         "M04-CLOSE",
         "M05-GRADING-CALIBRATION",
         "M05-CLOSE"
+      ]
+    },
+    {
+      "decision": "ADR-013",
+      "milestone": 7,
+      "deferredGates": [
+        "M04-PROVIDER-EVALUATION",
+        "M04-CLOSE",
+        "M05-GRADING-CALIBRATION",
+        "M05-CLOSE",
+        "M06-CLOSE"
       ]
     }
   ]

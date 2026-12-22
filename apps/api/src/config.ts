@@ -1,3 +1,4 @@
+import { libraryFormatSchema } from '@competencyprep/contracts';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -8,6 +9,22 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_TEXT_FORMATS: z
+    .string()
+    .max(30)
+    .default('txt,csv')
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(libraryFormatSchema)
+        .min(1)
+        .max(2)
+        .refine((items) => new Set(items).size === items.length),
+    ),
+  LIBRARY_ALLOWANCE_BYTES: z.coerce.number().int().min(1).max(524288000).default(1048576),
+  LIBRARY_MAX_TEXT_BYTES: z.coerce.number().int().min(1).max(32768).default(32768),
+  LIBRARY_DAILY_SCANS: z.coerce.number().int().min(1).max(100).default(60),
+  LIBRARY_DAILY_UPLOADS: z.coerce.number().int().min(1).max(100).default(30),
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(120),
   AI_CREDENTIAL_ENCRYPTION_KEY: z.string().optional(),
   AI_MENTOR_ENABLED: z.enum(['true', 'false']).optional(),

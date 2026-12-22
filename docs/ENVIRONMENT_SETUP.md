@@ -140,3 +140,12 @@ The API uses the installed tsx watcher; actual bind failures now log server_star
 and exit one. Successful startup alone logs server_started. The old native watcher
 shutdown assertion was reproduced and is avoided by the replacement watcher.
 See [executed dev startup checks](test-reports/DEV_STARTUP_CHECKS.md).
+
+## Local text library
+
+The existing local services expose Digital library. The API reads a local ClamAV
+daemon at /run/clamav/clamd.ctl. A missing or blocked scanner prevents publication.
+Use demo accounts and synthetic text only. The Chromium fixture runs a test-only
+socket accepting two known samples. Set LIBRARY_REAL_SCAN=1 when running Playwright
+against local emulators to exercise the installed daemon instead. See DIGITAL_LIBRARY
+for LIBRARY_TEXT_FORMATS, LIBRARY_DAILY_SCANS and quota settings. The UI and endpoints are disabled outside local and test mode.

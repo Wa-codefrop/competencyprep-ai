@@ -249,3 +249,12 @@ Study schedule checks resolve the token owner before reading the private schedul
 and selected roadmap in one Firestore transaction. The client cannot send a computed
 notice, a delivery timestamp, another owner ID or a roadmap payload. The server computes
 eligibility, enforces opt-in and rate limits, and invalidates canceled schedules.
+
+Local library traffic is owner-authenticated. Email verification gates reservations
+and uploads. Direct Firestore and Storage access remains closed. An external local
+ClamAV process must return a clean response to a bounded scan before storage. Test
+sockets are selected only in the test environment. Missing scans, invalid metadata,
+changed bytes, expired leases and uncertain deletions fail closed. This text-only
+pilot exposes local Storage through the owner API. External AI requires separate
+consent to a bounded line range and study purpose. See DIGITAL_LIBRARY for the
+shared Part B gate, exact quotation checks and one-time response handling.

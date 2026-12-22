@@ -36,3 +36,6 @@ export * from './revision-feedback.js';
 export * from './placement.js';
 export * from './performance.js';
 export * from './study-reminders.js';
+export * from './library.js';
+export * from './library-study.js';
+export * from './library-csv.js';

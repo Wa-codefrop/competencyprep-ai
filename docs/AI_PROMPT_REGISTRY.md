@@ -17,3 +17,12 @@ Registry stores owner, immutable template hash, model configuration, schema vers
 evaluation set/results, rollout flag and rollback reference. No secrets/personal content
 in template files. Instructions delimit retrieved text as untrusted data. Provider
 changes require regression evaluation; model upgrades do not silently alter grading.
+
+## Local text study
+
+library-study-v1 accepts explicit per-request consent, numbered owner-selected text
+and a purpose. The question and excerpt are untrusted data. The result has zero to
+eight items with exact quotations checked against the selected lines. The backend
+attaches file and provider provenance. No tools, grade changes, saved roadmap edits
+or external navigation are permitted. Document delivery suppresses job output
+retention. See DIGITAL_LIBRARY and M07_TEXT_LIBRARY_CHECKS.

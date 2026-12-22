@@ -291,3 +291,18 @@ Under /api/v1/study-reminders, GET reads owner state. PUT /preferences sets the
 category list with expectedRevision. POST /events requires a UUID Idempotency-Key.
 DELETE /events/{id} cancels it. POST /check accepts an optional roadmapId.
 PATCH /notices/{id} accepts only read set to true. See STUDY_REMINDERS for limits.
+
+## Local private library
+
+GET /api/v1/files lists metadata, usage, allowed formats (formats) and remaining
+daily reservations and scan attempts (dailyRemaining and scansRemaining).
+Match .txt with text/plain or .csv with text/csv. Mismatched pairs return 400,
+disabled formats 415 and malformed content 422. POST /library/folders and POST
+/files/upload-intents require UUID Idempotency-Key headers. PATCH /library/folders/{id}
+and PATCH /files/{id} require expectedRevision. DELETE accepts those paths for empty
+folders and file removal. POST /files/{id}/complete receives bounded base64 in a JSON
+body. POST /files/{id}/download returns the authenticated file name and base64.
+Both upload steps require verified email. All paths share the /api/v1 prefix.
+See DIGITAL_LIBRARY and the OpenAPI request schemas for limits and failure behavior.
+
+POST /api/v1/files/{id}/questions accepts a UUID Idempotency-Key, expectedRevision, firstLine, lastLine, purpose, question and aiConsent set to true. The response contains verified quotes and line numbers. Consumed keys return 409. No standing file grant is created.

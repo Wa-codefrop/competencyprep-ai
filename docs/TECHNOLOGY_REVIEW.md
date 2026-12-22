@@ -113,3 +113,11 @@ https://developers.openai.com/api/reference/resources/responses/methods/create,
 https://aistudio.google.com/api-reference/generate-content,
 https://platform.claude.com/docs/en/api/messages.
 Selected real provider/model/terms/usage evaluation remains mandatory in PROVIDER_EVALUATION.
+
+The M07 TXT and CSV pilot uses the pinned Firebase Admin SDK and Node built-ins. No new
+package or binary was installed. The local host has ClamAV 1.5.5 as a separate
+daemon. Its installed Debian copyright lists GPL-2 and an OpenSSL exception for
+specified components. The repository does not bundle or distribute that binary.
+The installed clamd manual describes the INSTREAM socket framing used by the
+adapter. Production scanner operations, signature currency and deployment license
+review remain unverified.

@@ -1,11 +1,13 @@
 # M07 next actions
 
-1. Verify the private text checkpoint, including the full Firebase and Chromium
-   regression, staged artifacts, GitHub branch, exact remote tree and required CI.
-2. Extend the format allowlist with independent MIME, signature, size, quota,
-   preview and malicious-input tests. Plan bounded resumable transfers before media.
-3. Establish an isolated file worker and prove resource, network, metadata and
-   lifecycle controls before parsing complex documents, OCR or transcription.
-4. Keep source attribution, consent, usage, cleanup and erasure evidence current.
-   Complete the protected workflow and continue authorized development per ADR-013.
-   Keep live provider evaluation and independent calibration open until verified.
+1. Check the latest image checkpoint in draft PR20 against the exact remote
+   branch, tree, push and pull request checks. Preserve the reviewed TXT and
+   CSV checkpoint 756dde6. See M07_IMAGE_CHECKS and IMAGE_INSPECTION.
+2. Implement bounded resumable transfer for larger files with private quarantine,
+   retry after interruption, quota accounting, lease recovery and independent
+   orphan reconciliation. Enforce the selected format and size at every stage.
+3. Extend the isolated worker boundary to document extraction, OCR and media,
+   with format-specific limits, consent, citation and malformed-input tests.
+   Keep the regular development API free of document converters.
+4. Complete M07 development integration before M08. Follow ADR-013 while the
+   M04 and M05 external evidence is deferred. Retain all release checks.

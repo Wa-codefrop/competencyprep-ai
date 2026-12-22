@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   studyDocumentSchema,
+  isLibraryImage,
   studyReplySchema,
   type DocumentStudyResult,
 } from '@competencyprep/contracts';
@@ -30,6 +31,12 @@ export function documentStudyService(
       if (!file) throw missing();
       if (file.status !== 'available' || file.revision !== expectedRevision)
         throw conflict('The selected file changed. Reload before granting consent.');
+      if (isLibraryImage(file.mime))
+        throw new ApiError(
+          415,
+          'UNSUPPORTED_FORMAT',
+          'Document assistance is available for text files only.',
+        );
       return file;
     }
     const file = await current();

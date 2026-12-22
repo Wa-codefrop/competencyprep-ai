@@ -14,6 +14,7 @@ import {
   libraryEditSchema,
   libraryFileSchema,
   libraryFormat,
+  isLibraryImage,
 } from '../../packages/contracts/src/library.js';
 import { digest } from '../../apps/api/src/library/inspection.js';
 import { loadConfig } from '../../apps/api/src/config.js';
@@ -232,4 +233,25 @@ it('runs cleanup on startup, skips overlapping ticks and continues after failure
     stop();
     vi.useRealTimers();
   }
+});
+
+it('allows only explicit local image formats with a configured inspector and matching names', () => {
+  const socket = '/tmp/synthetic/inspect.sock';
+  expect(libraryFormat('Lesson.JPG')).toBe('jpeg');
+  expect(libraryFormat('Lesson.JPEG')).toBe('jpeg');
+  expect(libraryFormat('Lesson.svg')).toBeUndefined();
+  expect(isLibraryImage('image/png')).toBe(true);
+  expect(isLibraryImage('text/plain')).toBe(false);
+  const options = { LIBRARY_IMAGE_FORMATS: ' PNG,webp ', LIBRARY_IMAGE_SOCKET: socket };
+  expect(loadConfig(options).LIBRARY_IMAGE_FORMATS).toEqual(['png', 'webp']);
+  for (const item of [
+    { LIBRARY_IMAGE_SOCKET: socket },
+    { LIBRARY_IMAGE_FORMATS: 'jpeg' },
+    { ...options, LIBRARY_IMAGE_FORMATS: 'png,png' },
+    { ...options, LIBRARY_IMAGE_FORMATS: 'svg' },
+    { ...options, LIBRARY_MAX_IMAGE_BYTES: '32769' },
+    { ...options, LIBRARY_IMAGE_SOCKET: 'http://localhost' },
+    { ...options, APP_ENV: 'production' },
+  ])
+    expect(() => loadConfig(item)).toThrow();
 });

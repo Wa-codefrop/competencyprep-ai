@@ -121,3 +121,17 @@ specified components. The repository does not bundle or distribute that binary.
 The installed clamd manual describes the INSTREAM socket framing used by the
 adapter. Production scanner operations, signature currency and deployment license
 review remain unverified.
+
+## Local image inspector
+
+The optional M07 inspector uses existing host packages. No package was installed
+or redistributed. The local test host provided Python 3.14.4, Pillow
+12.1.1 (Debian package python3-pil 12.1.1-2ubuntu1.6), Bubblewrap
+0.11.1-1ubuntu0.3 and libseccomp2 2.6.0-2ubuntu5. Installed Debian copyright
+records list HPND for Pillow's main code, LGPL-2+ for Bubblewrap and LGPL-2.1
+for libseccomp. Python, JPEG, WebP and zlib components retain their respective
+licenses. This local experiment does not approve redistribution or deployment.
+The decoder requires Python 3.14 and Pillow 12.1.1. Recheck platform packages,
+security updates, codec dependencies and licenses before changing runtimes or
+devising a production image. No native dependency enters the web or API bundle.
+See IMAGE_INSPECTION for the tested environment and disabled-by-default policy.

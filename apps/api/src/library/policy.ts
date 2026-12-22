@@ -11,6 +11,7 @@ import { ApiError } from '../domain.js';
 export type LibraryPolicy = {
   formats: LibraryFormat[];
   maxFileBytes: number;
+  maxImageBytes: number;
   allowanceBytes: number;
   dailyLimit: number;
   scanLimit: number;
@@ -18,6 +19,7 @@ export type LibraryPolicy = {
 export const libraryDefaults: LibraryPolicy = {
   formats: ['txt', 'csv'],
   maxFileBytes: 32768,
+  maxImageBytes: 32768,
   allowanceBytes: 1024 * 1024,
   dailyLimit: 30,
   scanLimit: 60,
@@ -120,6 +122,7 @@ export function view(s: State, at: number, policy: LibraryPolicy): LibraryView {
     reservedBytes,
     allowanceBytes: policy.allowanceBytes,
     maxFileBytes: policy.maxFileBytes,
+    maxImageBytes: policy.maxImageBytes,
     formats: policy.formats,
     quotaWarning: usedBytes + reservedBytes >= policy.allowanceBytes * 0.8,
     scansRemaining: Math.max(0, policy.scanLimit - s.scans.filter((t) => at - t < 86400000).length),

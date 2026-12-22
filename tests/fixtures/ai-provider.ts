@@ -1,8 +1,11 @@
 import { createServer } from 'node:http';
-import { startLibraryScanner } from './library-scanner.js';
+import { startLibraryScanner, startImageFixture } from './library-scanner.js';
 import { lessonReply } from './mentor.js';
 
 if (process.env.APP_ENV !== 'test') throw new Error('Synthetic AI fixture runs only in tests.');
+const images = process.env.LIBRARY_TEST_IMAGE_SOCKET
+  ? startImageFixture(process.env.LIBRARY_TEST_IMAGE_SOCKET)
+  : undefined;
 const scanner = process.env.LIBRARY_TEST_SOCKET
   ? startLibraryScanner(process.env.LIBRARY_TEST_SOCKET)
   : undefined;
@@ -181,6 +184,7 @@ const server = createServer(async (req, res) => {
 server.listen(8181, '127.0.0.1');
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
+    images?.close();
     scanner?.close();
     server.close(() => process.exit(0));
   });

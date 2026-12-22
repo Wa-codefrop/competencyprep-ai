@@ -1,3 +1,5 @@
+import { imageSamples } from '../fixtures/library-images.js';
+import type { imageInspector } from '../../apps/api/src/library/images.js';
 import { libraryMaintenance } from '../../apps/api/src/library/maintenance.js';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing';
@@ -55,6 +57,8 @@ function fixture(
     scan?: (bytes: Buffer) => Promise<void>;
     verified?: boolean;
     withoutAI?: boolean;
+    imageCheck?: ReturnType<typeof imageInspector>;
+    maxImageBytes?: number;
   } = {},
 ) {
   const uid = randomUUID();
@@ -63,10 +67,18 @@ function fixture(
   const clock = { at: new Date('2028-04-01T12:00:00Z') };
   const repo = libraryRepository(db, () => clock.at);
   const objects = privateObjects(bucket);
-  const s = libraryService(repo, objects, options.scan ?? (async () => {}), {
-    ...libraryDefaults,
-    allowanceBytes: options.allowanceBytes ?? libraryDefaults.allowanceBytes,
-  });
+  const s = libraryService(
+    repo,
+    objects,
+    options.scan ?? (async () => {}),
+    {
+      ...libraryDefaults,
+      allowanceBytes: options.allowanceBytes ?? libraryDefaults.allowanceBytes,
+      formats: options.imageCheck ? ['txt', 'csv', 'png', 'jpeg', 'webp'] : libraryDefaults.formats,
+      maxImageBytes: options.maxImageBytes ?? libraryDefaults.maxImageBytes,
+    },
+    options.imageCheck,
+  );
   const client = request(
     createApp({
       ...services,
@@ -647,4 +659,97 @@ it('charges scan retries separately, caps them and replenishes after 24 hours', 
   await limited.complete(f.uid, next, content().base64);
   await limited.complete(f.uid, next, content().base64);
   expect(attempts).toBe(2);
+});
+
+describe('private image publication', () => {
+  const upload = '/files/upload-intents';
+  const png = imageSamples[0];
+  const input = { ...intent(png.buffer), name: png.name, mime: png.mimeType };
+  it('requires explicit configuration and validates size and signature before invoking either scanner', async () => {
+    const normal = fixture();
+    await normal.call('post', upload, input).expect(415);
+    const tight = fixture({ imageCheck: async () => {}, maxImageBytes: 1 });
+    await tight.call('post', upload, input).expect(413);
+    let calls = 0;
+    const f = fixture({
+      scan: async () => {
+        calls++;
+      },
+      imageCheck: async () => {
+        calls++;
+      },
+    });
+    await f.call('post', upload, { ...input, name: 'Other.webp' }).expect(400);
+    for (const image of imageSamples) {
+      const id = randomUUID();
+      await f
+        .call('post', upload, { ...intent(sample), name: image.name, mime: image.mimeType }, id)
+        .expect(200);
+      await f.call('post', '/files/' + id + '/complete', content(sample)).expect(422);
+    }
+    expect(calls).toBe(0);
+  });
+  it('publishes only after scan and inspection, isolates bytes and refuses AI analysis for images', async () => {
+    const steps: string[] = [];
+    const f = fixture({
+      scan: async () => {
+        steps.push('scan');
+      },
+      imageCheck: async (mime, bytes) => {
+        expect(bytes).toEqual(imageSamples.find((file) => file.mimeType === mime)?.buffer);
+        steps.push(mime);
+      },
+    });
+    const other = fixture();
+    for (const image of imageSamples) {
+      const id = randomUUID(),
+        path = '/files/' + id;
+      await f
+        .call(
+          'post',
+          upload,
+          { ...intent(image.buffer), name: image.name, mime: image.mimeType },
+          id,
+        )
+        .expect(200);
+      await f.call('post', path + '/complete', content(image.buffer)).expect(200);
+      await f
+        .call('post', path + '/questions', {
+          purpose: 'Summary',
+          firstLine: 1,
+          lastLine: 1,
+          expectedRevision: 1,
+          question: '',
+          aiConsent: true,
+        })
+        .expect(415);
+      await other.call('post', path + '/download', {}).expect(404);
+      await f.call('patch', path, { ...metadata, expectedRevision: 1 }).expect(409);
+      expect((await f.call('post', path + '/download', {}).expect(200)).body.data).toEqual({
+        name: image.name,
+        ...content(image.buffer),
+      });
+      await f.call('delete', path).expect(200);
+    }
+    expect(steps).toEqual(imageSamples.flatMap((file) => ['scan', file.mimeType]));
+    expect((await f.s.list(f.uid)).usedBytes).toBe(0);
+  });
+  it('keeps outage reservations retryable, retires rejected bytes and stores no uninspected images', async () => {
+    let available = false;
+    const f = fixture({
+      imageCheck: async () => {
+        throw new ApiError(available ? 422 : 503, 'INSPECTION_FAILED', 'Synthetic failure');
+      },
+    });
+    const id = randomUUID(),
+      path = '/files/' + id;
+    await f.call('post', upload, input, id).expect(200);
+    await f.call('post', path + '/complete', content(png.buffer)).expect(503);
+    await f.call('post', path + '/download', {}).expect(409);
+    expect((await f.s.list(f.uid)).reservedBytes).toBe(png.buffer.length);
+    available = true;
+    await f.call('post', path + '/complete', content(png.buffer)).expect(422);
+    expect((await f.s.list(f.uid)).reservedBytes).toBe(0);
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
+  });
 });

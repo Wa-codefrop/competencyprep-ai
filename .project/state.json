@@ -110,10 +110,13 @@
     "M07-TEXT-STUDY-LOCAL",
     "M07-QUOTA-ALERT-LOCAL",
     "M07-CSV-LOCAL",
-    "M07-RESERVATION-CLEANUP-LOCAL"
+    "M07-RESERVATION-CLEANUP-LOCAL",
+    "M07-TEXT-CHECKPOINT-PUBLISH",
+    "M07-STATIC-IMAGES-LOCAL",
+    "M07-IMAGE-INSPECTOR-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M07-TEXT-CHECKPOINT-PUBLISH"
+    "M07-IMAGE-CHECKPOINT-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -122,7 +125,7 @@
     "M05-CLOSE",
     "M06-CLOSE",
     "M07-DOCUMENTS",
-    "M07-IMAGES",
+    "M07-LARGE-IMAGES",
     "M07-AUDIO-VIDEO",
     "M07-RESUMABLE-UPLOADS",
     "M07-EXTRACTION",
@@ -133,18 +136,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-    "scope": "Initial TXT regression passed 760 backend and 24 Chromium tests. Combined TXT and CSV passed 43 focused tests and the updated Chromium journey with real local scanning. Separate offline calibration passed 17 cases.",
+    "report": "docs/test-reports/M07_IMAGE_CHECKS.md",
+    "scope": "48 focused library tests, six native worker tests and two Chromium journeys passed. Both journeys passed with fixed CI samples and separately with ClamAV and the isolated image inspector.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "1cb78464a81bc6c108dfe033ed150e4f744809d0",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50880593696"
+    "commit": "756dde6ad076694911f5331f02f1eb0b7f49afc3",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51112401035"
   },
-  "previousVerifiedCommit": "1cb78464a81bc6c108dfe033ed150e4f744809d0",
+  "previousVerifiedCommit": "756dde6ad076694911f5331f02f1eb0b7f49afc3",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "M06 PR18 merged at 1cb78464a81bc6c108dfe033ed150e4f744809d0. Verified tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4 and develop CI 50880593696.",
+  "githubSynchronizationStatus": "Draft PR20 against develop 1cb7846. TXT and CSV head 756dde6 verified at remote tree e7e0370cf457c05787dba7132f2d7d65f27fefc4. Push CI 51112323817 and PR CI 51112401035 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -161,7 +164,8 @@
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/15",
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/16",
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/17",
-    "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/18"
+    "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/18",
+    "https://github.com/Wa-codefrop/competencyprep-ai/pull/20"
   ],
   "latestMilestoneReportPath": "docs/milestone-reports/M07_DIGITAL_LIBRARY_REPORT.md",
   "knownIssueReferences": [
@@ -175,8 +179,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the exact M07 text branch commit and GitHub CI, then proceed with the isolated file processing boundary and resumable transfers before enabling larger formats.",
-  "lastUpdateTimestamp": "2026-12-22T16:38:23.958992+00:00",
+  "recommendedNextAction": "Verify the M07 image checkpoint on PR20 and proceed with bounded resumable uploads, private quarantine and orphan recovery.",
+  "lastUpdateTimestamp": "2026-12-22T16:52:08.259216+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -203,7 +207,8 @@
     "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand.",
     "Local owner-only TXT and CSV library with reservations, private object storage, ClamAV checks, text and table previews, folders, metadata, download, deletion and opt-in quota alerts.",
     "One-time consent for selected file lines and exact source quotations through the configured AI connection. Verification uses synthetic providers.",
-    "A development timer processes expired uploads and pending deletions. Independent object inventory reconciliation is pending."
+    "A development timer processes expired uploads and pending deletions. Independent object inventory reconciliation is pending.",
+    "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Limited to 32 KiB and four megapixels."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

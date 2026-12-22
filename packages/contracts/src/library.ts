@@ -1,17 +1,31 @@
 import { z } from 'zod';
 
 export const maxTextBytes = 32768;
-export const libraryTextTypes = { txt: 'text/plain', csv: 'text/csv' } as const;
-export type LibraryFormat = keyof typeof libraryTextTypes;
-export type LibraryMime = (typeof libraryTextTypes)[LibraryFormat];
+export const libraryTypes = {
+  txt: 'text/plain',
+  csv: 'text/csv',
+  png: 'image/png',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+} as const;
+export type LibraryFormat = keyof typeof libraryTypes;
+export type LibraryMime = (typeof libraryTypes)[LibraryFormat];
 export const libraryFormatSchema = z.enum(['txt', 'csv']);
-const mime = z.enum(['text/plain', 'text/csv']);
+export const imageFormatSchema = z.enum(['png', 'jpeg', 'webp']);
+export type ImageMime = (typeof libraryTypes)[z.infer<typeof imageFormatSchema>];
+export function isLibraryImage(value: LibraryMime): value is ImageMime {
+  return value.startsWith('image/');
+}
+const mime = z.enum(['text/plain', 'text/csv', 'image/png', 'image/jpeg', 'image/webp']);
 export function libraryFormat(name: string) {
   const extension = name.toLowerCase().split('.').at(-1);
-  return extension === 'txt' || extension === 'csv' ? extension : undefined;
+  if (extension === 'jpg') return 'jpeg';
+  return extension && Object.hasOwn(libraryTypes, extension)
+    ? (extension as LibraryFormat)
+    : undefined;
 }
 function matchesName(file: { name: string; mime: LibraryMime }) {
-  return libraryTextTypes[libraryFormat(file.name)!] === file.mime;
+  return libraryTypes[libraryFormat(file.name)!] === file.mime;
 }
 const id = z
   .string()
@@ -28,8 +42,8 @@ const name = z
     'Choose a file or folder name without hidden or path characters.',
   );
 const fileName = name.refine(
-  (s) => /^[^.]+\.(?:txt|csv)$/i.test(s),
-  'Use one .txt or .csv extension.',
+  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp)$/i.test(s),
+  'Use a single supported extension.',
 );
 const revision = z.number().int().nonnegative();
 export const folderInputSchema = z.object({ name, parentId: id.nullable() }).strict();
@@ -89,6 +103,7 @@ export type LibraryView = {
   reservedBytes: number;
   allowanceBytes: number;
   maxFileBytes: number;
+  maxImageBytes: number;
   formats: LibraryFormat[];
   quotaWarning: boolean;
   dailyRemaining: number;

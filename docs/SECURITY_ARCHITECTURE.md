@@ -254,7 +254,12 @@ Local library traffic is owner-authenticated. Email verification gates reservati
 and uploads. Direct Firestore and Storage access remains closed. An external local
 ClamAV process must return a clean response to a bounded scan before storage. Test
 sockets are selected only in the test environment. Missing scans, invalid metadata,
-changed bytes, expired leases and uncertain deletions fail closed. This text-only
+changed bytes, expired leases and uncertain deletions fail closed. This local
 pilot exposes local Storage through the owner API. External AI requires separate
 consent to a bounded line range and study purpose. See DIGITAL_LIBRARY for the
 shared Part B gate, exact quotation checks and one-time response handling.
+
+Optional image inspection requires a private local socket, an explicitly allowed
+type and a clean scan before decoding in a one-use process. See IMAGE_INSPECTION
+for runtime isolation checks, storage policy and restrictions. The API rejects
+image requests to the text assistance endpoint.

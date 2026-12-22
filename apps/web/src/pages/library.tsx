@@ -9,7 +9,8 @@ import {
   type RoadmapSummary,
   libraryFileDetailsSchema,
   libraryFormat,
-  libraryTextTypes,
+  isLibraryImage,
+  libraryTypes,
   parseLibraryCsv,
 } from '@competencyprep/contracts';
 import { Button } from '../components/ui/button';
@@ -262,6 +263,7 @@ function OwnerLibrary() {
   const [filter, setFilter] = useState('*'),
     [search, setSearch] = useState(''),
     [sort, setSort] = useState('newest'),
+    [fileType, setFileType] = useState('all'),
     [starred, setStarred] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -298,12 +300,12 @@ function OwnerLibrary() {
     if (
       !data ||
       file.size < 1 ||
-      file.size > data.maxFileBytes ||
       !format ||
+      file.size > (isLibraryImage(libraryTypes[format]) ? data.maxImageBytes : data.maxFileBytes) ||
       !data.formats.includes(format) ||
       !libraryFileDetailsSchema.shape.name.safeParse(file.name).success ||
-      (file.type && file.type !== libraryTextTypes[format]) ||
-      (reservation && reservation.mime !== libraryTextTypes[format])
+      (file.type && file.type !== libraryTypes[format]) ||
+      (reservation && reservation.mime !== libraryTypes[format])
     )
       throw new Error(
         'Choose a nonempty document with a supported extension and matching type within the displayed size limit.',
@@ -314,7 +316,7 @@ function OwnerLibrary() {
       reservation ??
       (await submit<LibraryFile>('/files/upload-intents', {
         name: file.name,
-        mime: libraryTextTypes[format],
+        mime: libraryTypes[format],
         bytes: file.size,
         sha256,
         description: '',
@@ -337,7 +339,12 @@ function OwnerLibrary() {
         );
         const bytes = Uint8Array.from(atob(result.base64), (c) => c.charCodeAt(0));
         if (!download) {
-          setPreview({ id: file.id, text: new TextDecoder().decode(bytes) });
+          setPreview({
+            id: file.id,
+            text: isLibraryImage(file.mime)
+              ? 'data:' + file.mime + ';base64,' + result.base64
+              : new TextDecoder().decode(bytes),
+          });
           return;
         }
         const url = URL.createObjectURL(new Blob([bytes], { type: file.mime })),
@@ -357,6 +364,7 @@ function OwnerLibrary() {
       (f) =>
         (activeFilter === '*' || (f.folderId ?? '') === activeFilter) &&
         (!starred || f.bookmarked) &&
+        (fileType === 'all' || libraryFormat(f.name) === fileType) &&
         [f.name, f.description, f.subject, f.topic, ...f.tags]
           .join(' ')
           .toLowerCase()
@@ -369,8 +377,14 @@ function OwnerLibrary() {
           ? b.bytes - a.bytes
           : b.createdAt.localeCompare(a.createdAt),
     );
+  const imageFormats = data.formats.filter((format) => isLibraryImage(libraryTypes[format]));
+  const textFormats = data.formats.filter((format) => !isLibraryImage(libraryTypes[format]));
   const accepted = data.formats
-    .flatMap((format) => ['.' + format, libraryTextTypes[format]])
+    .flatMap((format) => [
+      '.' + format,
+      libraryTypes[format],
+      ...(format === 'jpeg' ? ['.jpg'] : []),
+    ])
     .join(',');
   const occupied = data.usedBytes + data.reservedBytes;
   return (
@@ -401,12 +415,18 @@ function OwnerLibrary() {
         )}
         <p>
           Upload up to {size(data.maxFileBytes)} per UTF-8 text file (
-          {data.formats.join(', ').toUpperCase()}). {data.dailyRemaining} uploads and{' '}
-          {data.scansRemaining} scan attempts left in the rolling 24-hour window. Files are scanned
-          locally. Uploads require a verified email.
+          {textFormats.join(', ').toUpperCase()}).{' '}
+          {imageFormats.length > 0 && (
+            <>
+              Static images ({imageFormats.join(', ').toUpperCase()}) can be up to{' '}
+              {size(data.maxImageBytes)}, 4 megapixels and 4,096 pixels per side.{' '}
+            </>
+          )}{' '}
+          {data.dailyRemaining} uploads and {data.scansRemaining} scan attempts left in the rolling
+          24-hour window. Files are scanned locally. Uploads require a verified email.
         </p>
         <label>
-          Add text files
+          {imageFormats.length ? 'Add text files or images' : 'Add text files'}
           <input
             type="file"
             multiple
@@ -418,6 +438,7 @@ function OwnerLibrary() {
               if (!selected.length) return;
               void run(async () => {
                 setSearch('');
+                setFileType('all');
                 setStarred(false);
                 for (const [index, file] of selected.entries()) {
                   setNotice(
@@ -445,6 +466,19 @@ function OwnerLibrary() {
             <select value={activeFilter} onChange={(e) => setFilter(e.target.value)}>
               <option value="*">All files · upload to root</option>
               {options(data.folders)}
+            </select>
+          </label>
+          <label>
+            File type
+            <select value={fileType} onChange={(e) => setFileType(e.target.value)}>
+              <option value="all">All types</option>
+              {Array.from(
+                new Set([...data.formats, ...data.files.map((f) => libraryFormat(f.name)!)]),
+              ).map((type) => (
+                <option key={type} value={type}>
+                  {type.toUpperCase()}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -536,11 +570,15 @@ function OwnerLibrary() {
                 </Button>
               )}
             </div>
-            {preview?.id === f.id && f.status === 'available' && (
-              <TextStudy key={'study-' + f.revision} file={f} text={preview.text} />
+            {preview?.id === f.id && f.status === 'available' && isLibraryImage(f.mime) && (
+              <figure className="library-image">
+                <img alt={'Preview of ' + f.name} src={preview.text} />
+                <figcaption>{f.name} · Original image</figcaption>
+              </figure>
             )}
-            {preview?.id === f.id && f.status === 'available' && (
+            {preview?.id === f.id && f.status === 'available' && !isLibraryImage(f.mime) && (
               <>
+                <TextStudy key={'study-' + f.revision} file={f} text={preview.text} />
                 {f.mime === 'text/csv' && (
                   <>
                     <CsvPreview text={preview.text} />

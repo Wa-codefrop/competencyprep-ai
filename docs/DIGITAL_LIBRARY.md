@@ -1,7 +1,7 @@
-# Private text library
+# Private digital library
 
 The local workspace offers a Digital library page at /library. It supports verified
-email uploads of small, single-extension UTF-8 TXT and CSV documents. Select one or more files,
+email uploads of small, single-extension UTF-8 TXT and CSV documents. An optional local worker also checks static PNG, JPEG and WebP images. Select one or more files,
 choose a folder, and follow progress by file. A retry requires the original bytes.
 Edit details to rename, move, bookmark, tag and associate a subject, topic or owned
 roadmap. Search matches names, tags, descriptions, subjects and topics. Sort by name,
@@ -9,13 +9,14 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
 
 ## Upload and retention
 
-1. The client declares a name, text/plain or text/csv MIME, size, SHA-256 digest and descriptive
+1. The client declares a name, matching MIME, size, SHA-256 digest and descriptive
    metadata. The server takes the owner from a verified identity. It checks the
    parent, roadmap and byte limits inside a Firestore transaction. A UUID and request
    digest guard repeated creates. An interrupted reservation expires after 24 hours.
 2. The server accepts only a canonical base64 body within the JSON request limit.
-   It checks byte count and digest, strict UTF-8, control characters and known
-   non-text signatures. Plain text has no universal magic number. A separate local
+   It checks byte count and digest. Text inputs must pass strict UTF-8, control
+   character and non-text signature checks. Images require matching headers and
+   separate inspection after scanning. Plain text has no universal magic number. A separate local
    ClamAV daemon receives bytes over a Unix socket before an object is created.
    A malformed, incomplete, oversized or unavailable scan cannot publish a file.
 3. A two-minute upload lease and unique object name keep competing attempts apart.
@@ -39,6 +40,8 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
 | Limit | Local default |
 | --- | --- |
 | LIBRARY_TEXT_FORMATS | txt,csv. Select either or both for new uploads |
+| LIBRARY_IMAGE_FORMATS and LIBRARY_IMAGE_SOCKET | Disabled until both are set as described in IMAGE_INSPECTION |
+| LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes, configurable downwards |
 | LIBRARY_DAILY_SCANS | 60 scan attempts per rolling 24 hours, including retries |
 | LIBRARY_MAX_TEXT_BYTES | 32,768 bytes, also the current hard per-file ceiling |
 | LIBRARY_ALLOWANCE_BYTES | 1 MiB per student, including active reservations |
@@ -50,8 +53,9 @@ The storage meter warns at 80% of configured bytes. An additional opt-in notice
 appears through the study reminder check, at most once per 14 days. It contains
 no filename or document text. Expired reservations are excluded.
 
-This first checkpoint enables local text documents only. Cloud access, binary
-documents, images, media, resumable chunk transfer, conversion, OCR, transcription
+See [image inspection](IMAGE_INSPECTION.md) for accepted image profiles, local
+setup and worker limitations. Cloud access, PDF and Office documents, audio,
+video, resumable chunk transfer, conversion, OCR, transcription
 and independent orphan reconciliation are pending. External document assistance requires
 a separate action and explicit consent for the selected text. See M07_IMPLEMENTATION_PLAN for the remaining requirements.
 

@@ -906,7 +906,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.1",
@@ -920,7 +920,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.1; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.2",
@@ -934,7 +934,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.2; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.3",
@@ -962,7 +962,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.4; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.5",
@@ -976,7 +976,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.5; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-16",
@@ -3163,7 +3163,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for private searchable digital library",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "FR-014",
@@ -3177,7 +3177,7 @@
       "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for safe document/image/audio uploads",
       "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local implementation for small scanned UTF-8 TXT and CSV documents. Binary formats, large transfers, orphan reconciliation and production verification remain pending."
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "FR-015",

@@ -1,6 +1,8 @@
+import { checkSignature, type imageInspector } from './images.js';
 import {
   libraryFormat,
-  libraryTextTypes,
+  isLibraryImage,
+  libraryTypes,
   parseLibraryCsv,
   type LibraryMime,
 } from '@competencyprep/contracts';
@@ -27,9 +29,13 @@ export function libraryService(
   objects: LibraryObjects,
   scan: (bytes: Buffer) => Promise<void>,
   policy = libraryDefaults,
+  inspectImage?: ReturnType<typeof imageInspector>,
 ) {
   function allowed(mime: LibraryMime) {
-    if (!policy.formats.some((format) => libraryTextTypes[format] === mime))
+    if (
+      (isLibraryImage(mime) && !inspectImage) ||
+      !policy.formats.some((format) => libraryTypes[format] === mime)
+    )
       throw new ApiError(415, 'UNSUPPORTED_FORMAT', 'Uploads of this file type are disabled.');
   }
   const limit = () =>
@@ -88,16 +94,21 @@ export function libraryService(
         throw conflict('Select the original document with the same bytes.');
       if (row.file.status === 'available') return { file: row.file };
       if (row.file.status !== 'reserved') throw conflict('Another operation is in progress.');
-      if (bytes.length > policy.maxFileBytes)
+      if (
+        bytes.length > (isLibraryImage(row.file.mime) ? policy.maxImageBytes : policy.maxFileBytes)
+      )
         throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
       allowed(row.file.mime);
-      const text = inspectText(bytes);
-      if (row.file.mime === 'text/csv' && !parseLibraryCsv(text))
-        throw new ApiError(
-          422,
-          'INVALID_CSV',
-          'Use comma-separated rows with matching column counts, balanced quotes and no spreadsheet formulas.',
-        );
+      if (isLibraryImage(row.file.mime)) checkSignature(row.file.mime, bytes);
+      else {
+        const text = inspectText(bytes);
+        if (row.file.mime === 'text/csv' && !parseLibraryCsv(text))
+          throw new ApiError(
+            422,
+            'INVALID_CSV',
+            'Use comma-separated rows with matching column counts, balanced quotes and no spreadsheet formulas.',
+          );
+      }
       consume(s, 'scans', at, policy);
       row.file.status = 'uploading';
       row.objectId = objectId;
@@ -110,6 +121,7 @@ export function libraryService(
     let attemptedWrite = false;
     try {
       await scan(bytes);
+      if (isLibraryImage(mime)) await inspectImage!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);
       await objects.read(uid, id, objectId, generation, bytes.length, hash, mime);
@@ -206,7 +218,7 @@ export function libraryService(
       repo.change(uid, async (s, at, tx) => {
         allowed(input.mime);
         const { sha256, ...details } = input;
-        if (input.bytes > policy.maxFileBytes)
+        if (input.bytes > (isLibraryImage(input.mime) ? policy.maxImageBytes : policy.maxFileBytes))
           throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
         await repo.roadmap(uid, input.roadmapId, tx);
         if (!(await repo.identifier(uid, id, tx, ['file', input]))) {

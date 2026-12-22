@@ -1,6 +1,9 @@
+import { imageSamples } from './library-images.js';
+import { mkdirSync, chmodSync, rmdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createServer } from 'node:net';
 
-// Exercise the actual socket protocol in CI. Only the two fixed sample documents can be accepted.
+// Exercise the actual socket protocol in CI. Only the fixed synthetic files can be accepted.
 export function startLibraryScanner(path: string) {
   if (
     process.env.APP_ENV !== 'test' ||
@@ -10,8 +13,9 @@ export function startLibraryScanner(path: string) {
   const allowed = [
     'Queue example\nFirst-in first-out. <b>Plain text</b>',
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
+    ...imageSamples.map((sample) => sample.buffer),
   ].map((sample) => {
-    const bytes = Buffer.from(sample);
+    const bytes = typeof sample === 'string' ? Buffer.from(sample) : sample;
     const length = Buffer.alloc(4);
     length.writeUInt32BE(bytes.length);
     return Buffer.concat([Buffer.from('zINSTREAM\0'), length, bytes, Buffer.alloc(4)]);
@@ -22,7 +26,7 @@ export function startLibraryScanner(path: string) {
     socket.on('error', () => socket.destroy());
     socket.on('data', (chunk) => {
       data = Buffer.concat([data, chunk]);
-      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 256))
+      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 512))
         socket.end(
           allowed.some((expected) => expected.equals(data))
             ? 'stream: OK\0'
@@ -30,4 +34,38 @@ export function startLibraryScanner(path: string) {
         );
     });
   }).listen(path);
+}
+
+export function startImageFixture(path: string) {
+  if (
+    process.env.APP_ENV !== 'test' ||
+    !/^\/tmp\/competencyprep-img-[a-f0-9-]{36}\/inspect\.sock$/.test(path)
+  )
+    throw new Error('Expected a test-only image socket.');
+  const folder = dirname(path);
+  mkdirSync(folder, { mode: 0o700 });
+  const server = createServer((socket) => {
+    let data = Buffer.alloc(0);
+    socket.setTimeout(2000, () => socket.destroy());
+    socket.on('error', () => socket.destroy());
+    socket.on('data', (chunk) => {
+      data = Buffer.concat([data, chunk]);
+      if (data.length < 5) return;
+      const length = data.readUInt32BE(1);
+      if (data.length >= length + 5 || data.length > 512)
+        socket.end(
+          imageSamples.some(
+            (file) =>
+              file.code === data[0] &&
+              file.buffer.length === length &&
+              file.buffer.equals(data.subarray(5)),
+          )
+            ? 'OK'
+            : 'REJECT',
+        );
+    });
+  });
+  server.on('close', () => rmdirSync(folder));
+  server.listen(path, () => chmodSync(path, 0o600));
+  return server;
 }

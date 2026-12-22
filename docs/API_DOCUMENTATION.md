@@ -306,3 +306,8 @@ Both upload steps require verified email. All paths share the /api/v1 prefix.
 See DIGITAL_LIBRARY and the OpenAPI request schemas for limits and failure behavior.
 
 POST /api/v1/files/{id}/questions accepts a UUID Idempotency-Key, expectedRevision, firstLine, lastLine, purpose, question and aiConsent set to true. The response contains verified quotes and line numbers. Consumed keys return 409. No standing file grant is created.
+
+Optional image formats are png, jpeg (including .jpg) and webp. The view reports
+maxImageBytes separately. The same upload, metadata and download routes apply.
+An image requires a matching image/png, image/jpeg or image/webp type. The
+questions endpoint rejects image requests with 415. See IMAGE_INSPECTION.

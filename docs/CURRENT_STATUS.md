@@ -12,8 +12,13 @@ Read DIGITAL_LIBRARY and M07_TEXT_LIBRARY_CHECKS for actual limits and test resu
 The milestone is open. The remaining formats and processing requirements are in
 M07_IMPLEMENTATION_PLAN.
 
-The initial full regression passed 760 backend cases and 24 Chromium journeys.
-After CSV and automatic cleanup, 43 focused library cases passed. The updated
-mixed upload journey passed with local ClamAV. The offline calibration suite
-passed 17 cases. Verify the complete combined regression against the exact
-branch commit on GitHub.
+[PR20](https://github.com/Wa-codefrop/competencyprep-ai/pull/20) is the open
+M07 draft. The TXT and CSV checkpoint 756dde6 passed push run 51112323817 and
+PR run 51112401035 with 776 backend cases, 24 Chromium journeys and 17 offline
+calibration tests. The static image extension adds private PNG, JPEG and WebP
+inspection, preview and filtering. Images require an explicitly configured
+local supervisor. Text AI does not receive images. See IMAGE_INSPECTION and
+M07_IMAGE_CHECKS for limits and evidence. All 48 focused library cases, six
+native tests and two Chromium journeys passed locally with synthetic data.
+The browser checks passed with real ClamAV and the isolated worker as well as
+the CI fixtures. Check GitHub for the latest image branch commit and CI.

@@ -16,7 +16,7 @@ flowchart TB
   Context --> Gemini[LOCAL connections, roadmap advice, mentor/private cache; PENDING real-model evaluation]
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
   Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
-  Policy --> Files[IN PROGRESS M07: local TXT and CSV library, quotas and timed cleanup / binary formats pending]
+  Policy --> Files[IN PROGRESS M07: private TXT, CSV and static images with quota and cleanup]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
   Policy --> Events[PENDING M09: consented traffic / daily aggregates]
   Events --> Leads[PENDING: scoped lead management + consent]
@@ -113,4 +113,4 @@ for the recorded results. Current GitHub metadata remains authoritative for publ
 The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
 inspection, retention, per-student usage and one-time study requests. See
 M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
-Binary uploads, complex file workers and full lifecycle verification remain open.
+IMAGE_INSPECTION documents the isolated local static image worker. Complex documents, media and full lifecycle verification remain open.

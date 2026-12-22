@@ -150,9 +150,13 @@ export const libraryPaths = {
     post: op('Reserve bytes for a verified owner', [key], uploadIntentSchema),
   },
   '/files/{id}/complete': {
-    post: op('Check UTF-8 content and scan before private storage', [pathId], textUploadSchema),
+    post: op(
+      'Validate content, scan and inspect before private storage',
+      [pathId],
+      textUploadSchema,
+    ),
   },
-  '/files/{id}/download': { post: op('Return authenticated base64 text snapshot', [pathId]) },
+  '/files/{id}/download': { post: op('Return authenticated base64 file snapshot', [pathId]) },
   '/files/{id}': {
     patch: op('Change metadata at expected revision', [pathId], libraryEditSchema),
     delete: op('Cancel a reservation or delete a stored file', [pathId]),

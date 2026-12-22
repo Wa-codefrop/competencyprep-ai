@@ -1,4 +1,4 @@
-import { libraryFormatSchema } from '@competencyprep/contracts';
+import { libraryFormatSchema, imageFormatSchema } from '@competencyprep/contracts';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -9,6 +9,24 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_IMAGE_FORMATS: z
+    .string()
+    .max(30)
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(imageFormatSchema)
+        .min(1)
+        .max(3)
+        .refine((items) => new Set(items).size === items.length),
+    )
+    .optional(),
+  LIBRARY_IMAGE_SOCKET: z
+    .string()
+    .max(100)
+    .regex(/^\/[\w./-]+\.sock$/)
+    .optional(),
+  LIBRARY_MAX_IMAGE_BYTES: z.coerce.number().int().min(1).max(32768).default(32768),
   LIBRARY_TEXT_FORMATS: z
     .string()
     .max(30)
@@ -38,6 +56,13 @@ const schema = z.object({
 export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   const config = schema.parse(environment);
   const local = config.APP_ENV === 'development' || config.APP_ENV === 'test';
+  if (
+    Boolean(config.LIBRARY_IMAGE_FORMATS) !== Boolean(config.LIBRARY_IMAGE_SOCKET) ||
+    (!local && config.LIBRARY_IMAGE_SOCKET)
+  )
+    throw new Error(
+      'Image uploads require a local inspection socket and explicit format selection.',
+    );
   if (local) {
     if (!config.FIREBASE_PROJECT_ID.startsWith('demo-')) {
       throw new Error('Local development/tests require a demo- project.');

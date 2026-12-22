@@ -1,3 +1,4 @@
+import { imageInspector } from './library/images.js';
 import { libraryMaintenance } from './library/maintenance.js';
 import { getStorage } from 'firebase-admin/storage';
 import { libraryRepository } from './library/repository.js';
@@ -226,7 +227,8 @@ export function firebaseServices(config: AppConfig) {
   });
   const libraryStore = libraryRepository(db);
   const libraryPolicy = {
-    formats: config.LIBRARY_TEXT_FORMATS,
+    formats: [...config.LIBRARY_TEXT_FORMATS, ...(config.LIBRARY_IMAGE_FORMATS ?? [])],
+    maxImageBytes: config.LIBRARY_MAX_IMAGE_BYTES,
     allowanceBytes: config.LIBRARY_ALLOWANCE_BYTES,
     maxFileBytes: config.LIBRARY_MAX_TEXT_BYTES,
     dailyLimit: config.LIBRARY_DAILY_UPLOADS,
@@ -240,6 +242,7 @@ export function firebaseServices(config: AppConfig) {
           ? (bytes) => localTextScan(bytes, process.env.LIBRARY_TEST_SOCKET)
           : localTextScan,
         libraryPolicy,
+        config.LIBRARY_IMAGE_SOCKET ? imageInspector(config.LIBRARY_IMAGE_SOCKET) : undefined,
       )
     : undefined;
   const revision = revisionService(

@@ -1,0 +1,126 @@
+"""One-use decoder inside the read-only image inspection sandbox."""
+import ctypes
+import errno
+import io
+import os
+import resource
+import socket
+import sys
+import warnings
+
+
+def restrict():
+    if os.geteuid() == 0 or sys.version_info[:2] != (3, 14):
+        raise RuntimeError
+    resource.setrlimit(resource.RLIMIT_AS, (192 << 20, 192 << 20))
+    resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
+    resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))
+    sec = ctypes.CDLL('libseccomp.so.2')
+    sec.seccomp_init.restype = ctypes.c_void_p
+    sec.seccomp_init.argtypes = [ctypes.c_uint32]
+    sec.seccomp_syscall_resolve_name.argtypes = [ctypes.c_char_p]
+    sec.seccomp_rule_add.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint]
+    sec.seccomp_load.argtypes = [ctypes.c_void_p]
+    sec.seccomp_release.argtypes = [ctypes.c_void_p]
+    # Default to EPERM. No filesystem opens, new sockets, process or thread creation.
+    context = sec.seccomp_init(0x00050000 | errno.EPERM)
+    if not context:
+        raise RuntimeError
+    for name in ('read write close exit exit_group brk mmap mremap munmap mprotect '
+                 'madvise futex clock_gettime rt_sigaction rt_sigreturn rt_sigprocmask '
+                 'sigaltstack getpid gettid getrandom').split():
+        number = sec.seccomp_syscall_resolve_name(name.encode())
+        if number < 0 or sec.seccomp_rule_add(context, 0x7fff0000, number, 0):
+            raise RuntimeError
+    if sec.seccomp_load(context):
+        raise RuntimeError
+    sec.seccomp_release(context)
+
+
+def blocked(action):
+    try:
+        action()
+    except PermissionError:
+        return True
+    return False
+
+
+def verify_png(data):
+    if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return False
+    pos = 8
+    count = 0
+    while pos + 12 <= len(data):
+        count += 1
+        size = int.from_bytes(data[pos:pos+4], 'big')
+        kind = data[pos+4:pos+8]
+        if count > 128 or kind not in {b'IHDR', b'IDAT', b'IEND', b'PLTE', b'tRNS',
+                                       b'sRGB', b'gAMA', b'pHYs', b'cHRM', b'bKGD'}:
+            return False
+        if (kind == b'IHDR') != (pos == 8):
+            return False
+        if pos+size+12 > len(data):
+            return False
+        if binascii.crc32(data[pos+4:pos+size+8]) != int.from_bytes(data[pos+size+8:pos+size+12], 'big'):
+            return False
+        pos += size + 12
+        if kind == b'IEND':
+            return size == 0 and pos == len(data)
+    return False
+
+
+def inspect(fmt, data):
+    if fmt == 'PNG':
+        if not verify_png(data):
+            return False
+    elif fmt == 'JPEG':
+        if not data.startswith(b'\xff\xd8\xff') or data.find(b'\xff\xd9') != len(data)-2:
+            return False
+    elif fmt == 'WEBP':
+        if (data[:4] != b'RIFF' or int.from_bytes(data[4:8], 'little') != len(data)-8
+                or data[8:12] != b'WEBP' or data[12:16] not in (b'VP8 ', b'VP8L')):
+            return False
+        size = int.from_bytes(data[16:20], 'little')
+        if size + size % 2 + 20 != len(data):
+            return False
+    else:
+        return False
+    with Image.open(io.BytesIO(data), formats=[fmt]) as image:
+        if (image.format != fmt or getattr(image, 'n_frames', 1) != 1
+                or max(image.size) > 4096 or image.width * image.height > 4000000):
+            return False
+        image.verify()
+    with Image.open(io.BytesIO(data), formats=[fmt]) as image:
+        image.load()
+    return True
+
+
+if __name__ == '__main__':
+    # Do not accept input in an ordinary host process.
+    if (os.path.realpath(__file__) != '/decode.py' or os.path.exists('/home')
+            or os.path.exists('/proc') or not os.statvfs('/').f_flag & os.ST_RDONLY):
+        sys.exit(2)
+    import binascii
+    sys.path.insert(0, '/usr/lib/python3/dist-packages')
+    from PIL import Image, JpegImagePlugin, PngImagePlugin, WebPImagePlugin
+    if Image.__version__ != '12.1.1':
+        sys.exit(2)
+    Image.MAX_IMAGE_PIXELS = 4000000
+    warnings.simplefilter('error')
+    restrict()
+    if not (blocked(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM))
+            and blocked(lambda: socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
+            and blocked(lambda: os.open('/decode.py', os.O_RDONLY))):
+        sys.exit(2)
+    if sys.argv[1] == 'probe':
+        os.write(1, b'ISOLATED')
+        sys.exit(0)
+    payload = sys.stdin.buffer.read(32769)
+    try:
+        valid = 0 < len(payload) <= 32768 and inspect(sys.argv[1], payload)
+    except Exception:
+        valid = False
+    os.write(1, b'OK' if valid else b'REJECT')

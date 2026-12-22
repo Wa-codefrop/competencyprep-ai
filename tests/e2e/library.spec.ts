@@ -1,18 +1,12 @@
+import { imageSamples } from '../fixtures/library-images.js';
+import type { Page, APIRequestContext } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { authEmulatorUrl } from '../fixtures/emulators.js';
 import { mkdir, readFile } from 'node:fs/promises';
 
-test('private library organizes folders and safely handles a text upload and deletion', async ({
-  page,
-  request,
-}) => {
-  let keyCollision = false;
-  page.on('console', (entry) => {
-    if (entry.type() === 'error' && entry.text().includes('children with the same key'))
-      keyCollision = true;
-  });
+async function verifiedLearner(page: Page, request: APIRequestContext) {
   const email = 'library-' + randomUUID() + '@example.test';
   await page.goto('/register');
   await page.getByLabel('Your name').fill('Library Learner');
@@ -31,6 +25,18 @@ test('private library organizes folders and safely handles a text upload and del
   );
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
+}
+
+test('private library organizes folders and safely handles a text upload and deletion', async ({
+  page,
+  request,
+}) => {
+  let keyCollision = false;
+  page.on('console', (entry) => {
+    if (entry.type() === 'error' && entry.text().includes('children with the same key'))
+      keyCollision = true;
+  });
+  await verifiedLearner(page, request);
   await page.getByRole('link', { name: 'AI connections', exact: true }).click();
   await page
     .getByRole('combobox', { name: 'AI provider', exact: true })
@@ -128,4 +134,37 @@ test('private library organizes folders and safely handles a text upload and del
   await expect(article).toHaveCount(0);
   await expect(page.getByText('File removed.')).toBeVisible();
   expect(keyCollision).toBe(false);
+});
+
+test('a verified student previews private static images without exposing them to AI', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  await page
+    .getByLabel('Add text files or images')
+    .setInputFiles(imageSamples.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
+  await expect(page.getByRole('article')).toHaveCount(3, { timeout: 15000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const sample of imageSamples) {
+    const card = page.getByRole('article').filter({ hasText: sample.name });
+    await card.getByRole('button', { name: 'Preview', exact: true }).click();
+    const image = card.getByRole('img', { name: 'Preview of ' + sample.name });
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(3);
+    await expect(card.getByText('Study selected lines with AI')).toHaveCount(0);
+  }
+  await page.getByLabel('File type').selectOption('jpeg');
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Lesson.jpg' })).toBeVisible();
+  const getFile = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  const download = await getFile;
+  expect(await readFile(await download.path())).toEqual(imageSamples[1].buffer);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Remove file' }).click();
+  await page.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(page.getByText('File removed.')).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(0);
 });

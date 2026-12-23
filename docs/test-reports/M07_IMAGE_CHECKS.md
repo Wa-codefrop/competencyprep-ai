@@ -41,3 +41,17 @@ uses fixed test swatches and does not run the native decoder.
 These tests do not establish production isolation, universal format support,
 protection against all possible inputs, deployed access policy, complete file
 erasure, provider quality or release readiness. See IMAGE_INSPECTION for limits.
+
+## Theme transition regression
+
+The remote image head 890931bb3ea4ce18a6197d8d8718aec0822cd632 matched tree
+669bd686e209d5faf3369b4eca58b1b220974fa6. [Push CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51115343824)
+passed. [PR CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51115360438)
+passed 781 backend tests and 24 of 25 Chromium journeys. At 390px, axe caught
+Preview and Edit details at 1.87:1 during a 150 ms background fade. The foreground
+had already switched. A local Chromium frame probe measured minima of 1.12:1 on
+entering dark and 1.03:1 on entering light. Restricting the transition to the
+fixed primary palette gave 14.26:1 and 15.62:1 respectively in the same probe.
+A first-style-update assertion covers both directions. The original axe audit
+and real theme click remain enabled. Both library journeys passed twice with
+synthetic fixtures. Strict test typing, lint and formatting passed locally.

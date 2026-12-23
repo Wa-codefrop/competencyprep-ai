@@ -121,6 +121,26 @@ test('private library organizes folders and safely handles a text upload and del
   await article.getByRole('button', { name: 'Download', exact: true }).click();
   expect(await readFile(await (await download).path(), 'utf8')).toBe(text);
   await page.setViewportSize({ width: 390, height: 844 });
+  // Measure the first style update in both directions, before the later axe audit.
+  const changes = await article
+    .getByRole('button', { name: 'Preview', exact: true })
+    .evaluate((button) => {
+      const root = document.documentElement;
+      const initial = root.getAttribute('data-theme');
+      const style = getComputedStyle(button);
+      const light = style.backgroundColor;
+      try {
+        root.dataset.theme = 'dark';
+        const dark = style.backgroundColor;
+        root.dataset.theme = 'light';
+        return { light, dark, restored: style.backgroundColor };
+      } finally {
+        if (initial === null) root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', initial);
+      }
+    });
+  expect(changes.dark).not.toBe(changes.light);
+  expect(changes.restored).toBe(changes.light);
   await page.getByRole('button', { name: 'Use dark theme' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

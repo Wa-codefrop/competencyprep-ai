@@ -1,6 +1,6 @@
 # M07 next actions
 
-1. Check the latest image checkpoint in draft PR20 against the exact remote
+1. Check the button contrast repair after 890931b in draft PR20 against the exact remote
    branch, tree, push and pull request checks. Preserve the reviewed TXT and
    CSV checkpoint 756dde6. See M07_IMAGE_CHECKS and IMAGE_INSPECTION.
 2. Implement bounded resumable transfer for larger files with private quarantine,

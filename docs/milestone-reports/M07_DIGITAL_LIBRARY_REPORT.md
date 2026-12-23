@@ -72,7 +72,9 @@ local supervisor. Text AI does not receive images. See IMAGE_INSPECTION and
 M07_IMAGE_CHECKS for limits and evidence. All 48 focused library cases, six
 native tests and two Chromium journeys passed locally with synthetic data.
 The browser checks passed with real ClamAV and the isolated worker as well as
-the CI fixtures. Check GitHub for the latest image branch commit and CI.
+the CI fixtures. Push CI passed on 890931b, but PR run 51115360438
+caught a contrast failure while changing themes. The button fix and first-frame
+regression passed four local Chromium cases. Verify both runs on the new head.
 
 ## Optional image inspection
 

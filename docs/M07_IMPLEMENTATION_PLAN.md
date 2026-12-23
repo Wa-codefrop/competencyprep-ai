@@ -51,3 +51,15 @@ cases, 23 Chromium journeys and 17 separate offline calibration cases in one run
 The implementation is integrated. M04 live evaluation, M05 human and live calibration
 and release closure through M06 remain open. No release or completion tag was issued.
 ADR-013 allows M07 development from this verified integration.
+
+## Resumable transport feasibility
+
+In a synthetic Storage emulator probe, a partial 262144-byte PUT for a
+270336-byte object returned 200 and persisted an incomplete object. Status
+and continuation returned 400. A conditional duplicate overwrote the object
+and server-side composition returned 501. A separate three-piece 532480-byte
+trial recovered from persisted metadata, checked each generation, size and
+digest plus the assembled digest, rejected missing and incorrect pieces and
+removed test objects. These were isolated experiments. Use unique private
+staging objects with authenticated, bounded requests and explicit cleanup.
+Do not depend on native resume, conditional creation or composition here.

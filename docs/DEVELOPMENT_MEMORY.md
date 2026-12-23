@@ -854,3 +854,11 @@ Git metadata and branches are preserved. All 446 tracked and pending source
 files matched the recovery checkout when development resumed. A failed trace
 write during the interruption was rerun successfully. Keep ordinary test runs
 isolated from development services.
+
+## 2026-12-23 — M07 theme change regression
+
+The image branch 890931b passed push CI but failed PR20 run 51115360438. A
+150 ms background transition temporarily reduced text contrast. Keep the
+primary hover effect and change the theme-dependent palette atomically. The
+new regression and unchanged axe checks passed twice. See M07_IMAGE_CHECKS.
+The next transfer work uses separate private objects for verified parts.

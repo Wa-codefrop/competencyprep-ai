@@ -137,17 +137,17 @@
   "latestLocalTestStatus": {
     "status": "passed",
     "report": "docs/test-reports/M07_IMAGE_CHECKS.md",
-    "scope": "48 focused library tests, six native worker tests and two Chromium journeys passed. Both journeys passed with fixed CI samples and separately with ClamAV and the isolated image inspector.",
+    "scope": "48 focused library tests, six native worker tests and two Chromium journeys passed. Both journeys passed with fixed CI samples and separately with ClamAV and the isolated image inspector. Theme regression passed four Chromium cases after the PR failure.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
-    "status": "passed",
-    "commit": "756dde6ad076694911f5331f02f1eb0b7f49afc3",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51112401035"
+    "status": "failed",
+    "commit": "890931bb3ea4ce18a6197d8d8718aec0822cd632",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51115360438"
   },
   "previousVerifiedCommit": "756dde6ad076694911f5331f02f1eb0b7f49afc3",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20 against develop 1cb7846. TXT and CSV head 756dde6 verified at remote tree e7e0370cf457c05787dba7132f2d7d65f27fefc4. Push CI 51112323817 and PR CI 51112401035 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Image commit 890931b matched the remote tree. Push CI 51115343824 passed. PR CI 51115360438 caught a theme transition contrast failure. Repair verified locally.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -180,7 +180,7 @@
     "KI-014"
   ],
   "recommendedNextAction": "Verify the M07 image checkpoint on PR20 and proceed with bounded resumable uploads, private quarantine and orphan recovery.",
-  "lastUpdateTimestamp": "2026-12-22T16:52:08.259216+00:00",
+  "lastUpdateTimestamp": "2026-12-23T15:03:19.322459+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",

@@ -1,4 +1,9 @@
-import { maxTextBytes, libraryFormatSchema, imageFormatSchema } from '@competencyprep/contracts';
+import {
+  maxLibraryTransferBytes,
+  maxTextBytes,
+  libraryFormatSchema,
+  imageFormatSchema,
+} from '@competencyprep/contracts';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -26,7 +31,12 @@ const schema = z.object({
     .max(100)
     .regex(/^\/[\w./-]+\.sock$/)
     .optional(),
-  LIBRARY_MAX_IMAGE_BYTES: z.coerce.number().int().min(1).max(32768).default(32768),
+  LIBRARY_MAX_IMAGE_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(maxLibraryTransferBytes)
+    .default(32768),
   LIBRARY_TEXT_FORMATS: z
     .string()
     .max(30)

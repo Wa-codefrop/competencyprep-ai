@@ -460,9 +460,10 @@ function OwnerLibrary() {
             )
             .join(' · ')}
           .{' '}
-          {textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes && (
+          {((textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes) ||
+            (imageFormats.length > 0 && data.maxImageBytes > libraryPartBytes)) && (
             <>
-              For TXT files over {size(libraryPartBytes)}, select the original file to resume an
+              For files over {size(libraryPartBytes)}, select the original file to resume an
               interrupted upload within 24 hours.{' '}
             </>
           )}

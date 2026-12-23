@@ -56,3 +56,14 @@ large-media streaming, cloud scheduling, inventory throughput, complete
 erasure, commercial scanning assurance or provider quality. Scans use
 local fixtures or a separate local daemon. Chat completions use only the
 synthetic provider. No production credentials or data were used.
+
+## Remote verification
+
+Commit e30b8f6fdc44aa7c2f73419ddee2df78f793879b matched remote tree
+ea43c100c35de712c1c435eb84307f78156e5ba4. Both [push CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51366261439)
+and [PR CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51366280096)
+passed with 790 backend cases across 50 files, 26 Chromium journeys and
+17 separate calibration tests. The 448 standalone unit cases are included
+in the backend count. Signed-out development requests to both new routes
+returned 401. Mobile navigation reached the sign-in form. Starting the
+development command again reused both healthy servers.

@@ -1,6 +1,7 @@
 """Run directly on the reviewed Linux worker host. No real documents or network."""
 import io
 import os
+from random import Random
 import socket
 import tempfile
 import time
@@ -43,8 +44,20 @@ class Boundaries(unittest.TestCase):
         data[45] ^= 1
         self.assertEqual(inspect('PNG', data), b'REJECT')
         self.assertEqual(inspect('PNG', b'plain synthetic text'), b'REJECT')
-        self.assertEqual(inspect('PNG', b'x' * 32769), b'REJECT')
+        self.assertEqual(inspect('PNG', b'x' * 262145), b'REJECT')
         self.assertEqual(inspect('unknown', b''), b'REJECT')
+
+    def test_larger_images_still_require_a_complete_decode(self):
+        # Repeatable, synthetic RGB samples without personal metadata.
+        image = Image.frombytes('RGB', (256, 256), Random(42).randbytes(256 * 256 * 3))
+        for fmt in ('PNG', 'JPEG', 'WEBP'):
+            with self.subTest(fmt=fmt):
+                output = io.BytesIO()
+                image.save(output, fmt, quality=90)
+                data = output.getvalue()
+                self.assertTrue(32768 < len(data) <= 262144)
+                self.assertEqual(inspect(fmt, data), b'OK')
+                self.assertEqual(inspect(fmt, data[:-1]), b'REJECT')
 
     def test_deadline_releases_worker(self):
         started = time.monotonic()
@@ -53,7 +66,7 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(inspect('PNG', sample('PNG')), b'OK')
 
     def test_local_socket_protocol(self):
-        for header in (b'', b'\x04\0\0\0\x05', b'\x01\0\0\0\0', b'\x01\0\0\x80\x01',
+        for header in (b'', b'\x04\0\0\0\x05', b'\x01\0\0\0\0', b'\x01\0\x04\0\x01',
                        b'\x01\0\0\0\x01'):
             left, right = socket.socketpair()
             with left, right:

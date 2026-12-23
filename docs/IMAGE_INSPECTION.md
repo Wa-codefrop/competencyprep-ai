@@ -13,13 +13,19 @@ The API never loads a native image codec. No provider receives image bytes.
 | .jpg or .jpeg | image/jpeg | JPEG with an initial marker and a final end marker. The first end marker must terminate the file. |
 | .webp | image/webp | A single VP8 or VP8L chunk with matching container length. Extended and animated WebP are excluded. |
 
-The maximum is 32,768 bytes, four million pixels, and 4,096 pixels in either
+The default limit is 32 KiB. An operator may increase it to 256 KiB. The
+dimension limits remain four million pixels and 4,096 pixels in either
 dimension. The decoder checks the specified format, verifies the file and
 loads one frame. A private download preserves the exact original, including
 any accepted metadata. This check does not strip location or camera data.
 Previews use only authenticated bytes with an enumerated image type. There
 is no public URL or shared thumbnail. The study endpoint rejects images before
-retrieval. A missing inspector, malformed verdict or timeout prevents storage.
+retrieval. A missing inspector, malformed verdict or timeout prevents publication.
+Above 32 KiB, verified parts remain in private quarantine until the API
+confirms the whole digest and signature, scanner decision and worker verdict.
+A retry after a temporary outage reuses the existing parts. The worker sees
+only the bounded assembled image. Preview, download and external study
+cannot access an incomplete upload. See DIGITAL_LIBRARY for retention.
 
 ## Running the optional worker
 
@@ -35,8 +41,9 @@ mkdir -p -m 700 .local/image-worker
 ```
 
 Set LIBRARY_IMAGE_FORMATS=png,jpeg,webp and LIBRARY_IMAGE_SOCKET to that absolute
-socket path in the API environment. LIBRARY_MAX_IMAGE_BYTES may lower the size
-limit. A subset of the three format names is valid. Restart the local API after
+socket path in the API environment. LIBRARY_MAX_IMAGE_BYTES accepts 1 through
+262144. Use the matching worker version before increasing the default.
+An older worker refuses requests above its original 32 KiB ceiling. A subset of the three format names is valid. Restart the local API after
 changing settings. Omitting both the format list and socket keeps images disabled.
 The API and worker must share an OS account. Only the owner may access the
 socket or its directory. Stop the supervisor with SIGTERM or Ctrl+C. A stale

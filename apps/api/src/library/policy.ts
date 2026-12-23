@@ -3,6 +3,7 @@ import {
   libraryFileSchema,
   libraryPartBytes,
   maxTextBytes,
+  maxLibraryTransferBytes,
   libraryFolderSchema,
   type LibraryFormat,
   type LibraryFolder,
@@ -42,7 +43,7 @@ const row = z
     parts: z
       .array(part)
       .min(1)
-      .max(maxTextBytes / libraryPartBytes)
+      .max(maxLibraryTransferBytes / libraryPartBytes)
       .optional(),
     pendingPart: z
       .object({ objectId: z.string().uuid(), until: z.string().datetime() })

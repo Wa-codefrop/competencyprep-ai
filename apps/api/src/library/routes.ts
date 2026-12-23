@@ -172,11 +172,11 @@ export const libraryPaths = {
     post: op('Reserve bytes for a verified owner', [key], uploadIntentSchema),
   },
   '/files/{id}/parts': {
-    post: op('Stage a private TXT part or replay a confirmed part', [pathId], libraryPartSchema),
+    post: op('Stage a private file part or replay a confirmed part', [pathId], libraryPartSchema),
   },
   '/files/{id}/finish': {
     post: op(
-      'Reassemble verified TXT parts and scan before publication',
+      'Reassemble verified file parts and scan before publication',
       [pathId],
       finishUploadSchema,
     ),

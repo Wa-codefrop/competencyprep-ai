@@ -32,10 +32,17 @@ push 51363693587 and PR 51363709503, with 781 backend and 25 Chromium cases.
 
 TXT uploads over 32 KiB through 256 KiB now use private verified parts,
 show confirmed progress and resume after a reload. A local Storage inventory
-checks for late, unreferenced objects. CSV and optional images still cap at
-32 KiB. See DIGITAL_LIBRARY and M07_TRANSFER_CHECKS for failure behavior,
-verification and limits. M07 remains open for other documents, extraction,
-larger transfers and media. Check the latest PR20 head before integration.
+checks for late, unreferenced objects. Transfer commit e30b8f6
+passed push 51366261439 and PR 51366280096. See DIGITAL_LIBRARY and
+M07_TRANSFER_CHECKS for failure behavior, verification and limits.
+
+## Larger optional images
+
+The updated local worker and API support resumable PNG, JPEG and WebP
+through 256 KiB if configured. The image default and CSV cap remain
+32 KiB. See M07_RESUMABLE_IMAGE_CHECKS for scope and verification.
+M07 remains open for other documents, extraction, larger streaming
+transfers and media. Check the latest PR20 head before integration.
 
 ## Historical M06 work
 

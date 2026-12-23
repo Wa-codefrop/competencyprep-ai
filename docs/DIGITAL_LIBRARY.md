@@ -35,9 +35,9 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
    Closing a preview discards the browser's rendered text. Copies downloaded by the
    student are outside library deletion.
 
-## Resuming a TXT upload
+## Resuming TXT and image uploads
 
-TXT files larger than 32 KiB use two to eight parts. After an interruption,
+Supported files larger than 32 KiB use two to eight parts. After an interruption,
 return to the library, find the reservation and select **Resume with original
 file** before the displayed deadline. The browser computes the whole-file
 digest again and sends only the remaining bytes. A fully transferred file can
@@ -55,7 +55,8 @@ part returns the latest offset. Different bytes at a confirmed offset fail.
 
 Finalization locks the reservation and charges a processing attempt. The API
 checks and joins the private parts, verifies the whole digest and validates
-UTF-8 and content before scanning. A temporary scanner outage preserves the
+UTF-8 or the expected image signature before scanning. An image also needs a
+successful isolated decoder verdict. A temporary scanner outage preserves the
 parts. A rejected file is retired. Only after the verified original is stored,
 temporary objects removed and the lease rechecked can the file be read.
 During this handoff local physical storage can briefly use twice the reserved
@@ -69,7 +70,7 @@ Larger media will need a separately tested streaming worker path.
 | --- | --- |
 | LIBRARY_TEXT_FORMATS | txt,csv. Select either or both for new uploads |
 | LIBRARY_IMAGE_FORMATS and LIBRARY_IMAGE_SOCKET | Disabled until both are set as described in IMAGE_INSPECTION |
-| LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes, configurable downwards |
+| LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes by default. Select up to 262,144 with the updated local inspector |
 | LIBRARY_DAILY_SCANS | 60 scan attempts per rolling 24 hours, including retries |
 | LIBRARY_MAX_TEXT_BYTES | 262,144 bytes for TXT. CSV is capped at the smaller of this setting and 32,768 bytes |
 | LIBRARY_ALLOWANCE_BYTES | 1 MiB per student, including active reservations |

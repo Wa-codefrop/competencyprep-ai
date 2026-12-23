@@ -1,14 +1,15 @@
 import { z } from 'zod';
 
 export const libraryPartBytes = 32768;
-export const maxTextBytes = 8 * libraryPartBytes;
+export const maxLibraryTransferBytes = 8 * libraryPartBytes;
+export const maxTextBytes = maxLibraryTransferBytes;
 export const maxLibraryBytes = (
   mime: LibraryMime,
   policy: { maxFileBytes: number; maxImageBytes: number },
 ) =>
-  mime === 'text/plain'
-    ? Math.min(policy.maxFileBytes, maxTextBytes)
-    : Math.min(libraryPartBytes, mime === 'text/csv' ? policy.maxFileBytes : policy.maxImageBytes);
+  isLibraryImage(mime)
+    ? Math.min(maxLibraryTransferBytes, policy.maxImageBytes)
+    : Math.min(mime === 'text/csv' ? libraryPartBytes : maxTextBytes, policy.maxFileBytes);
 export const libraryTypes = {
   txt: 'text/plain',
   csv: 'text/csv',
@@ -77,12 +78,12 @@ export const libraryEditSchema = libraryFileDetailsSchema.extend({ expectedRevis
 export const uploadIntentSchema = libraryFileDetailsSchema
   .extend({
     mime,
-    bytes: z.number().int().positive().max(maxTextBytes),
+    bytes: z.number().int().positive().max(maxLibraryTransferBytes),
     sha256: fileHash,
   })
   .refine(matchesName, 'File extension and MIME type must match.')
   .refine(
-    (f) => f.mime === 'text/plain' || f.bytes <= libraryPartBytes,
+    (f) => f.mime !== 'text/csv' || f.bytes <= libraryPartBytes,
     'File exceeds the format limit.',
   );
 export const textUploadSchema = z
@@ -99,7 +100,7 @@ export const libraryPartSchema = textUploadSchema.extend({
     .number()
     .int()
     .min(0)
-    .max(maxTextBytes - libraryPartBytes)
+    .max(maxLibraryTransferBytes - libraryPartBytes)
     .multipleOf(libraryPartBytes),
   sha256: fileHash,
 });
@@ -110,14 +111,14 @@ export const libraryFileSchema = libraryFileDetailsSchema
     id,
     revision,
     mime,
-    bytes: z.number().int().positive().max(maxTextBytes),
+    bytes: z.number().int().positive().max(maxLibraryTransferBytes),
     createdAt: z.string().datetime(),
     expiresAt: z.string().datetime().nullable(),
     status: z.enum(['reserved', 'uploading', 'available', 'deleting']),
   })
   .refine(matchesName, 'File extension and MIME type must match.')
   .refine(
-    (f) => f.mime === 'text/plain' || f.bytes <= libraryPartBytes,
+    (f) => f.mime !== 'text/csv' || f.bytes <= libraryPartBytes,
     'File exceeds the format limit.',
   );
 export type LibraryFile = z.infer<typeof libraryFileSchema> & { uploadedBytes?: number };

@@ -10,11 +10,12 @@ import sys
 import time
 
 DECODER = str(Path(__file__).resolve().with_name('decode.py'))
+MAX_BYTES = 256 * 1024
 TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP'}
 
 
 def inspect(kind, data, timeout=5):
-    if kind not in (*TYPES.values(), 'probe') or len(data) > 32768:
+    if kind not in (*TYPES.values(), 'probe') or len(data) > MAX_BYTES:
         return b'REJECT'
     command = [
         '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns', '--die-with-parent',
@@ -85,7 +86,7 @@ def handle(peer):
     deadline = time.monotonic() + 2
     header = receive(peer, 5, deadline)
     size = int.from_bytes(header[1:], 'big')
-    if header[0] not in TYPES or not 1 <= size <= 32768:
+    if header[0] not in TYPES or not 1 <= size <= MAX_BYTES:
         raise ValueError
     payload = receive(peer, size, deadline)
     peer.sendall(inspect(TYPES[header[0]], payload))

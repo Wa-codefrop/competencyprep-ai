@@ -1,5 +1,5 @@
 import { libraryInventory } from '../../apps/api/src/library/inventory.js';
-import { imageSamples } from '../fixtures/library-images.js';
+import { imageSamples, largePng } from '../fixtures/library-images.js';
 import type { imageInspector } from '../../apps/api/src/library/images.js';
 import { libraryMaintenance } from '../../apps/api/src/library/maintenance.js';
 import { readFileSync } from 'node:fs';
@@ -45,13 +45,13 @@ const metadata = {
   tags: [],
   bookmarked: false,
 };
-const intent = (bytes = sample): UploadIntent => ({
+const intent = (bytes: Buffer = sample): UploadIntent => ({
   ...metadata,
   mime: 'text/plain',
   bytes: bytes.length,
   sha256: digest(bytes),
 });
-const content = (bytes = sample) => ({ base64: bytes.toString('base64') });
+const content = (bytes: Buffer = sample) => ({ base64: bytes.toString('base64') });
 function fixture(
   options: {
     allowanceBytes?: number;
@@ -970,12 +970,13 @@ describe('resumable private TXT transfers', () => {
     const f = fixture(),
       id = randomUUID(),
       max = Buffer.alloc(chunk * 8, 97);
-    for (const [name, mime] of [
-      ['Rows.csv', 'text/csv'],
-      ['Photo.jpeg', 'image/jpeg'],
-    ]) {
-      await f.call('post', '/files/upload-intents', { ...large, name, mime }).expect(400);
-    }
+    await f
+      .call('post', '/files/upload-intents', { ...large, name: 'Rows.csv', mime: 'text/csv' })
+      .expect(400);
+    const images = fixture({ imageCheck: async () => {} });
+    const jpeg = { ...large, name: 'Photo.jpeg', mime: 'image/jpeg' };
+    await images.call('post', '/files/upload-intents', jpeg).expect(413);
+    await images.call('post', '/files/upload-intents', { ...jpeg, bytes: 262145 }).expect(400);
     await sendAll(f, id, max);
     expect((await f.s.finish(f.uid, id, digest(max))).status).toBe('available');
     const result = await f.s.download(f.uid, id);
@@ -1064,4 +1065,81 @@ it('keeps a staged file private and charged if removing its parts fails during p
   f.objects.remove = remove;
   expect((await f.s.list(f.uid, true)).usedBytes).toBe(0);
   expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
+});
+
+describe('larger opt-in images', () => {
+  const image = largePng.buffer;
+  const reserve = (bytes: Buffer) => ({
+    ...intent(bytes),
+    name: largePng.name,
+    mime: largePng.mimeType,
+  });
+  function input(bytes: Buffer, offset: number) {
+    return { sha256: digest(bytes), offset, ...content(bytes.subarray(offset, offset + 32768)) };
+  }
+  async function stage(f: ReturnType<typeof fixture>, bytes: Buffer) {
+    const id = randomUUID();
+    await f.s.reserve(f.uid, id, reserve(bytes));
+    for (let offset = 0; offset < bytes.length; offset += 32768)
+      await f.s.append(f.uid, id, input(bytes, offset));
+    return id;
+  }
+  it('requires the larger allowance at reservation, part upload and final scan', async () => {
+    const f = fixture({ maxImageBytes: image.length, imageCheck: async () => {} });
+    const check = libraryService(
+      f.repo,
+      f.objects,
+      async () => {},
+      { ...libraryDefaults, formats: ['png'] },
+      async () => {},
+    );
+    const id = randomUUID();
+    await expect(check.reserve(f.uid, id, reserve(image))).rejects.toMatchObject({ status: 413 });
+    await f.s.reserve(f.uid, id, reserve(image));
+    await expect(check.append(f.uid, id, input(image, 0))).rejects.toMatchObject({ status: 413 });
+    for (let offset = 0; offset < image.length; offset += 32768)
+      await f.s.append(f.uid, id, input(image, offset));
+    await expect(check.finish(f.uid, id, digest(image))).rejects.toMatchObject({ status: 413 });
+    const noInspector = libraryService(f.repo, f.objects, async () => {}, {
+      ...libraryDefaults,
+      formats: ['png'],
+      maxImageBytes: image.length,
+    });
+    await expect(noInspector.finish(f.uid, id, digest(image))).rejects.toMatchObject({
+      status: 415,
+    });
+    await f.s.remove(f.uid, id);
+  });
+  it('checks assembled signatures, scans before decoding and retries a worker outage without repeating parts', async () => {
+    const steps: string[] = [];
+    let online = false;
+    const f = fixture({
+      maxImageBytes: 262144,
+      scan: async (bytes) => {
+        expect(bytes.equals(image)).toBe(true);
+        steps.push('scan');
+      },
+      imageCheck: async (mime, bytes) => {
+        expect(bytes.equals(image)).toBe(true);
+        steps.push(mime);
+        if (!online) throw new ApiError(503, 'UNAVAILABLE', 'Unavailable');
+      },
+    });
+    const forged = Buffer.alloc(image.length, 97);
+    const bad = await stage(f, forged);
+    await expect(f.s.finish(f.uid, bad, digest(forged))).rejects.toMatchObject({ status: 422 });
+    expect(steps).toEqual([]);
+    const id = await stage(f, image);
+    await expect(f.s.finish(f.uid, id, digest(image))).rejects.toMatchObject({ status: 503 });
+    expect((await f.s.list(f.uid)).files[0]?.uploadedBytes).toBe(image.length);
+    await expect(f.s.download(f.uid, id)).rejects.toMatchObject({ status: 409 });
+    online = true;
+    await f.s.finish(f.uid, id, digest(image));
+    expect(steps).toEqual(['scan', 'image/png', 'scan', 'image/png']);
+    expect((await f.s.download(f.uid, id)).base64 === content(image).base64).toBe(true);
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/quarantine/' }))[0]).toHaveLength(
+      0,
+    );
+    await f.s.remove(f.uid, id);
+  });
 });

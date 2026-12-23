@@ -26,6 +26,7 @@ export default defineConfig({
       env: {
         PORT: '3101',
         LIBRARY_IMAGE_FORMATS: 'png,jpeg,webp',
+        LIBRARY_MAX_IMAGE_BYTES: '262144',
         LIBRARY_IMAGE_SOCKET: imageSocket,
         LIBRARY_TEST_SOCKET: testSocket,
         APP_ENV: 'test',

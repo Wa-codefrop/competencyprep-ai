@@ -1,4 +1,4 @@
-import { imageSamples } from './library-images.js';
+import { imageSamples, largePng } from './library-images.js';
 import { mkdirSync, chmodSync, rmdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createServer } from 'node:net';
@@ -14,6 +14,7 @@ export function startLibraryScanner(path: string) {
     'Queue example\nFirst-in first-out. <b>Plain text</b>',
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
     'Private synthetic study note.\n'.repeat(2500),
+    largePng.buffer,
     ...imageSamples.map((sample) => sample.buffer),
   ].map((sample) => {
     const bytes = typeof sample === 'string' ? Buffer.from(sample) : sample;
@@ -53,9 +54,9 @@ export function startImageFixture(path: string) {
       data = Buffer.concat([data, chunk]);
       if (data.length < 5) return;
       const length = data.readUInt32BE(1);
-      if (data.length >= length + 5 || data.length > 512)
+      if (data.length >= length + 5 || data.length > 262149)
         socket.end(
-          imageSamples.some(
+          [largePng, ...imageSamples].some(
             (file) =>
               file.code === data[0] &&
               file.buffer.length === length &&

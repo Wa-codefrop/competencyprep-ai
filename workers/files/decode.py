@@ -9,6 +9,9 @@ import sys
 import warnings
 
 
+MAX_BYTES = 256 * 1024
+
+
 def restrict():
     if os.geteuid() == 0 or sys.version_info[:2] != (3, 14):
         raise RuntimeError
@@ -118,9 +121,9 @@ if __name__ == '__main__':
     if sys.argv[1] == 'probe':
         os.write(1, b'ISOLATED')
         sys.exit(0)
-    payload = sys.stdin.buffer.read(32769)
+    payload = sys.stdin.buffer.read(MAX_BYTES + 1)
     try:
-        valid = 0 < len(payload) <= 32768 and inspect(sys.argv[1], payload)
+        valid = 0 < len(payload) <= MAX_BYTES and inspect(sys.argv[1], payload)
     except Exception:
         valid = False
     os.write(1, b'OK' if valid else b'REJECT')

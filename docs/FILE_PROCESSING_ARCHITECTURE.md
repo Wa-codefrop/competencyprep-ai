@@ -53,8 +53,10 @@ formats. Additional audio/video/spreadsheet operations remain planned and cost g
 ## M07 local transport
 
 DIGITAL_LIBRARY documents the implemented TXT profile up to 256 KiB, the
-32 KiB CSV and image limits and generation-checked private quarantine.
+32 KiB CSV limit, optional images up to 256 KiB and generation-checked
+private quarantine.
 Parts use distinct object names with a Firestore lease before writing.
-The API assembles only bounded plain text. The larger planning limits above
+The API assembles bounded plain text and image bytes. Image decoding
+runs only in the isolated worker. The larger planning limits above
 still require streaming, isolated extraction and separate deployment testing.
 Inventory uses metadata only and leaves unverified ownership untouched.

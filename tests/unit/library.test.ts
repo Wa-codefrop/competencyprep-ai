@@ -243,13 +243,17 @@ it('allows only explicit local image formats with a configured inspector and mat
   expect(isLibraryImage('image/png')).toBe(true);
   expect(isLibraryImage('text/plain')).toBe(false);
   const options = { LIBRARY_IMAGE_FORMATS: ' PNG,webp ', LIBRARY_IMAGE_SOCKET: socket };
+  expect(loadConfig(options).LIBRARY_MAX_IMAGE_BYTES).toBe(32768);
+  expect(
+    loadConfig({ ...options, LIBRARY_MAX_IMAGE_BYTES: '262144' }).LIBRARY_MAX_IMAGE_BYTES,
+  ).toBe(262144);
   expect(loadConfig(options).LIBRARY_IMAGE_FORMATS).toEqual(['png', 'webp']);
   for (const item of [
     { LIBRARY_IMAGE_SOCKET: socket },
     { LIBRARY_IMAGE_FORMATS: 'jpeg' },
     { ...options, LIBRARY_IMAGE_FORMATS: 'png,png' },
     { ...options, LIBRARY_IMAGE_FORMATS: 'svg' },
-    { ...options, LIBRARY_MAX_IMAGE_BYTES: '32769' },
+    { ...options, LIBRARY_MAX_IMAGE_BYTES: '262145' },
     { ...options, LIBRARY_IMAGE_SOCKET: 'http://localhost' },
     { ...options, APP_ENV: 'production' },
   ])

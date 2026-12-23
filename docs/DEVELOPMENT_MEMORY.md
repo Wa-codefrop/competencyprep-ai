@@ -873,3 +873,17 @@ late writes by checking the inventory against private receipts and metadata.
 Larger reads use bounded generation-specific ranges after observing SDK stream
 warnings. M07_TRANSFER_CHECKS records checks and limitations. Other formats,
 large media and release gates remain open.
+
+## 2026-12-23 — M07 verified transfer and optional image extension
+
+Both CI runs on e30b8f6 passed 790 backend and 26 Chromium cases. The
+published tree and links are in M07_TRANSFER_CHECKS. Reuse the tested part
+protocol for PNG, JPEG and WebP only with a configured matching inspector.
+The 32 KiB image default, four-megapixel and side limits, scan and decode
+order, owner check and AI exclusion still apply. See M07_RESUMABLE_IMAGE_CHECKS.
+
+Separate synthetic Office feasibility trials passed 25 DOCX and 12 XLSX
+checks on the local host. The experiments in .local/diagnostics/m07-office-trials-e30b8f6
+are optional, untracked and separate from the app. See draft PR20 for
+their limits. Neither format is enabled. Continue with a reviewed worker
+and broader writer compatibility tests before exposing either format.

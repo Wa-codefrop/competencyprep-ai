@@ -1,4 +1,4 @@
-import { imageSamples } from '../fixtures/library-images.js';
+import { imageSamples, largePng } from '../fixtures/library-images.js';
 import type { Page, APIRequestContext } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
@@ -230,6 +230,41 @@ test('a student resumes a private TXT upload after interruption and reload', asy
   const saved = page.waitForEvent('download');
   await row.getByRole('button', { name: 'Download', exact: true }).click();
   expect((await readFile(await (await saved).path())).equals(input.buffer)).toBe(true);
+  await row.getByRole('button', { name: 'Remove file' }).click();
+  await row.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test('an interrupted PNG resumes after reload and stays private until inspection', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  const { name, buffer, mimeType } = largePng;
+  const offsets: number[] = [];
+  await page.route('**/files/*/parts', async (route) => {
+    offsets.push(route.request().postDataJSON().offset);
+    if (offsets.length === 3) return route.abort('failed');
+    return route.continue();
+  });
+  await page.getByLabel('Add text files or images').setInputFiles({ name, buffer, mimeType });
+  await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
+  await page.reload();
+  const row = page.getByRole('article').filter({ hasText: name });
+  await expect(row).toContainText('64 KiB of');
+  await expect(row.getByRole('button', { name: 'Preview' })).toHaveCount(0);
+  await row.getByLabel('Resume with original file').setInputFiles({ name, buffer, mimeType });
+  await row.getByRole('button', { name: 'Preview', exact: true }).click();
+  expect(offsets).toEqual([0, 32768, 65536, 65536]);
+  const preview = row.getByRole('img', { name: 'Preview of ' + name });
+  await expect
+    .poll(() => preview.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight]))
+    .toEqual([192, 144]);
+  await expect(row.getByText('Study selected lines with AI')).toHaveCount(0);
+  const downloaded = page.waitForEvent('download');
+  await row.getByRole('button', { name: 'Download', exact: true }).click();
+  expect((await readFile(await (await downloaded).path())).equals(buffer)).toBe(true);
   await row.getByRole('button', { name: 'Remove file' }).click();
   await row.getByRole('button', { name: 'Confirm removal' }).click();
   await expect(row).toHaveCount(0);

@@ -49,3 +49,12 @@ terms. Do not silently select Ghostscript for proprietary distribution. PDF-to-D
 requires a separate accuracy/license decision; scanned pages may need OCR. No tool
 guarantees every conversion. Keep originals, warn about layout loss and label unsupported
 formats. Additional audio/video/spreadsheet operations remain planned and cost gated.
+
+## M07 local transport
+
+DIGITAL_LIBRARY documents the implemented TXT profile up to 256 KiB, the
+32 KiB CSV and image limits and generation-checked private quarantine.
+Parts use distinct object names with a Firestore lease before writing.
+The API assembles only bounded plain text. The larger planning limits above
+still require streaming, isolated extraction and separate deployment testing.
+Inventory uses metadata only and leaves unverified ownership untouched.

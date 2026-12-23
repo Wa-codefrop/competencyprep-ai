@@ -8,6 +8,7 @@ export function nextCleanup(s: State, at: number) {
   for (const row of s.rows) {
     switch (row.file.status) {
       case 'reserved':
+        if (row.pendingPart) next = Math.min(next, Date.parse(row.pendingPart.until));
         next = Math.min(next, Date.parse(row.file.expiresAt!));
         break;
       case 'uploading':

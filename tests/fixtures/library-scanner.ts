@@ -13,6 +13,7 @@ export function startLibraryScanner(path: string) {
   const allowed = [
     'Queue example\nFirst-in first-out. <b>Plain text</b>',
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
+    'Private synthetic study note.\n'.repeat(2500),
     ...imageSamples.map((sample) => sample.buffer),
   ].map((sample) => {
     const bytes = typeof sample === 'string' ? Buffer.from(sample) : sample;
@@ -26,7 +27,7 @@ export function startLibraryScanner(path: string) {
     socket.on('error', () => socket.destroy());
     socket.on('data', (chunk) => {
       data = Buffer.concat([data, chunk]);
-      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 512))
+      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 262162))
         socket.end(
           allowed.some((expected) => expected.equals(data))
             ? 'stream: OK\0'

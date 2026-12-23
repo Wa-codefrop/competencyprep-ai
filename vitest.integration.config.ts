@@ -21,7 +21,7 @@ export default defineConfig({
         'packages/contracts/src/library.ts',
         'packages/contracts/src/library-csv.ts',
         'packages/contracts/src/library-study.ts',
-        'apps/api/src/library/{images,maintenance,policy,repository,routes,objects,inspection,service,study}.ts',
+        'apps/api/src/library/{images,inventory,maintenance,transfers,policy,repository,routes,objects,inspection,service,study}.ts',
         'packages/contracts/src/study-reminders.ts',
         'apps/api/src/reminders/{policy,repository,routes}.ts',
         'apps/api/src/analytics/{projection,source,service,routes}.ts',

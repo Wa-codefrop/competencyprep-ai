@@ -46,7 +46,7 @@ still accompany an inaccurate explanation. Live quality remains unverified.
 | Contracts | packages/contracts/src/library.ts, library-csv.ts and library-study.ts define bounded inputs and output types. study-reminders.ts adds the storage category. |
 | Browser | apps/web/src/pages/library.tsx, library-study.tsx and library.css provide the private workspace. main, workspace and the reminder preferences expose controls. |
 | Storage | The private owner document tracks files and folders. Storage holds original bytes under opaque IDs. Client rules remain closed. The AI job and study reminder services handle one-time responses and quota warnings. |
-| Endpoints | /api/v1/files, /files/upload-intents, /files/{id}, /complete, /download, /questions and /library/folders operations are detailed in API_DOCUMENTATION. |
+| Endpoints | /api/v1/files, /files/upload-intents, /files/{id}, /complete, /parts, /finish, /download, /questions and /library/folders operations are detailed in API_DOCUMENTATION. |
 | Tests | Library unit, integration, scan, study and Chromium tests plus a constrained test socket. The checkpoint pagination regression verifies ID and version in cursor order. |
 
 ## Verification and limitations
@@ -56,7 +56,7 @@ checks, bugs and fixes. The test data and browser screenshots are local syntheti
 fixtures. No private documents or emulator exports belong in the repository.
 
 The M07_IMPLEMENTATION_PLAN retains all remaining file types, isolated extraction,
-OCR, transcription, media handling, chunked resumable uploads and independent cleanup
+OCR, transcription, media handling, larger streaming uploads and production cleanup
 verification. Conversion remains M08. No M07 completion tag, production deployment,
 paid storage or external provider testing is claimed. The local pilot incurs no
 cloud usage. Future costs depend on retained bytes, authenticated downloads,
@@ -74,7 +74,17 @@ native tests and two Chromium journeys passed locally with synthetic data.
 The browser checks passed with real ClamAV and the isolated worker as well as
 the CI fixtures. Push CI passed on 890931b, but PR run 51115360438
 caught a contrast failure while changing themes. The button fix and first-frame
-regression passed four local Chromium cases. Verify both runs on the new head.
+regression passed four local Chromium cases. Commit 9e64009 then passed both
+push 51363693587 and PR 51363709503, with 781 backend and 25 Chromium cases.
+
+## Resumable TXT checkpoint
+
+TXT uploads over 32 KiB through 256 KiB now use private verified parts,
+show confirmed progress and resume after a reload. A local Storage inventory
+checks for late, unreferenced objects. CSV and optional images still cap at
+32 KiB. See DIGITAL_LIBRARY and M07_TRANSFER_CHECKS for failure behavior,
+verification and limits. M07 remains open for other documents, extraction,
+larger transfers and media. Check the latest PR20 head before integration.
 
 ## Optional image inspection
 

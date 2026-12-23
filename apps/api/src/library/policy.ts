@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   libraryFileSchema,
+  libraryPartBytes,
+  maxTextBytes,
   libraryFolderSchema,
   type LibraryFormat,
   type LibraryFolder,
@@ -18,27 +20,48 @@ export type LibraryPolicy = {
 };
 export const libraryDefaults: LibraryPolicy = {
   formats: ['txt', 'csv'],
-  maxFileBytes: 32768,
+  maxFileBytes: maxTextBytes,
   maxImageBytes: 32768,
   allowanceBytes: 1024 * 1024,
   dailyLimit: 30,
   scanLimit: 60,
 };
+const part = z
+  .object({
+    objectId: z.string().uuid(),
+    generation: z.string().min(1).max(50),
+    hash: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
 const row = z
   .object({
     file: libraryFileSchema,
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     objectId: z.string().uuid().nullable(),
     generation: z.string().min(1).max(50).nullable(),
+    parts: z
+      .array(part)
+      .min(1)
+      .max(maxTextBytes / libraryPartBytes)
+      .optional(),
+    pendingPart: z
+      .object({ objectId: z.string().uuid(), until: z.string().datetime() })
+      .strict()
+      .optional(),
     leaseUntil: z.string().datetime().nullable(),
   })
   .strict()
-  .superRefine(({ file, objectId, generation, leaseUntil }, ctx) => {
+  .superRefine(({ file, objectId, generation, leaseUntil, parts, pendingPart }, ctx) => {
     if (
       (file.status === 'available' && (!generation || !objectId || file.expiresAt)) ||
       (file.status === 'reserved' && (!file.expiresAt || objectId || generation)) ||
       (file.status === 'uploading' && (!objectId || !leaseUntil || !file.expiresAt)) ||
-      (file.status === 'deleting' && !objectId)
+      (file.status === 'deleting' && !objectId && !parts && !pendingPart) ||
+      ((parts || pendingPart) &&
+        (file.bytes <= libraryPartBytes ||
+          file.status === 'available' ||
+          (parts?.length ?? 0) + (pendingPart ? 1 : 0) > Math.ceil(file.bytes / libraryPartBytes) ||
+          (pendingPart && file.status === 'uploading')))
     )
       ctx.addIssue({ code: 'custom', message: 'Invalid stored lifecycle.' });
   });
@@ -59,6 +82,9 @@ export const libraryState = z
       ctx.addIssue({ code: 'custom', message: 'Duplicate record.' });
   });
 export type State = z.infer<typeof libraryState>;
+export type LibraryRow = State['rows'][number];
+export const confirmedBytes = (r: LibraryRow) =>
+  Math.min(r.file.bytes, (r.parts?.length ?? 0) * libraryPartBytes);
 export const missing = () => new ApiError(404, 'NOT_FOUND', 'Library item not found.');
 export const conflict = (message: string) => new ApiError(409, 'LIBRARY_CONFLICT', message);
 export const rowById = (s: State, id: string) => {
@@ -108,7 +134,11 @@ export function consume(
   s[kind] = [...recent, at];
 }
 export function view(s: State, at: number, policy: LibraryPolicy): LibraryView {
-  const files = s.rows.map((row) => row.file);
+  const files = s.rows.map((row) =>
+    row.file.status === 'reserved' && row.file.bytes > libraryPartBytes
+      ? { ...row.file, uploadedBytes: confirmedBytes(row) }
+      : row.file,
+  );
   let usedBytes = 0,
     reservedBytes = 0;
   for (const file of files) {

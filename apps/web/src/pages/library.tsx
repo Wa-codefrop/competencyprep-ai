@@ -8,6 +8,8 @@ import {
   type LibraryView,
   type RoadmapSummary,
   libraryFileDetailsSchema,
+  libraryPartBytes,
+  maxLibraryBytes,
   libraryFormat,
   isLibraryImage,
   libraryTypes,
@@ -213,7 +215,7 @@ async function payload(file: File) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return {
-    base64: btoa(String.fromCharCode(...bytes)),
+    bytes,
     sha256: Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join(''),
   };
 }
@@ -270,6 +272,7 @@ function OwnerLibrary() {
     [notice, setNotice] = useState(''),
     [editing, setEditing] = useState(''),
     [deleting, setDeleting] = useState('');
+  const [transfer, setTransfer] = useState<{ confirmed: number; total: number } | null>(null);
   const [preview, setPreview] = useState<{ id: string; text: string } | null>(null);
   const data = library.data;
   if (library.error) return <p role="alert">{library.error.message}</p>;
@@ -288,6 +291,7 @@ function OwnerLibrary() {
     } finally {
       if (user && auth.currentUser?.uid === user.uid) await library.refetch();
       setBusy(false);
+      setTransfer(null);
     }
   };
   function checkOwner() {
@@ -301,16 +305,17 @@ function OwnerLibrary() {
       !data ||
       file.size < 1 ||
       !format ||
-      file.size > (isLibraryImage(libraryTypes[format]) ? data.maxImageBytes : data.maxFileBytes) ||
+      file.size > maxLibraryBytes(libraryTypes[format], data) ||
       !data.formats.includes(format) ||
       !libraryFileDetailsSchema.shape.name.safeParse(file.name).success ||
       (file.type && file.type !== libraryTypes[format]) ||
-      (reservation && reservation.mime !== libraryTypes[format])
+      (reservation &&
+        (reservation.mime !== libraryTypes[format] || reservation.bytes !== file.size))
     )
       throw new Error(
         'Choose a nonempty document with a supported extension and matching type within the displayed size limit.',
       );
-    const { base64, sha256 } = await payload(file);
+    const { bytes, sha256 } = await payload(file);
     checkOwner();
     const item =
       reservation ??
@@ -328,7 +333,40 @@ function OwnerLibrary() {
         roadmapId: null,
       }));
     checkOwner();
-    await submit('/files/' + item.id + '/complete', { base64 });
+    const path = '/files/' + item.id;
+    const encode = (offset: number) =>
+      btoa(String.fromCharCode(...bytes.subarray(offset, offset + libraryPartBytes)));
+    if (file.size <= libraryPartBytes) {
+      await submit(path + '/complete', { base64: encode(0) });
+      return;
+    }
+    let offset = item.uploadedBytes ?? 0;
+    setTransfer({ confirmed: offset, total: file.size });
+    try {
+      while (offset < file.size) {
+        checkOwner();
+        const result = await submit<{ uploadedBytes: number }>(path + '/parts', {
+          offset,
+          sha256,
+          base64: encode(offset),
+        });
+        if (result.uploadedBytes <= offset || result.uploadedBytes > file.size)
+          throw new Error('Refresh the library to check the last confirmed part.');
+        offset = result.uploadedBytes;
+        setTransfer({ confirmed: offset, total: file.size });
+      }
+      checkOwner();
+      setNotice('Verifying and scanning the complete file…');
+      await submit(path + '/finish', { sha256 });
+    } catch (e) {
+      if (e instanceof TypeError)
+        throw new Error('Transfer interrupted. Reconnect and select the original file to resume.', {
+          cause: e,
+        });
+      throw e;
+    } finally {
+      setTransfer(null);
+    }
   }
   function receive(file: LibraryFile, download: boolean) {
     void run(
@@ -414,8 +452,20 @@ function OwnerLibrary() {
           </p>
         )}
         <p>
-          Upload up to {size(data.maxFileBytes)} per UTF-8 text file (
-          {textFormats.join(', ').toUpperCase()}).{' '}
+          UTF-8 file limits ·{' '}
+          {textFormats
+            .map(
+              (format) =>
+                format.toUpperCase() + ' ' + size(maxLibraryBytes(libraryTypes[format], data)),
+            )
+            .join(' · ')}
+          .{' '}
+          {textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes && (
+            <>
+              For TXT files over {size(libraryPartBytes)}, select the original file to resume an
+              interrupted upload within 24 hours.{' '}
+            </>
+          )}
           {imageFormats.length > 0 && (
             <>
               Static images ({imageFormats.join(', ').toUpperCase()}) can be up to{' '}
@@ -451,6 +501,18 @@ function OwnerLibrary() {
           />
         </label>
       </section>
+      {transfer && (
+        <div>
+          <progress
+            aria-label="Confirmed upload progress"
+            value={transfer.confirmed}
+            max={transfer.total}
+          />
+          <p>
+            {size(transfer.confirmed)} of {size(transfer.total)} confirmed
+          </p>
+        </div>
+      )}
       {notice && !error && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       <Folders folders={data.folders} run={run} busy={busy} />
@@ -509,9 +571,17 @@ function OwnerLibrary() {
             </p>
             {f.description && <p>{f.description}</p>}
             <p>{[f.subject, f.topic, ...f.tags].filter(Boolean).join(' · ')}</p>
+            {f.uploadedBytes !== undefined && (
+              <p>
+                {size(f.uploadedBytes)} of {size(f.bytes)} confirmed · Resume by{' '}
+                {new Date(f.expiresAt!).toLocaleString()}
+              </p>
+            )}
             {f.status === 'reserved' && (
               <label>
-                Retry with original file
+                {f.uploadedBytes !== undefined
+                  ? 'Resume with original file'
+                  : 'Retry with original file'}
                 <input
                   type="file"
                   accept={'.' + libraryFormat(f.name) + ',' + f.mime}

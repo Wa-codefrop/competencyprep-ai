@@ -113,10 +113,14 @@
     "M07-RESERVATION-CLEANUP-LOCAL",
     "M07-TEXT-CHECKPOINT-PUBLISH",
     "M07-STATIC-IMAGES-LOCAL",
-    "M07-IMAGE-INSPECTOR-LOCAL"
+    "M07-IMAGE-INSPECTOR-LOCAL",
+    "M07-IMAGE-CHECKPOINT-PUBLISH",
+    "M07-RESUMABLE-TXT-LOCAL",
+    "M07-INVENTORY-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M07-IMAGE-CHECKPOINT-PUBLISH"
+    "M07-TRANSFER-CHECKPOINT-PUBLISH",
+    "M07-RESUMABLE-UPLOADS"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -127,7 +131,6 @@
     "M07-DOCUMENTS",
     "M07-LARGE-IMAGES",
     "M07-AUDIO-VIDEO",
-    "M07-RESUMABLE-UPLOADS",
     "M07-EXTRACTION",
     "M07-GROUNDING",
     "M07-LIFECYCLE",
@@ -136,18 +139,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_IMAGE_CHECKS.md",
-    "scope": "48 focused library tests, six native worker tests and two Chromium journeys passed. Both journeys passed with fixed CI samples and separately with ClamAV and the isolated image inspector. Theme regression passed four Chromium cases after the PR failure.",
+    "report": "docs/test-reports/M07_TRANSFER_CHECKS.md",
+    "scope": "57 focused library tests and six native tests passed locally. Chromium covered reload, wrong-file rejection, resume, download and deletion. See the report for the exact test environment.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
-    "status": "failed",
-    "commit": "890931bb3ea4ce18a6197d8d8718aec0822cd632",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51115360438"
+    "status": "passed",
+    "commit": "9e6400908bd9b8818ad04164f107a951cb96e9b8",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51363709503"
   },
-  "previousVerifiedCommit": "756dde6ad076694911f5331f02f1eb0b7f49afc3",
+  "previousVerifiedCommit": "9e6400908bd9b8818ad04164f107a951cb96e9b8",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Image commit 890931b matched the remote tree. Push CI 51115343824 passed. PR CI 51115360438 caught a theme transition contrast failure. Repair verified locally.",
+  "githubSynchronizationStatus": "Draft PR20. Image repair 9e64009 matched remote tree 5a8314f30d5482ccfa26a7c045c2a83fc476954d. Push CI 51363693587 and PR CI 51363709503 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -179,8 +182,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the M07 image checkpoint on PR20 and proceed with bounded resumable uploads, private quarantine and orphan recovery.",
-  "lastUpdateTimestamp": "2026-12-23T15:03:19.322459+00:00",
+  "recommendedNextAction": "Verify the transfer checkpoint on PR20. Continue local isolation and feasibility checks for document extraction with owner-only previews and anchored references.",
+  "lastUpdateTimestamp": "2026-12-23T15:14:54.864563+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -207,8 +210,9 @@
     "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand.",
     "Local owner-only TXT and CSV library with reservations, private object storage, ClamAV checks, text and table previews, folders, metadata, download, deletion and opt-in quota alerts.",
     "One-time consent for selected file lines and exact source quotations through the configured AI connection. Verification uses synthetic providers.",
-    "A development timer processes expired uploads and pending deletions. Independent object inventory reconciliation is pending.",
-    "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Limited to 32 KiB and four megapixels."
+    "A development timer processes expired uploads and pending deletions. An independent local inventory reconciles unreferenced, receipt-backed objects.",
+    "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Limited to 32 KiB and four megapixels.",
+    "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. Other formats retain existing limits."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

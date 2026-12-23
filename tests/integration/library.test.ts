@@ -1,3 +1,4 @@
+import { libraryInventory } from '../../apps/api/src/library/inventory.js';
 import { imageSamples } from '../fixtures/library-images.js';
 import type { imageInspector } from '../../apps/api/src/library/images.js';
 import { libraryMaintenance } from '../../apps/api/src/library/maintenance.js';
@@ -140,7 +141,7 @@ describe('private text library', () => {
     await owner.call('post', upload, { ...intent(), uid: other.uid }).expect(400);
     await owner.call('post', upload, { ...intent(), name: 'payload.exe.txt' }).expect(400);
     await owner.call('post', upload, { ...intent(), mime: 'application/pdf' }).expect(400);
-    await owner.call('post', upload, { ...intent(), bytes: 32769 }).expect(400);
+    await owner.call('post', upload, { ...intent(), bytes: 262145 }).expect(400);
     await owner.call('post', upload, intent(), id).expect(200);
     await owner.call('post', upload, intent(), id).expect(200);
     await owner.call('post', upload, { ...intent(), name: 'Alternate.txt' }, id).expect(409);
@@ -441,6 +442,16 @@ it('denies direct Storage and Firestore access even to an owner or an account wi
   await f.s.complete(f.uid, id, content().base64);
   const [files] = await bucket.getFiles({ prefix: 'users/' + f.uid + '/' });
   expect(files).toHaveLength(1);
+  const temporary = randomUUID(),
+    big = Buffer.alloc(32769, 98);
+  await f.s.reserve(f.uid, temporary, intent(big));
+  await f.s.append(f.uid, temporary, {
+    offset: 0,
+    sha256: digest(big),
+    ...content(big.subarray(0, 32768)),
+  });
+  const [parts] = await bucket.getFiles({ prefix: 'users/' + f.uid + '/quarantine/' });
+  expect(parts).toHaveLength(1);
   const rules = await initializeTestEnvironment({
     projectId: config.FIREBASE_PROJECT_ID,
     firestore: {
@@ -458,13 +469,16 @@ it('denies direct Storage and Firestore access even to an owner or an account wi
       rules.authenticatedContext(f.uid),
       rules.authenticatedContext(randomUUID(), { admin: true }),
     ]) {
-      const object = ref(access.storage('gs://' + bucket.name), files[0]!.name);
-      await expect(getMetadata(object)).rejects.toMatchObject({ code: 'storage/unauthorized' });
-      await expect(deleteObject(object)).rejects.toMatchObject({ code: 'storage/unauthorized' });
+      for (const saved of [files[0]!, parts[0]!]) {
+        const object = ref(access.storage('gs://' + bucket.name), saved.name);
+        await expect(getMetadata(object)).rejects.toMatchObject({ code: 'storage/unauthorized' });
+        await expect(deleteObject(object)).rejects.toMatchObject({ code: 'storage/unauthorized' });
+      }
       await assertFails(getDoc(doc(access.firestore(), 'users', f.uid, 'private', 'library')));
     }
     expect((await f.s.download(f.uid, id)).base64).toBe(content().base64);
   } finally {
+    await f.s.remove(f.uid, temporary);
     await rules.cleanup();
   }
 });
@@ -752,4 +766,302 @@ describe('private image publication', () => {
     expect((await f.s.list(f.uid)).reservedBytes).toBe(0);
     expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
   });
+});
+
+describe('resumable private TXT transfers', () => {
+  const chunk = 32768;
+  const bytes = Buffer.from('q'.repeat(chunk - 1) + 'Δ' + 't'.repeat(chunk));
+  const large = intent(bytes);
+  const finish = { sha256: large.sha256 };
+  const part = (offset: number, source = bytes) => ({
+    offset,
+    sha256: digest(source),
+    ...content(source.subarray(offset, offset + chunk)),
+  });
+  const staged = async (uid: string) =>
+    (await bucket.getFiles({ prefix: 'users/' + uid + '/quarantine/' }))[0];
+  async function sendAll(f: ReturnType<typeof fixture>, id: string, source = bytes) {
+    await f.s.reserve(f.uid, id, intent(source));
+    for (let i = 0; i < source.length; i += chunk) await f.s.append(f.uid, id, part(i, source));
+  }
+  it('survives a process restart and a lost reply, recovers the exact UTF-8 file and scans once', async () => {
+    let scans = 0;
+    const scan = async (data: Buffer) => {
+      scans++;
+      expect(data.equals(bytes)).toBe(true);
+    };
+    const f = fixture({ scan, allowanceBytes: bytes.length }),
+      id = randomUUID(),
+      path = '/files/' + id;
+    await f.call('post', '/files/upload-intents', large, id).expect(200);
+    await f.call('post', path + '/parts', part(0)).expect(200);
+    await f.call('post', path + '/parts', part(0)).expect(200);
+    expect(await staged(f.uid)).toHaveLength(1);
+    const state = (await f.call('get', '/files').expect(200)).body.data;
+    expect(state).toMatchObject({
+      reservedBytes: bytes.length,
+      usedBytes: 0,
+      files: [{ uploadedBytes: chunk, status: 'reserved' }],
+    });
+    expect(JSON.stringify(state)).not.toMatch(/sha256|generation|objectId|parts|base64/);
+    const record = (await f.doc.collection('private').doc('library').get()).data();
+    expect(JSON.stringify(record).length).toBeLessThan(2048);
+    await f.call('post', '/files/upload-intents', intent()).expect(429);
+    const restart = libraryService(
+      libraryRepository(db, () => f.clock.at),
+      privateObjects(bucket),
+      scan,
+    );
+    expect((await restart.list(f.uid)).files[0]?.uploadedBytes).toBe(chunk);
+    await restart.append(f.uid, id, part(chunk));
+    await restart.append(f.uid, id, part(2 * chunk));
+    expect(await staged(f.uid)).toHaveLength(3);
+    await f.call('post', path + '/finish', finish).expect(200);
+    await f.call('post', path + '/finish', finish).expect(200);
+    expect(scans).toBe(1);
+    expect(await staged(f.uid)).toHaveLength(0);
+    expect(await restart.list(f.uid)).toMatchObject({ reservedBytes: 0, usedBytes: bytes.length });
+    expect((await restart.download(f.uid, id)).base64 === content(bytes).base64).toBe(true);
+    await restart.remove(f.uid, id);
+  });
+  it('rejects cross-owner, unverified, out-of-order, wrong-size, wrong-hash and incomplete requests', async () => {
+    const f = fixture(),
+      other = fixture(),
+      unverified = fixture({ verified: false }),
+      id = randomUUID(),
+      path = '/files/' + id;
+    await f.s.reserve(f.uid, id, large);
+    for (const [endpoint, body] of [
+      ['/parts', part(0)],
+      ['/finish', finish],
+    ] as const) {
+      await f.client
+        .post('/api/v1' + path + endpoint)
+        .send(body)
+        .expect(401);
+      await other.call('post', path + endpoint, body).expect(404);
+      await unverified.call('post', path + endpoint, body).expect(403);
+      await f.call('post', path + endpoint, { ...body, uid: other.uid }).expect(400);
+      await f.call('post', path + endpoint, { ...body, sha256: digest('different') }).expect(409);
+    }
+    await f.call('post', path + '/parts', { ...part(0), offset: 1 }).expect(400);
+    await f
+      .call('post', path + '/parts', { ...part(0), ...content(Buffer.alloc(chunk + 1)) })
+      .expect(400);
+    await f.call('post', path + '/parts', part(chunk)).expect(409);
+    await f.call('post', path + '/parts', { ...part(0), ...content() }).expect(409);
+    await f.call('post', path + '/parts', part(0)).expect(200);
+    await f
+      .call('post', path + '/parts', { ...part(0), ...content(Buffer.alloc(chunk)) })
+      .expect(409);
+    await f.call('post', path + '/finish', finish).expect(409);
+    await f.call('post', path + '/complete', content()).expect(409);
+    await f.call('post', path + '/download', {}).expect(409);
+    const small = await f.s.reserve(f.uid, randomUUID(), intent());
+    await expect(f.s.append(f.uid, small.id, part(0))).rejects.toMatchObject({ status: 409 });
+    const tight = libraryService(f.repo, f.objects, async () => {}, {
+      ...libraryDefaults,
+      maxFileBytes: chunk,
+    });
+    await expect(tight.append(f.uid, id, part(chunk))).rejects.toMatchObject({ status: 413 });
+    await f.s.remove(f.uid, id);
+    expect(await staged(f.uid)).toHaveLength(0);
+    await f.s.remove(f.uid, small.id);
+  });
+  it('blocks parallel writes and never accepts a part after cancellation or lease loss', async () => {
+    const f = fixture(),
+      id = randomUUID(),
+      save = f.objects.put;
+    await f.s.reserve(f.uid, id, large);
+    await f.s.append(f.uid, id, part(0));
+    let cancel = false;
+    f.objects.put = async (...args) => {
+      await expect(f.s.append(f.uid, id, part(chunk))).rejects.toMatchObject({ status: 409 });
+      if (cancel) await f.s.remove(f.uid, id);
+      else f.clock.at = new Date(f.clock.at.getTime() + 120000);
+      return save(...args);
+    };
+    await expect(f.s.append(f.uid, id, part(chunk))).rejects.toMatchObject({ status: 409 });
+    expect((await f.s.list(f.uid)).files[0]?.uploadedBytes).toBe(chunk);
+    cancel = true;
+    await expect(f.s.append(f.uid, id, part(chunk))).rejects.toMatchObject({ status: 409 });
+    expect(await staged(f.uid)).toHaveLength(0);
+    expect((await f.s.list(f.uid)).reservedBytes).toBe(0);
+  });
+  it('reclaims a crashed part after its lease and retries failed expiration cleanup with quota held', async () => {
+    const f = fixture(),
+      id = randomUUID(),
+      save = f.objects.put,
+      remove = f.objects.remove;
+    await f.s.reserve(f.uid, id, large);
+    await f.s.append(f.uid, id, part(0));
+    f.objects.put = async (...args) => {
+      await save(...args);
+      throw new Error('Lost response');
+    };
+    f.objects.remove = async () => {
+      throw new Error('Offline');
+    };
+    await expect(f.s.append(f.uid, id, part(chunk))).rejects.toMatchObject({ status: 503 });
+    expect(await staged(f.uid)).toHaveLength(2);
+    f.objects.put = save;
+    f.objects.remove = remove;
+    f.clock.at = new Date(f.clock.at.getTime() + 120000);
+    await f.s.list(f.uid, true);
+    expect(await staged(f.uid)).toHaveLength(1);
+    await f.s.append(f.uid, id, part(chunk));
+    f.clock.at = new Date(f.clock.at.getTime() + 86400000);
+    f.objects.remove = async () => {
+      throw new Error('Offline');
+    };
+    await expect(f.s.list(f.uid, true)).rejects.toMatchObject({ status: 503 });
+    expect((await f.s.list(f.uid)).usedBytes).toBe(bytes.length);
+    f.objects.remove = remove;
+    expect((await f.s.list(f.uid, true)).usedBytes).toBe(0);
+    expect(await staged(f.uid)).toHaveLength(0);
+  });
+  it('refuses altered stored parts and an incorrect assembled digest before scanning', async () => {
+    let scans = 0;
+    const f = fixture({
+        scan: async () => {
+          scans++;
+        },
+      }),
+      id = randomUUID();
+    await sendAll(f, id);
+    const [first] = await staged(f.uid);
+    await first!.save('changed', { resumable: false });
+    await expect(f.s.finish(f.uid, id, large.sha256)).rejects.toMatchObject({ status: 503 });
+    await expect(f.s.download(f.uid, id)).rejects.toMatchObject({ status: 409 });
+    await f.s.remove(f.uid, id);
+    const next = randomUUID();
+    await f.s.reserve(f.uid, next, large);
+    await f.s.append(f.uid, next, { ...part(0), ...content(Buffer.alloc(chunk, 97)) });
+    await f.s.append(f.uid, next, part(chunk));
+    await f.s.append(f.uid, next, part(2 * chunk));
+    await expect(f.s.finish(f.uid, next, large.sha256)).rejects.toMatchObject({ status: 422 });
+    expect(await staged(f.uid)).toHaveLength(0);
+    const dangerous = Buffer.from('x'.repeat(chunk - 3) + '<script>ignored</script>');
+    const third = randomUUID();
+    await sendAll(f, third, dangerous);
+    await expect(f.s.finish(f.uid, third, digest(dangerous))).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(scans).toBe(0);
+    expect(await staged(f.uid)).toHaveLength(0);
+  });
+  it('retains parts during scanner outage and purges rejected files without publishing them', async () => {
+    let online = false;
+    const f = fixture({
+        scan: async () => {
+          throw new ApiError(online ? 422 : 503, 'SCANNER', 'Unavailable or rejected');
+        },
+      }),
+      id = randomUUID();
+    await sendAll(f, id);
+    await expect(f.s.finish(f.uid, id, large.sha256)).rejects.toMatchObject({ status: 503 });
+    expect((await f.s.list(f.uid)).files[0]?.uploadedBytes).toBe(bytes.length);
+    online = true;
+    await expect(f.s.finish(f.uid, id, large.sha256)).rejects.toMatchObject({ status: 422 });
+    expect(await staged(f.uid)).toHaveLength(0);
+    expect((await f.s.list(f.uid)).files).toHaveLength(0);
+  });
+  it('keeps CSV and images within their own limits and accepts exactly eight TXT parts', async () => {
+    const f = fixture(),
+      id = randomUUID(),
+      max = Buffer.alloc(chunk * 8, 97);
+    for (const [name, mime] of [
+      ['Rows.csv', 'text/csv'],
+      ['Photo.jpeg', 'image/jpeg'],
+    ]) {
+      await f.call('post', '/files/upload-intents', { ...large, name, mime }).expect(400);
+    }
+    await sendAll(f, id, max);
+    expect((await f.s.finish(f.uid, id, digest(max))).status).toBe('available');
+    const result = await f.s.download(f.uid, id);
+    expect(Buffer.from(result.base64, 'base64').equals(max)).toBe(true);
+    await f.s.remove(f.uid, id);
+  });
+});
+
+it('reconciles late objects across inventory pages and protects live, young and unrelated objects', async () => {
+  const f = fixture(),
+    keep = randomUUID(),
+    reserved = randomUUID(),
+    dropped = randomUUID();
+  await f.s.reserve(f.uid, keep, intent());
+  await f.s.complete(f.uid, keep, content().base64);
+  const big = Buffer.alloc(32769, 98);
+  await f.s.reserve(f.uid, reserved, intent(big));
+  await f.s.append(f.uid, reserved, {
+    offset: 0,
+    sha256: digest(big),
+    ...content(big.subarray(0, 32768)),
+  });
+  await f.s.reserve(f.uid, dropped, intent());
+  await f.s.remove(f.uid, dropped);
+  const prefix = 'users/' + f.uid + '/';
+  const remaining = async () => (await bucket.getFiles({ prefix }))[0].length;
+  await f.objects.put(f.uid, randomUUID(), randomUUID(), sample, 'text/plain');
+  await bucket
+    .file(prefix + 'originals/' + dropped + '/unmanaged')
+    .save(sample, { resumable: false });
+  for (let i = 0; i < 9; i++)
+    await Promise.all([
+      f.objects.put(f.uid, dropped, randomUUID(), sample, 'application/octet-stream'),
+      f.objects.put(f.uid, keep, randomUUID(), sample, 'text/plain'),
+      f.objects.put(f.uid, reserved, randomUUID(), sample, 'application/octet-stream'),
+    ]);
+  const owners = {
+    orphaned: async (uid: string, id: string, key: string, staged: boolean) =>
+      uid === f.uid && f.repo.orphaned(uid, id, key, staged),
+  };
+  const fresh = libraryInventory(bucket, owners);
+  expect(await fresh()).toEqual({ removed: 0, failed: 0 });
+  expect(await remaining()).toBe(31);
+  const old = () => new Date(Date.now() + 86400001);
+  const sweep = libraryInventory(bucket, owners, old);
+  let removed = 0;
+  for (let page = 0; page < 6 && removed < 27; page++) {
+    const result = await sweep();
+    expect(result.failed).toBe(0);
+    expect(result.removed).toBeLessThanOrEqual(25);
+    removed += result.removed;
+  }
+  expect(removed).toBe(27);
+  expect(await remaining()).toBe(4);
+  expect((await f.s.download(f.uid, keep)).base64).toBe(content().base64);
+  expect(
+    (await bucket.getFiles({ prefix: prefix + 'quarantine/' + reserved + '/' }))[0],
+  ).toHaveLength(1);
+  await f.s.remove(f.uid, reserved);
+  await f.s.remove(f.uid, keep);
+});
+
+it('keeps a staged file private and charged if removing its parts fails during publication', async () => {
+  const f = fixture(),
+    id = randomUUID(),
+    large = Buffer.alloc(32769, 65);
+  const sha256 = digest(large);
+  await f.s.reserve(f.uid, id, intent(large));
+  for (const offset of [0, 32768])
+    await f.s.append(f.uid, id, {
+      sha256,
+      offset,
+      ...content(large.subarray(offset, offset + 32768)),
+    });
+  const remove = f.objects.remove;
+  f.objects.remove = async (...args) => {
+    if (args[3]) throw new Error('Unavailable');
+    return remove(...args);
+  };
+  await expect(f.s.finish(f.uid, id, sha256)).rejects.toMatchObject({ status: 503 });
+  expect(await f.s.list(f.uid)).toMatchObject({
+    usedBytes: large.length,
+    files: [{ status: 'deleting' }],
+  });
+  await expect(f.s.download(f.uid, id)).rejects.toMatchObject({ status: 409 });
+  f.objects.remove = remove;
+  expect((await f.s.list(f.uid, true)).usedBytes).toBe(0);
+  expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
 });

@@ -302,7 +302,18 @@ disabled formats 415 and malformed content 422. POST /library/folders and POST
 and PATCH /files/{id} require expectedRevision. DELETE accepts those paths for empty
 folders and file removal. POST /files/{id}/complete receives bounded base64 in a JSON
 body. POST /files/{id}/download returns the authenticated file name and base64.
-Both upload steps require verified email. All paths share the /api/v1 prefix.
+Every upload request requires verified email. All paths share the /api/v1 prefix.
+
+Use /complete only for files up to 32,768 bytes. A larger TXT reservation
+requires POST /files/{id}/parts with offset, sha256 of the entire document and
+canonical base64 of the next 32,768 bytes (or the final remainder). The response
+includes uploadedBytes. GET /files exposes this offset on resumable reservations
+without disclosing private part identifiers or digests. A repeated identical
+part returns current progress. Invalid offsets or changed bytes cannot advance
+the reservation. POST /files/{id}/finish accepts only sha256, verifies all parts,
+scans and returns the available file. A successful finalization can be replayed.
+A pending transfer returns 409 on premature finalization. DELETE /files/{id}
+also cancels staged uploads. A failed cleanup stays charged until confirmed.
 See DIGITAL_LIBRARY and the OpenAPI request schemas for limits and failure behavior.
 
 POST /api/v1/files/{id}/questions accepts a UUID Idempotency-Key, expectedRevision, firstLine, lastLine, purpose, question and aiConsent set to true. The response contains verified quotes and line numbers. Consumed keys return 409. No standing file grant is created.

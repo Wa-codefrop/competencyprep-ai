@@ -113,4 +113,6 @@ for the recorded results. Current GitHub metadata remains authoritative for publ
 The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
 inspection, retention, per-student usage and one-time study requests. See
 M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
-IMAGE_INSPECTION documents the isolated local static image worker. Complex documents, media and full lifecycle verification remain open.
+IMAGE_INSPECTION documents the isolated local static image worker.
+See M07_IMAGE_CHECKS for the verified theme repair and M07_TRANSFER_CHECKS
+for the resumable TXT path, transfer failure tests and inventory evidence. Complex documents, media and full lifecycle verification remain open.

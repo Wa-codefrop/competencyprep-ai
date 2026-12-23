@@ -8,6 +8,8 @@ import {
   folderEditSchema,
   libraryEditSchema,
   uploadIntentSchema,
+  libraryPartSchema,
+  finishUploadSchema,
   textUploadSchema,
 } from '@competencyprep/contracts';
 import { ApiError, type Identity } from '../domain.js';
@@ -57,6 +59,26 @@ export function libraryRoutes(service: ReturnType<typeof libraryService>, jobs?:
         owner(res, true),
         uuid(req.header('Idempotency-Key')),
         uploadIntentSchema.parse(req.body),
+      ),
+    ),
+  );
+  r.post('/files/:id/parts', async (req, res) =>
+    reply(
+      res,
+      await service.append(
+        owner(res, true),
+        uuid(req.params.id),
+        libraryPartSchema.parse(req.body),
+      ),
+    ),
+  );
+  r.post('/files/:id/finish', async (req, res) =>
+    reply(
+      res,
+      await service.finish(
+        owner(res, true),
+        uuid(req.params.id),
+        finishUploadSchema.parse(req.body).sha256,
       ),
     ),
   );
@@ -148,6 +170,16 @@ export const libraryPaths = {
   },
   '/files/upload-intents': {
     post: op('Reserve bytes for a verified owner', [key], uploadIntentSchema),
+  },
+  '/files/{id}/parts': {
+    post: op('Stage a private TXT part or replay a confirmed part', [pathId], libraryPartSchema),
+  },
+  '/files/{id}/finish': {
+    post: op(
+      'Reassemble verified TXT parts and scan before publication',
+      [pathId],
+      finishUploadSchema,
+    ),
   },
   '/files/{id}/complete': {
     post: op(

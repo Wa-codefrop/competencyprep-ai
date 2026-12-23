@@ -862,3 +862,14 @@ The image branch 890931b passed push CI but failed PR20 run 51115360438. A
 primary hover effect and change the theme-dependent palette atomically. The
 new regression and unchanged axe checks passed twice. See M07_IMAGE_CHECKS.
 The next transfer work uses separate private objects for verified parts.
+
+## 2026-12-23 — M07 verified image repair and resumable TXT
+
+The 9e64009 repair matched remote tree 5a8314f and passed both GitHub runs.
+PR20 is still a draft. The transfer implementation uses unique private 32 KiB
+parts and owner transactions after the native emulator experiment described
+in M07_IMPLEMENTATION_PLAN. It resumes TXT up to 256 KiB and handles orphaned
+late writes by checking the inventory against private receipts and metadata.
+Larger reads use bounded generation-specific ranges after observing SDK stream
+warnings. M07_TRANSFER_CHECKS records checks and limitations. Other formats,
+large media and release gates remain open.

@@ -1,3 +1,4 @@
+import { libraryInventory } from './library/inventory.js';
 import { imageInspector } from './library/images.js';
 import { libraryMaintenance } from './library/maintenance.js';
 import { getStorage } from 'firebase-admin/storage';
@@ -234,10 +235,13 @@ export function firebaseServices(config: AppConfig) {
     dailyLimit: config.LIBRARY_DAILY_UPLOADS,
     scanLimit: config.LIBRARY_DAILY_SCANS,
   };
-  const library = config.local
+  const libraryBucket = config.local
+    ? getStorage(app).bucket(config.FIREBASE_PROJECT_ID + '.appspot.com')
+    : undefined;
+  const library = libraryBucket
     ? libraryService(
         libraryStore,
-        privateObjects(getStorage(app).bucket(config.FIREBASE_PROJECT_ID + '.appspot.com')),
+        privateObjects(libraryBucket),
         config.APP_ENV === 'test' && process.env.LIBRARY_TEST_SOCKET
           ? (bytes) => localTextScan(bytes, process.env.LIBRARY_TEST_SOCKET)
           : localTextScan,
@@ -245,6 +249,12 @@ export function firebaseServices(config: AppConfig) {
         config.LIBRARY_IMAGE_SOCKET ? imageInspector(config.LIBRARY_IMAGE_SOCKET) : undefined,
       )
     : undefined;
+  const cleanup =
+    library &&
+    libraryMaintenance(db, async (uid) => {
+      await library.list(uid, true);
+    });
+  const inventory = libraryBucket && libraryInventory(libraryBucket, libraryStore);
   const revision = revisionService(
     revisionRepository(db),
     undefined,
@@ -267,11 +277,14 @@ export function firebaseServices(config: AppConfig) {
     revision,
     libraryJobs: config.local ? jobs : undefined,
     library,
-    sweepLibrary: library
-      ? libraryMaintenance(db, async (uid) => {
-          await library.list(uid, true);
-        })
-      : undefined,
+    sweepLibrary:
+      cleanup && inventory
+        ? async () => {
+            const due = await cleanup();
+            const orphans = await inventory();
+            return { processed: due.processed, failed: due.failed + orphans.failed };
+          }
+        : undefined,
     studyReminders: studyReminderRepository(
       db,
       undefined,

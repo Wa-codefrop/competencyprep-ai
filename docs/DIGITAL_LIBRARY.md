@@ -1,8 +1,8 @@
 # Private digital library
 
 The local workspace offers a Digital library page at /library. It supports verified
-email uploads of small, single-extension UTF-8 TXT and CSV documents. An optional local worker also checks static PNG, JPEG and WebP images. Select one or more files,
-choose a folder, and follow progress by file. A retry requires the original bytes.
+email uploads of single-extension UTF-8 TXT and CSV documents. An optional local worker also checks static PNG, JPEG and WebP images. Select one or more files,
+choose a folder, and follow progress by file and confirmed bytes. A retry requires the original bytes.
 Edit details to rename, move, bookmark, tag and associate a subject, topic or owned
 roadmap. Search matches names, tags, descriptions, subjects and topics. Sort by name,
 size or upload date. Preview renders escaped text. Downloads preserve original bytes.
@@ -17,10 +17,10 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
    It checks byte count and digest. Text inputs must pass strict UTF-8, control
    character and non-text signature checks. Images require matching headers and
    separate inspection after scanning. Plain text has no universal magic number. A separate local
-   ClamAV daemon receives bytes over a Unix socket before an object is created.
+   ClamAV daemon receives the assembled bytes over a Unix socket before an original is saved.
    A malformed, incomplete, oversized or unavailable scan cannot publish a file.
 3. A two-minute upload lease and unique object name keep competing attempts apart.
-   Only scanned bytes reach the private Storage emulator. The service verifies the
+   Only scanned bytes can become available. The service verifies the
    returned size, type, generation and bytes, then rechecks the lease before making
    the file available. File data stays out of Firestore. The storage path uses opaque
    IDs. Direct client reads and writes remain denied.
@@ -35,6 +35,34 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
    Closing a preview discards the browser's rendered text. Copies downloaded by the
    student are outside library deletion.
 
+## Resuming a TXT upload
+
+TXT files larger than 32 KiB use two to eight parts. After an interruption,
+return to the library, find the reservation and select **Resume with original
+file** before the displayed deadline. The browser computes the whole-file
+digest again and sends only the remaining bytes. A fully transferred file can
+also retry scanning this way. Cancel a reservation to discard its parts.
+The 24-hour deadline starts when the server reserves space. Retries leave it
+unchanged. Browser storage keeps no document or transfer credential.
+
+Each verified request carries a multiple of 32 KiB as its offset. The final
+part can be shorter. A transaction checks ownership, format, size, file digest
+and offset before assigning a fresh opaque name and a two-minute write lease.
+Each part is stored privately as application/octet-stream under quarantine.
+The API checks the object's generation, size and digest before acknowledging
+the offset. Firestore stores only bounded metadata. Replaying an identical
+part returns the latest offset. Different bytes at a confirmed offset fail.
+
+Finalization locks the reservation and charges a processing attempt. The API
+checks and joins the private parts, verifies the whole digest and validates
+UTF-8 and content before scanning. A temporary scanner outage preserves the
+parts. A rejected file is retired. Only after the verified original is stored,
+temporary objects removed and the lease rechecked can the file be read.
+During this handoff local physical storage can briefly use twice the reserved
+size. Quota counts the logical file once. A cleanup failure blocks access
+and keeps the charge. The maximum document fits in bounded API memory.
+Larger media will need a separately tested streaming worker path.
+
 ## Pilot limits
 
 | Limit | Local default |
@@ -43,7 +71,7 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
 | LIBRARY_IMAGE_FORMATS and LIBRARY_IMAGE_SOCKET | Disabled until both are set as described in IMAGE_INSPECTION |
 | LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes, configurable downwards |
 | LIBRARY_DAILY_SCANS | 60 scan attempts per rolling 24 hours, including retries |
-| LIBRARY_MAX_TEXT_BYTES | 32,768 bytes, also the current hard per-file ceiling |
+| LIBRARY_MAX_TEXT_BYTES | 262,144 bytes for TXT. CSV is capped at the smaller of this setting and 32,768 bytes |
 | LIBRARY_ALLOWANCE_BYTES | 1 MiB per student, including active reservations |
 | LIBRARY_DAILY_UPLOADS | 30 new reservations per rolling 24 hours |
 | Other limits | 10 new reservations per hour, 5 downloads per minute, 30 metadata mutations per minute |
@@ -51,12 +79,11 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
 
 The storage meter warns at 80% of configured bytes. An additional opt-in notice
 appears through the study reminder check, at most once per 14 days. It contains
-no filename or document text. Expired reservations are excluded.
+no filename or document text. Expired reservations with staged data stay charged until cleanup.
 
 See [image inspection](IMAGE_INSPECTION.md) for accepted image profiles, local
 setup and worker limitations. Cloud access, PDF and Office documents, audio,
-video, resumable chunk transfer, conversion, OCR, transcription
-and independent orphan reconciliation are pending. External document assistance requires
+video, larger streaming transfers, conversion, OCR and transcription are pending. External document assistance requires
 a separate action and explicit consent for the selected text. See M07_IMPLEMENTATION_PLAN for the remaining requirements.
 
 ## CSV handling
@@ -90,9 +117,18 @@ preserves the quota charge. The task disappears when no work remains. One
 scan attempt is charged before contacting the daemon, including outages.
 Replaying an already successful upload does not start another scan.
 
-The timer requires a running development API. Production scheduling, orphan
-inventory reconciliation and recovery of untracked late object writes remain
-open. No background process parses documents or contacts AI providers.
+An independent inventory pass examines up to 25 Storage entries per tick.
+It considers only canonical original and quarantine names at least 24 hours
+old. A private transaction must find a valid owner ledger and create receipt,
+and prove the object is absent from all current references for this file.
+The removal targets only the observed generation. Each attempt has a fresh
+ID, so a late write cannot replace a later attempt. Unrecognized paths,
+missing receipts and unreadable ledgers require investigation. A restart
+begins inventory at the first page again. Reconciliation is eventual.
+
+The timer requires a running development API. Production scheduling, large
+inventory performance and complete erasure remain open. No background process
+parses documents or contacts AI providers.
 
 ## Study selected text with AI
 

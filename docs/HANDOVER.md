@@ -25,7 +25,17 @@ native tests and two Chromium journeys passed locally with synthetic data.
 The browser checks passed with real ClamAV and the isolated worker as well as
 the CI fixtures. Push CI passed on 890931b, but PR run 51115360438
 caught a contrast failure while changing themes. The button fix and first-frame
-regression passed four local Chromium cases. Verify both runs on the new head.
+regression passed four local Chromium cases. Commit 9e64009 then passed both
+push 51363693587 and PR 51363709503, with 781 backend and 25 Chromium cases.
+
+## Resumable TXT checkpoint
+
+TXT uploads over 32 KiB through 256 KiB now use private verified parts,
+show confirmed progress and resume after a reload. A local Storage inventory
+checks for late, unreferenced objects. CSV and optional images still cap at
+32 KiB. See DIGITAL_LIBRARY and M07_TRANSFER_CHECKS for failure behavior,
+verification and limits. M07 remains open for other documents, extraction,
+larger transfers and media. Check the latest PR20 head before integration.
 
 ## Historical M06 work
 

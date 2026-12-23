@@ -188,3 +188,49 @@ test('a verified student previews private static images without exposing them to
   await expect(page.getByText('File removed.')).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(0);
 });
+
+test('a student resumes a private TXT upload after interruption and reload', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  const input = {
+    name: 'Lectures.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Private synthetic study note.\n'.repeat(2500)),
+  };
+  const offsets: number[] = [];
+  await page.route('**/files/*/parts', async (route) => {
+    offsets.push(route.request().postDataJSON().offset);
+    if (offsets.length === 2) {
+      await expect(
+        page.getByRole('progressbar', { name: 'Confirmed upload progress' }),
+      ).toHaveAttribute('value', '32768');
+      return route.abort('failed');
+    }
+    return route.continue();
+  });
+  await page.getByLabel('Add text files').setInputFiles(input);
+  await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
+  await page.reload();
+  const row = page.getByRole('article').filter({ hasText: input.name });
+  await expect(row).toContainText('32 KiB of');
+  await expect(row.getByRole('button', { name: 'Download' })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  const resume = row.getByLabel('Resume with original file');
+  await resume.setInputFiles({ ...input, buffer: Buffer.alloc(input.buffer.length, 65) });
+  await expect(page.getByRole('alert')).toContainText('Select the original file');
+  await resume.setInputFiles(input);
+  await expect(row).toContainText('available');
+  expect(offsets).toEqual([0, 32768, 32768, 32768, 65536]);
+  const saved = page.waitForEvent('download');
+  await row.getByRole('button', { name: 'Download', exact: true }).click();
+  expect((await readFile(await (await saved).path())).equals(input.buffer)).toBe(true);
+  await row.getByRole('button', { name: 'Remove file' }).click();
+  await row.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(row).toHaveCount(0);
+});

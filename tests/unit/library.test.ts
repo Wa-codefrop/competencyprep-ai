@@ -142,7 +142,7 @@ describe('library policy and stored state', () => {
     ]) {
       expect(uploadIntentSchema.shape.name.safeParse(name).success).toBe(false);
     }
-    expect(() => loadConfig({ LIBRARY_MAX_TEXT_BYTES: '32769' })).toThrow();
+    expect(() => loadConfig({ LIBRARY_MAX_TEXT_BYTES: '262145' })).toThrow();
     expect(() => loadConfig({ LIBRARY_DAILY_UPLOADS: '0' })).toThrow();
     expect(() => loadConfig({ LIBRARY_DAILY_SCANS: '101' })).toThrow();
     expect(() => loadConfig({ LIBRARY_ALLOWANCE_BYTES: '-1' })).toThrow();

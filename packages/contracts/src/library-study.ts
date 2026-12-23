@@ -1,3 +1,4 @@
+import { maxTextBytes } from './library.js';
 import { z } from 'zod';
 
 export const documentStudyPurposes = [
@@ -16,8 +17,8 @@ export const studyDocumentSchema = z
   .object({
     purpose: z.enum(documentStudyPurposes),
     expectedRevision: z.number().int().nonnegative(),
-    firstLine: z.number().int().positive().max(32768),
-    lastLine: z.number().int().positive().max(32768),
+    firstLine: z.number().int().positive().max(maxTextBytes),
+    lastLine: z.number().int().positive().max(maxTextBytes),
     question: z.string().trim().max(600),
     aiConsent: z.literal(true),
   })
@@ -32,7 +33,7 @@ export const studyItemSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
     explanation: z.string().trim().min(1).max(1200),
-    line: z.number().int().positive().max(32768),
+    line: z.number().int().positive().max(maxTextBytes),
     quote: z.string().trim().min(4).max(240),
   })
   .strict();

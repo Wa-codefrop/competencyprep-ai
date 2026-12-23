@@ -55,3 +55,12 @@ fixed primary palette gave 14.26:1 and 15.62:1 respectively in the same probe.
 A first-style-update assertion covers both directions. The original axe audit
 and real theme click remain enabled. Both library journeys passed twice with
 synthetic fixtures. Strict test typing, lint and formatting passed locally.
+
+## Verified repair
+
+The remote commit 9e6400908bd9b8818ad04164f107a951cb96e9b8 matched tree
+5a8314f30d5482ccfa26a7c045c2a83fc476954d. Both [push CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51363693587)
+and [PR CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51363709503)
+passed with 781 backend tests in 50 files, 25 Chromium journeys and 17 offline
+calibration cases. The 448 standalone unit tests are part of the backend count.
+The original dark-theme axe check remained enabled.

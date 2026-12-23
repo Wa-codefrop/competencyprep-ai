@@ -4,6 +4,14 @@ import { ApiError } from '../domain.js';
 import { libraryState, missing, conflict, view, type LibraryPolicy, type State } from './policy.js';
 import { digest } from './inspection.js';
 
+function expire(s: State, at: number) {
+  s.rows = s.rows.filter((row) => {
+    if (row.file.status !== 'reserved' || Date.parse(row.file.expiresAt!) > at) return true;
+    if (!row.parts && !row.pendingPart) return false;
+    row.file.status = 'deleting';
+    return true;
+  });
+}
 export function libraryRepository(db: Firestore, now = () => new Date()) {
   const owner = (uid: string) => db.collection('users').doc(encodeURIComponent(uid));
   const target = (uid: string) => owner(uid).collection('private').doc('library');
@@ -26,9 +34,7 @@ export function libraryRepository(db: Firestore, now = () => new Date()) {
         at = now().getTime(),
         before = JSON.stringify(s),
         priorDue = nextCleanup(s, at);
-      s.rows = s.rows.filter(
-        (row) => row.file.status !== 'reserved' || Date.parse(row.file.expiresAt!) > at,
-      );
+      expire(s, at);
       const result = await action(s, at, tx);
       if (JSON.stringify(s) !== before) {
         if (Buffer.byteLength(JSON.stringify(s)) > 650000)
@@ -65,10 +71,25 @@ export function libraryRepository(db: Firestore, now = () => new Date()) {
     if (!parsed.success)
       throw new ApiError(503, 'LIBRARY_UNAVAILABLE', 'The private library is unavailable.');
     const s = parsed.data;
-    s.rows = s.rows.filter(
-      (row) => row.file.status !== 'reserved' || Date.parse(row.file.expiresAt!) > at.getTime(),
-    );
+    expire(s, at.getTime());
     return view(s, at.getTime(), policy).quotaWarning;
   }
-  return { change, identifier, roadmap, quotaWarning };
+  async function orphaned(uid: string, id: string, objectId: string, staged: boolean) {
+    return db.runTransaction(async (tx) => {
+      const [state, receipt] = await tx.getAll(
+        target(uid),
+        owner(uid).collection('libraryOperations').doc(id),
+      );
+      // Missing or unreadable ledgers cannot prove safe removal.
+      if (!state?.exists || !receipt?.exists || !/^[a-f0-9]{64}$/.test(receipt.get('hash')))
+        return false;
+      const row = libraryState.parse(state.data()).rows.find((r) => r.file.id === id);
+      if (!row) return true;
+      if (!staged) return row.objectId !== objectId;
+      return (
+        row.pendingPart?.objectId !== objectId && !row.parts?.some((p) => p.objectId === objectId)
+      );
+    });
+  }
+  return { change, identifier, roadmap, quotaWarning, orphaned };
 }

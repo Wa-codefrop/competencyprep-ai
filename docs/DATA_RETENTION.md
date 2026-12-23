@@ -58,7 +58,11 @@ until superseded in the 30-notice history or account erasure. Full lifecycle era
 remains a separate gate.
 
 The M07 local text library expires unused reservations after 24 hours on access or in the next local cleanup batch.
-Storage deletion leaves an inaccessible record until removal succeeds. Metadata
+Private TXT parts are removed before publication, on cancellation, on rejection
+or when the reservation expires. Interrupted writes have two-minute leases.
+A local inventory checks for unreferenced, receipt-backed objects at least
+24 hours old. Processing can lag while the API is offline or storage is
+unavailable. Storage deletion leaves an inaccessible record until removal succeeds. Metadata
 then disappears except for create-request digest receipts and bounded usage times.
 Read DIGITAL_LIBRARY for original file retention and background cleanup limitations.
 

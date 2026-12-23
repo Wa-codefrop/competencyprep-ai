@@ -1,6 +1,9 @@
+import { decode, transfers } from './transfers.js';
 import { checkSignature, type imageInspector } from './images.js';
 import {
   libraryFormat,
+  maxLibraryBytes,
+  libraryPartBytes,
   isLibraryImage,
   libraryTypes,
   parseLibraryCsv,
@@ -22,6 +25,8 @@ import {
   rowById,
   view,
   type State,
+  type LibraryRow,
+  confirmedBytes,
 } from './policy.js';
 
 export function libraryService(
@@ -31,19 +36,27 @@ export function libraryService(
   policy = libraryDefaults,
   inspectImage?: ReturnType<typeof imageInspector>,
 ) {
-  function allowed(mime: LibraryMime) {
+  function allowed({ mime, bytes }: Pick<UploadIntent, 'mime' | 'bytes'>) {
+    if (bytes > maxLibraryBytes(mime, policy))
+      throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
     if (
       (isLibraryImage(mime) && !inspectImage) ||
       !policy.formats.some((format) => libraryTypes[format] === mime)
     )
       throw new ApiError(415, 'UNSUPPORTED_FORMAT', 'Uploads of this file type are disabled.');
   }
+  const stages = transfers(repo, objects, allowed);
   const limit = () =>
     new ApiError(429, 'LIBRARY_CAPACITY', 'The library item or storage allowance is full.');
   const expired = () => conflict('This reservation expired or was removed. Start a new upload.');
-  async function erase(uid: string, id: string, objectId: string) {
+  async function erase(uid: string, row: LibraryRow) {
+    const {
+      file: { id },
+      objectId,
+    } = row;
     try {
-      await objects.remove(uid, id, objectId);
+      if (objectId) await objects.remove(uid, id, objectId);
+      await stages.purge(uid, row);
     } catch {
       throw storageError();
     }
@@ -57,19 +70,29 @@ export function libraryService(
     const stale = await repo.change(
       uid,
       (s, at) => {
-        const work: { id: string; objectId: string }[] = [];
+        const work: LibraryRow[] = [];
         for (const r of s.rows) {
           if (r.file.status === 'uploading' && Date.parse(r.leaseUntil!) <= at)
             r.file.status = 'deleting';
-          if (r.file.status === 'deleting' && work.length < 3)
-            work.push({ id: r.file.id, objectId: r.objectId! });
+          if (
+            r.file.status === 'deleting' ||
+            (r.file.status === 'reserved' && r.pendingPart && Date.parse(r.pendingPart.until) <= at)
+          )
+            work.push(r);
+          if (work.length === 3) break;
         }
         return { work, result: view(s, at, policy) };
       },
       maintenance,
     );
     if (!stale.work.length) return stale.result;
-    const results = await Promise.allSettled(stale.work.map((r) => erase(uid, r.id, r.objectId)));
+    const results = await Promise.allSettled(
+      stale.work.map((r) =>
+        r.file.status === 'deleting'
+          ? erase(uid, r)
+          : stages.abandon(uid, r.file.id, r.pendingPart!.objectId),
+      ),
+    );
     if (maintenance && results.some((result) => result.status === 'rejected')) throw storageError();
     return repo.change(uid, (s, at) => view(s, at, policy));
   }
@@ -82,54 +105,64 @@ export function libraryService(
     s.folders.push(folder);
     return folder;
   }
-  async function complete(uid: string, id: string, base64: string) {
-    const bytes = Buffer.from(base64, 'base64');
-    if (bytes.toString('base64') !== base64)
-      throw new ApiError(400, 'INVALID_INPUT', 'Invalid document encoding.');
-    const hash = digest(bytes),
-      objectId = randomUUID();
+  function validate(mime: LibraryMime, bytes: Buffer) {
+    if (isLibraryImage(mime)) checkSignature(mime, bytes);
+    else {
+      const text = inspectText(bytes);
+      if (mime === 'text/csv' && !parseLibraryCsv(text))
+        throw new ApiError(
+          422,
+          'INVALID_CSV',
+          'Use comma-separated rows with matching column counts, balanced quotes and no spreadsheet formulas.',
+        );
+    }
+  }
+  async function publish(uid: string, id: string, hash: string, direct?: Buffer) {
+    const objectId = randomUUID();
     const current = await repo.change(uid, (s, at) => {
       const row = rowById(s, id);
-      if (hash !== row.sha256 || bytes.length !== row.file.bytes)
-        throw conflict('Select the original document with the same bytes.');
-      if (row.file.status === 'available') return { file: row.file };
-      if (row.file.status !== 'reserved') throw conflict('Another operation is in progress.');
       if (
-        bytes.length > (isLibraryImage(row.file.mime) ? policy.maxImageBytes : policy.maxFileBytes)
+        hash !== row.sha256 ||
+        (direct ? direct.length !== row.file.bytes : row.file.bytes <= libraryPartBytes)
       )
-        throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
-      allowed(row.file.mime);
-      if (isLibraryImage(row.file.mime)) checkSignature(row.file.mime, bytes);
-      else {
-        const text = inspectText(bytes);
-        if (row.file.mime === 'text/csv' && !parseLibraryCsv(text))
-          throw new ApiError(
-            422,
-            'INVALID_CSV',
-            'Use comma-separated rows with matching column counts, balanced quotes and no spreadsheet formulas.',
-          );
-      }
+        throw conflict('Select the original document with the same bytes.');
+      if (row.file.status === 'available') return row;
+      if (
+        row.file.status !== 'reserved' ||
+        row.pendingPart ||
+        (!direct && confirmedBytes(row) !== row.file.bytes)
+      )
+        throw conflict('Finish uploading all parts before completing this file.');
+      allowed(row.file);
+      if (direct) validate(row.file.mime, direct);
       consume(s, 'scans', at, policy);
       row.file.status = 'uploading';
       row.objectId = objectId;
       row.leaseUntil = new Date(at + 120000).toISOString();
-      return { mime: row.file.mime };
+      return row;
     });
-    if (current.file) return current.file;
-    const { mime } = current;
+    if (current.file.status === 'available') return current.file;
+    const { mime } = current.file;
     let generation: string;
-    let attemptedWrite = false;
+    let attemptedWrite = false,
+      purging = false;
     try {
+      const bytes = direct ?? (await stages.assemble(uid, current));
+      if (!direct) validate(mime, bytes);
       await scan(bytes);
       if (isLibraryImage(mime)) await inspectImage!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);
       await objects.read(uid, id, objectId, generation, bytes.length, hash, mime);
+      purging = true;
+      await stages.purge(uid, current);
     } catch (error) {
       // An uncertain object write is never made visible. Hold quota until cleanup succeeds.
+      const retire = purging || (error instanceof ApiError && error.status === 422);
       let removed = true;
       try {
         if (attemptedWrite) await objects.remove(uid, id, objectId);
+        if (retire) await stages.purge(uid, current);
       } catch {
         removed = false;
       }
@@ -142,11 +175,9 @@ export function libraryService(
           row.file.status = 'deleting';
           return;
         }
-        if (
-          Date.parse(row.file.expiresAt!) <= at ||
-          (error instanceof ApiError && error.status === 422)
-        ) {
-          s.rows = s.rows.filter((r) => r !== row);
+        if (Date.parse(row.file.expiresAt!) <= at || retire) {
+          if (!retire && row.parts) row.file.status = 'deleting';
+          else s.rows = s.rows.filter((r) => r !== row);
           return;
         }
         row.file.status = 'reserved';
@@ -163,6 +194,7 @@ export function libraryService(
         row.file.status = 'deleting';
         return null;
       }
+      delete row.parts;
       row.file.status = 'available';
       row.file.expiresAt = null;
       row.generation = generation;
@@ -171,14 +203,19 @@ export function libraryService(
       return row.file;
     });
     if (!saved) {
-      await erase(uid, id, objectId);
+      await erase(uid, current);
       throw expired();
     }
     return saved;
   }
   return {
     list,
-    complete,
+    append: stages.append,
+    finish: (uid: string, id: string, sha256: string) => publish(uid, id, sha256),
+    complete: async (uid: string, id: string, base64: string) => {
+      const bytes = decode(base64);
+      return publish(uid, id, digest(bytes), bytes);
+    },
     createFolder: (uid: string, id: string, input: Pick<LibraryFolder, 'name' | 'parentId'>) =>
       repo.change(uid, async (s, at, tx) => {
         const fresh = await repo.identifier(uid, id, tx, ['folder', input]);
@@ -216,10 +253,8 @@ export function libraryService(
       }),
     reserve: (uid: string, id: string, input: UploadIntent) =>
       repo.change(uid, async (s, at, tx) => {
-        allowed(input.mime);
+        allowed(input);
         const { sha256, ...details } = input;
-        if (input.bytes > (isLibraryImage(input.mime) ? policy.maxImageBytes : policy.maxFileBytes))
-          throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
         await repo.roadmap(uid, input.roadmapId, tx);
         if (!(await repo.identifier(uid, id, tx, ['file', input]))) {
           const item = s.rows.find((r) => r.file.id === id);
@@ -286,17 +321,20 @@ export function libraryService(
       return { name: r.file.name, base64: bytes.toString('base64') };
     },
     remove: async (uid: string, id: string) => {
-      const objectId = await repo.change(uid, (s, at) => {
+      const deleting = await repo.change(uid, (s, at) => {
         const r = s.rows.find((r) => r.file.id === id);
         if (!r) return null;
         if (r.file.status === 'uploading' && Date.parse(r.leaseUntil!) > at)
           throw conflict('Wait for the upload to finish.');
         consume(s, 'edits', at, policy);
-        if (!r.objectId) s.rows = s.rows.filter((item) => item !== r);
-        else r.file.status = 'deleting';
-        return r.objectId;
+        if (!r.objectId && !r.pendingPart && !r.parts) {
+          s.rows = s.rows.filter((item) => item !== r);
+          return null;
+        }
+        r.file.status = 'deleting';
+        return r;
       });
-      if (objectId) await erase(uid, id, objectId);
+      if (deleting) await erase(uid, deleting);
       return { id };
     },
   };

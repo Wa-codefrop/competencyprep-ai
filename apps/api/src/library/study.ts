@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   studyDocumentSchema,
   isLibraryImage,
+  isLibraryDocument,
+  type DocumentPreview,
   studyReplySchema,
   type DocumentStudyResult,
 } from '@competencyprep/contracts';
@@ -12,7 +14,7 @@ import { digest, inspectText } from './inspection.js';
 import { conflict, missing } from './policy.js';
 
 export function documentStudyService(
-  library: Pick<ReturnType<typeof libraryService>, 'list' | 'download'>,
+  library: Pick<ReturnType<typeof libraryService>, 'list' | 'download' | 'preview'>,
   jobs: AiJobs,
 ) {
   return async (
@@ -24,7 +26,7 @@ export function documentStudyService(
     if (!identity.emailVerified)
       throw new ApiError(403, 'EMAIL_UNVERIFIED', 'Verify your email to use document assistance.');
     const key = z.string().uuid().parse(rawKey).toLowerCase();
-    const { expectedRevision, purpose, firstLine, lastLine, question } =
+    const { expectedRevision, purpose, firstLine, lastLine, question, previewDigest } =
       studyDocumentSchema.parse(input);
     async function current() {
       const file = (await library.list(identity.uid)).files.find((row) => row.id === id);
@@ -40,8 +42,19 @@ export function documentStudyService(
       return file;
     }
     const file = await current();
-    const { base64 } = await library.download(identity.uid, id);
-    const lines = inspectText(Buffer.from(base64, 'base64')).split(/\r\n|[\n\r]/);
+    let preview: DocumentPreview | undefined;
+    let lines: string[];
+    if (isLibraryDocument(file.mime)) {
+      if (!previewDigest) throw conflict('Preview the document before giving consent.');
+      preview = await library.preview(identity.uid, id, expectedRevision);
+      if (preview.previewDigest !== previewDigest)
+        throw conflict('The text changed. Preview it again before giving consent.');
+      lines = preview.lines.map((line) => line.text);
+    } else {
+      if (previewDigest) throw conflict('Select text from the current preview.');
+      const { base64 } = await library.download(identity.uid, id);
+      lines = inspectText(Buffer.from(base64, 'base64')).split(/\r\n|[\n\r]/);
+    }
     if (lastLine > lines.length)
       throw new ApiError(422, 'INVALID_RANGE', 'The selected lines are outside this document.');
     const excerpt = lines
@@ -93,6 +106,9 @@ export function documentStudyService(
       },
     );
     await current();
-    return { ...reply, sourceName: file.name, purpose };
+    const items = reply.items.map((item) =>
+      preview ? { ...item, source: preview.lines[item.line - 1]!.source } : item,
+    );
+    return { ...reply, items, sourceName: file.name, purpose };
   };
 }

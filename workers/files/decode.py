@@ -1,4 +1,4 @@
-"""One-use decoder inside the read-only image inspection sandbox."""
+"""One-use decoder inside the read-only file inspection sandbox."""
 import ctypes
 import errno
 import io
@@ -107,11 +107,21 @@ if __name__ == '__main__':
             or os.path.exists('/proc') or not os.statvfs('/').f_flag & os.ST_RDONLY):
         sys.exit(2)
     import binascii
+    import json
+    import re
     sys.path.insert(0, '/usr/lib/python3/dist-packages')
-    from PIL import Image, JpegImagePlugin, PngImagePlugin, WebPImagePlugin
-    if Image.__version__ != '12.1.1':
-        sys.exit(2)
-    Image.MAX_IMAGE_PIXELS = 4000000
+    sys.path.insert(0, '/')
+    kind = sys.argv[1]
+    document = kind in ('PDF', 'DOCX', 'PPTX', 'XLSX')
+    if kind == 'PDF':
+        from pdf_text import extract
+    elif document:
+        from office import extract
+    else:
+        from PIL import Image, JpegImagePlugin, PngImagePlugin, WebPImagePlugin
+        if Image.__version__ != '12.1.1':
+            sys.exit(2)
+        Image.MAX_IMAGE_PIXELS = 4000000
     warnings.simplefilter('error')
     restrict()
     if not (blocked(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM))
@@ -123,7 +133,24 @@ if __name__ == '__main__':
         sys.exit(0)
     payload = sys.stdin.buffer.read(MAX_BYTES + 1)
     try:
-        valid = 0 < len(payload) <= MAX_BYTES and inspect(sys.argv[1], payload)
+        if not 0 < len(payload) <= MAX_BYTES:
+            raise ValueError
+        if document:
+            units = extract(kind, payload)
+            if not 1 <= len(units) <= 1000 or not any(u['text'].strip() for u in units):
+                raise ValueError
+            if sum(1 + unit['text'].count('\n') for unit in units) > 2048:
+                raise ValueError
+            for unit in units:
+                value = unit['text']
+                if len(value.encode()) > 8192 or re.search(r'[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]', value):
+                    raise ValueError
+            result = b'TEXT\0' + json.dumps(units, ensure_ascii=False, separators=(',', ':')).encode()
+            if len(result) > 65536:
+                raise ValueError
+        else:
+            result = b'OK' if inspect(kind, payload) else b'REJECT'
     except Exception:
-        valid = False
-    os.write(1, b'OK' if valid else b'REJECT')
+        result = b'REJECT'
+    sys.stdout.buffer.write(result)
+    sys.stdout.buffer.flush()

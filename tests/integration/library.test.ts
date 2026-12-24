@@ -1,3 +1,5 @@
+import { documentSamples } from '../fixtures/library-documents.js';
+import type { documentExtractor } from '../../apps/api/src/library/documents.js';
 import { libraryInventory } from '../../apps/api/src/library/inventory.js';
 import { imageSamples, largePng } from '../fixtures/library-images.js';
 import type { imageInspector } from '../../apps/api/src/library/images.js';
@@ -60,6 +62,8 @@ function fixture(
     withoutAI?: boolean;
     imageCheck?: ReturnType<typeof imageInspector>;
     maxImageBytes?: number;
+    documents?: ReturnType<typeof documentExtractor>;
+    maxDocumentBytes?: number;
   } = {},
 ) {
   const uid = randomUUID();
@@ -75,10 +79,16 @@ function fixture(
     {
       ...libraryDefaults,
       allowanceBytes: options.allowanceBytes ?? libraryDefaults.allowanceBytes,
-      formats: options.imageCheck ? ['txt', 'csv', 'png', 'jpeg', 'webp'] : libraryDefaults.formats,
+      maxDocumentBytes: options.maxDocumentBytes ?? libraryDefaults.maxDocumentBytes,
+      formats: options.documents
+        ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
+        : options.imageCheck
+          ? ['txt', 'csv', 'png', 'jpeg', 'webp']
+          : libraryDefaults.formats,
       maxImageBytes: options.maxImageBytes ?? libraryDefaults.maxImageBytes,
     },
     options.imageCheck,
+    options.documents,
   );
   const client = request(
     createApp({
@@ -1141,5 +1151,122 @@ describe('larger opt-in images', () => {
       0,
     );
     await f.s.remove(f.uid, id);
+  });
+});
+
+describe('private document extraction', () => {
+  const pdf = documentSamples[0]!,
+    upload = '/files/upload-intents';
+  const info = { ...intent(pdf.buffer), mime: pdf.mimeType, name: pdf.name };
+  const example = {
+    lines: [{ source: 'Page 1', text: 'Private extracted text' }],
+    previewDigest: digest('preview'),
+  };
+  it('rejects disabled uploads, oversized and mislabelled documents, with no worker before scanning', async () => {
+    const events: string[] = [];
+    const f = fixture({
+      documents: async () => {
+        events.push('extract');
+        return example;
+      },
+      scan: async () => {
+        events.push('scan');
+      },
+    });
+    const off = fixture(),
+      small = fixture({ maxDocumentBytes: 1, documents: async () => example });
+    await off.call('post', upload, info).expect(415);
+    await small.call('post', upload, info).expect(413);
+    await f.call('post', upload, { ...info, name: 'Notes.docx' }).expect(400);
+    await f.call('post', upload, { ...info, name: 'Notes.pdf.exe' }).expect(400);
+    const bad = randomUUID();
+    await f.call('post', upload, { ...info, ...contentMetadata(sample) }, bad).expect(200);
+    await f.call('post', '/files/' + bad + '/complete', content()).expect(422);
+    expect(events).toEqual([]);
+    const id = randomUUID(),
+      path = '/files/' + id;
+    await f.call('post', upload, info, id).expect(200);
+    await f.call('post', path + '/preview', { expectedRevision: 0 }).expect(409);
+    await f.call('post', path + '/complete', content(pdf.buffer)).expect(200);
+    expect(events).toEqual(['scan', 'extract']);
+    const request = { expectedRevision: 1 };
+    await f.client
+      .post('/api/v1' + path + '/preview')
+      .send(request)
+      .expect(401);
+    await fixture({ verified: false })
+      .call('post', path + '/preview', request)
+      .expect(403);
+    await off.call('post', path + '/preview', request).expect(404);
+    await f.call('post', path + '/preview', { ...request, uid: off.uid }).expect(400);
+    await f.call('post', path + '/preview', { expectedRevision: 0 }).expect(409);
+    const result = await f.call('post', path + '/preview', request).expect(200);
+    expect(result.headers['cache-control']).toContain('no-store');
+    expect(result.body.data).toEqual(example);
+    expect(events).toEqual(['scan', 'extract', 'extract']);
+    expect((await f.s.list(f.uid)).scansRemaining).toBe(58);
+    const saved = (await f.doc.collection('private').doc('library').get()).data();
+    expect(JSON.stringify(saved)).not.toContain('Private extracted text');
+    await f.s.remove(f.uid, id);
+    await f.call('post', path + '/preview', request).expect(404);
+  });
+  function contentMetadata(bytes: Buffer) {
+    return { bytes: bytes.length, sha256: digest(bytes) };
+  }
+  it('preserves retry after an outage, retires rejected bytes, and never extracts a rejected scan', async () => {
+    let calls = 0;
+    const f = fixture({
+      documents: async () => {
+        calls++;
+        if (calls === 1) throw new ApiError(503, 'UNAVAILABLE', 'Unavailable');
+        throw new ApiError(422, 'INVALID_DOCUMENT', 'Rejected');
+      },
+    });
+    const id = randomUUID();
+    await f.s.reserve(f.uid, id, info);
+    for (const status of [503, 422])
+      await expect(f.s.complete(f.uid, id, content(pdf.buffer).base64)).rejects.toMatchObject({
+        status,
+      });
+    expect((await f.s.list(f.uid)).files).toEqual([]);
+    const rejected = fixture({
+      scan: async () => {
+        throw new ApiError(422, 'FILE_REJECTED', 'Rejected');
+      },
+      documents: async () => {
+        calls++;
+        return example;
+      },
+    });
+    await rejected.s.reserve(rejected.uid, id, info);
+    await expect(
+      rejected.s.complete(rejected.uid, id, content(pdf.buffer).base64),
+    ).rejects.toMatchObject({ status: 422 });
+    expect(calls).toBe(2);
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
+  });
+  it('rechecks the owner document after extraction and permits original download when disabled', async () => {
+    const id = randomUUID();
+    let remove = false;
+    const f = fixture({
+      documents: async () => {
+        if (remove) await f.s.remove(f.uid, id);
+        return example;
+      },
+    });
+    await f.s.reserve(f.uid, id, info);
+    await f.s.complete(f.uid, id, content(pdf.buffer).base64);
+    const disabled = libraryService(f.repo, f.objects, async () => {});
+    await expect(disabled.preview(f.uid, id, 1)).rejects.toMatchObject({ status: 415 });
+    expect((await disabled.download(f.uid, id)).base64 === content(pdf.buffer).base64).toBe(true);
+    remove = true;
+    await expect(f.s.preview(f.uid, id, 1)).rejects.toMatchObject({ status: 404 });
+  });
+  it('does not allow the binary preview route on ordinary text', async () => {
+    const f = fixture(),
+      id = randomUUID();
+    await f.s.reserve(f.uid, id, intent());
+    await f.s.complete(f.uid, id, content().base64);
+    await f.call('post', '/files/' + id + '/preview', { expectedRevision: 1 }).expect(415);
   });
 });

@@ -1,3 +1,4 @@
+import { documentExtractor } from './library/documents.js';
 import { libraryInventory } from './library/inventory.js';
 import { imageInspector } from './library/images.js';
 import { libraryMaintenance } from './library/maintenance.js';
@@ -228,7 +229,12 @@ export function firebaseServices(config: AppConfig) {
   });
   const libraryStore = libraryRepository(db);
   const libraryPolicy = {
-    formats: [...config.LIBRARY_TEXT_FORMATS, ...(config.LIBRARY_IMAGE_FORMATS ?? [])],
+    formats: [
+      ...config.LIBRARY_TEXT_FORMATS,
+      ...(config.LIBRARY_IMAGE_FORMATS ?? []),
+      ...(config.LIBRARY_DOCUMENT_FORMATS ?? []),
+    ],
+    maxDocumentBytes: config.LIBRARY_MAX_DOCUMENT_BYTES,
     maxImageBytes: config.LIBRARY_MAX_IMAGE_BYTES,
     allowanceBytes: config.LIBRARY_ALLOWANCE_BYTES,
     maxFileBytes: config.LIBRARY_MAX_TEXT_BYTES,
@@ -247,6 +253,9 @@ export function firebaseServices(config: AppConfig) {
           : localTextScan,
         libraryPolicy,
         config.LIBRARY_IMAGE_SOCKET ? imageInspector(config.LIBRARY_IMAGE_SOCKET) : undefined,
+        config.LIBRARY_DOCUMENT_SOCKET
+          ? documentExtractor(config.LIBRARY_DOCUMENT_SOCKET)
+          : undefined,
       )
     : undefined;
   const cleanup =

@@ -5,6 +5,7 @@ import { Router, type Response } from 'express';
 import { z } from 'zod';
 import {
   folderInputSchema,
+  documentPreviewSchema,
   folderEditSchema,
   libraryEditSchema,
   uploadIntentSchema,
@@ -99,6 +100,13 @@ export function libraryRoutes(service: ReturnType<typeof libraryService>, jobs?:
       await service.edit(owner(res), uuid(req.params.id), details, expectedRevision),
     );
   });
+  r.post('/files/:id/preview', async (req, res) => {
+    const { expectedRevision } = documentPreviewSchema.parse(req.body);
+    return reply(
+      res,
+      await service.preview(owner(res, true), uuid(req.params.id), expectedRevision),
+    );
+  });
   r.post('/files/:id/download', async (req, res) => {
     noFields.parse(req.body);
     return reply(res, await service.download(owner(res), uuid(req.params.id)));
@@ -186,6 +194,13 @@ export const libraryPaths = {
       'Validate content, scan and inspect before private storage',
       [pathId],
       textUploadSchema,
+    ),
+  },
+  '/files/{id}/preview': {
+    post: op(
+      'Extract the verified owner document as anchored text',
+      [pathId],
+      documentPreviewSchema,
     ),
   },
   '/files/{id}/download': { post: op('Return authenticated base64 file snapshot', [pathId]) },

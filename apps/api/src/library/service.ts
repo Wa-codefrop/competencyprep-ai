@@ -1,3 +1,4 @@
+import { checkDocumentHeader, type documentExtractor } from './documents.js';
 import { decode, transfers } from './transfers.js';
 import { checkSignature, type imageInspector } from './images.js';
 import {
@@ -5,6 +6,7 @@ import {
   maxLibraryBytes,
   libraryPartBytes,
   isLibraryImage,
+  isLibraryDocument,
   libraryTypes,
   parseLibraryCsv,
   type LibraryMime,
@@ -35,12 +37,14 @@ export function libraryService(
   scan: (bytes: Buffer) => Promise<void>,
   policy = libraryDefaults,
   inspectImage?: ReturnType<typeof imageInspector>,
+  extract?: ReturnType<typeof documentExtractor>,
 ) {
   function allowed({ mime, bytes }: Pick<UploadIntent, 'mime' | 'bytes'>) {
     if (bytes > maxLibraryBytes(mime, policy))
       throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
     if (
       (isLibraryImage(mime) && !inspectImage) ||
+      (isLibraryDocument(mime) && !extract) ||
       !policy.formats.some((format) => libraryTypes[format] === mime)
     )
       throw new ApiError(415, 'UNSUPPORTED_FORMAT', 'Uploads of this file type are disabled.');
@@ -107,6 +111,7 @@ export function libraryService(
   }
   function validate(mime: LibraryMime, bytes: Buffer) {
     if (isLibraryImage(mime)) checkSignature(mime, bytes);
+    else if (isLibraryDocument(mime)) checkDocumentHeader(mime, bytes);
     else {
       const text = inspectText(bytes);
       if (mime === 'text/csv' && !parseLibraryCsv(text))
@@ -151,6 +156,7 @@ export function libraryService(
       if (!direct) validate(mime, bytes);
       await scan(bytes);
       if (isLibraryImage(mime)) await inspectImage!(mime, bytes);
+      if (isLibraryDocument(mime)) await extract!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);
       await objects.read(uid, id, objectId, generation, bytes.length, hash, mime);
@@ -207,6 +213,45 @@ export function libraryService(
       throw expired();
     }
     return saved;
+  }
+  async function read(uid: string, id: string, expected?: number) {
+    const r = await repo.change(uid, (s, at) => {
+      const row = rowById(s, id);
+      if (row.file.status !== 'available') throw conflict('The document is unavailable.');
+      if (expected !== undefined) {
+        checkRevision(row.file.revision, expected);
+        if (!isLibraryDocument(row.file.mime))
+          throw new ApiError(415, 'UNSUPPORTED_FORMAT', 'Choose a document for extraction.');
+        allowed(row.file);
+        consume(s, 'scans', at, policy);
+      }
+      consume(s, 'downloads', at, policy);
+      return row;
+    });
+    let bytes: Buffer;
+    try {
+      bytes = await objects.read(
+        uid,
+        id,
+        r.objectId!,
+        r.generation!,
+        r.file.bytes,
+        r.sha256,
+        r.file.mime,
+      );
+    } catch {
+      throw storageError();
+    }
+    const preview =
+      expected !== undefined && isLibraryDocument(r.file.mime)
+        ? await extract!(r.file.mime, bytes)
+        : undefined;
+    await repo.change(uid, (s) => {
+      const current = rowById(s, id);
+      if (expected !== undefined) checkRevision(current.file.revision, expected);
+      if (current.file.status !== 'available' || current.objectId !== r.objectId) throw missing();
+    });
+    return { name: r.file.name, bytes, preview };
   }
   return {
     list,
@@ -294,32 +339,11 @@ export function libraryService(
         return row.file;
       }),
     download: async (uid: string, id: string) => {
-      const r = await repo.change(uid, (s, at) => {
-        const row = rowById(s, id);
-        if (row.file.status !== 'available') throw conflict('The document is unavailable.');
-        consume(s, 'downloads', at, policy);
-        return row;
-      });
-      let bytes: Buffer;
-      try {
-        bytes = await objects.read(
-          uid,
-          id,
-          r.objectId!,
-          r.generation!,
-          r.file.bytes,
-          r.sha256,
-          r.file.mime,
-        );
-      } catch {
-        throw storageError();
-      }
-      await repo.change(uid, (s) => {
-        const current = rowById(s, id);
-        if (current.file.status !== 'available' || current.objectId !== r.objectId) throw missing();
-      });
-      return { name: r.file.name, base64: bytes.toString('base64') };
+      const { name, bytes } = await read(uid, id);
+      return { name, base64: bytes.toString('base64') };
     },
+    preview: async (uid: string, id: string, expected: number) =>
+      (await read(uid, id, expected)).preview!,
     remove: async (uid: string, id: string) => {
       const deleting = await repo.change(uid, (s, at) => {
         const r = s.rows.find((r) => r.file.id === id);

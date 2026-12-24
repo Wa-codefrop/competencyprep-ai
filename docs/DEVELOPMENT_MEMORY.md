@@ -887,3 +887,15 @@ checks on the local host. The experiments in .local/diagnostics/m07-office-trial
 are optional, untracked and separate from the app. See draft PR20 for
 their limits. Neither format is enabled. Continue with a reviewed worker
 and broader writer compatibility tests before exposing either format.
+
+## 2026-12-24 — M07 local document profiles
+
+Verified the prior image checkpoint 7545b6f against the remote tree and both
+CI runs. Added opt-in PDF, DOCX, PPTX and XLSX text previews. A shared private
+socket supervisor gives every job a new restricted process. The API checks
+original bytes, validates worker output and recomputes the source digest before
+sharing selected lines. Only the API attaches location labels. See
+DOCUMENT_EXTRACTION and M07_DOCUMENT_CHECKS. Use the committed synthetic samples
+and native suites in workers/files for repeatable tests. The earlier isolated
+experiments are superseded. No new packages, production deployment or live AI
+calls. Keep M07 open for the remaining scope in NEXT_ACTIONS.

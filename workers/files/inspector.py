@@ -1,4 +1,4 @@
-"""Local supervisor for a single isolated image inspection at a time."""
+"""Local supervisor for one isolated file job at a time."""
 import os
 from pathlib import Path
 import selectors
@@ -11,18 +11,24 @@ import time
 
 DECODER = str(Path(__file__).resolve().with_name('decode.py'))
 MAX_BYTES = 256 * 1024
-TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP'}
+DOCUMENTS = {4: 'PDF', 5: 'DOCX', 6: 'PPTX', 7: 'XLSX'}
+TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS}
 
 
 def inspect(kind, data, timeout=5):
     if kind not in (*TYPES.values(), 'probe') or len(data) > MAX_BYTES:
         return b'REJECT'
+    document = kind in DOCUMENTS.values()
+    limit = 65536 if document else 8
     command = [
         '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns', '--die-with-parent',
         '--new-session', '--clearenv', '--cap-drop', 'ALL', '--ro-bind', '/usr/lib', '/usr/lib',
         '--ro-bind', '/usr/lib64', '/usr/lib64', '--symlink', 'usr/lib', '/lib',
         '--symlink', 'usr/lib64', '/lib64', '--ro-bind', '/usr/bin/python3.14', '/usr/bin/python3.14',
-        '--ro-bind', DECODER, '/decode.py', '--size', '1048576', '--tmpfs', '/tmp',
+        '--ro-bind', DECODER, '/decode.py',
+        '--ro-bind', str(Path(DECODER).with_name('office.py')), '/office.py',
+        '--ro-bind', str(Path(DECODER).with_name('pdf_text.py')), '/pdf_text.py',
+        '--size', '1048576', '--tmpfs', '/tmp',
         '--remount-ro', '/', '--', '/usr/bin/python3.14', '-I', '-S', '-B', '/decode.py', kind,
     ]
     try:
@@ -51,16 +57,18 @@ def inspect(kind, data, timeout=5):
                                 selector.unregister(child.stdin)
                                 child.stdin.close()
                         else:
-                            chunk = os.read(key.fd, 9)
+                            chunk = os.read(key.fd, 4096)
                             if not chunk:
                                 break
                             result += chunk
-                            if len(result) > 8:
+                            if len(result) > limit:
                                 return b'ERROR'
                 if data:
                     return b'ERROR'
                 if child.wait(timeout=max(0, deadline - time.monotonic())):
                     return b'ERROR'
+                if document and result.startswith(b'TEXT\0'):
+                    return result
                 if result in (b'OK', b'REJECT', b'ISOLATED'):
                     return result
             finally:
@@ -119,4 +127,4 @@ if __name__ == '__main__':
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         serve(Path(sys.argv[1]))
     except (IndexError, OSError, RuntimeError, ValueError):
-        sys.exit('Image inspection unavailable. Check isolation and the private socket directory.')
+        sys.exit('File inspection unavailable. Check isolation and the private socket directory.')

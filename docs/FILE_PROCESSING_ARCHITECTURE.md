@@ -1,6 +1,6 @@
 # Private storage and isolated file processing
 
-M07 enables small UTF-8 TXT and CSV files in the local workspace. See DIGITAL_LIBRARY for the implemented checks. IMAGE_INSPECTION describes optional local PNG, JPEG and WebP validation. Complex document handling, media, conversion and the broader design below remain pending. Original files use opaque keys
+M07 enables small UTF-8 TXT and CSV files in the local workspace. See DIGITAL_LIBRARY for the implemented checks. IMAGE_INSPECTION describes optional local PNG, JPEG and WebP validation. DOCUMENT_EXTRACTION describes the opt-in PDF and Office text profiles. Broader editor compatibility, media, conversion and the broader design below remain pending. Original files use opaque keys
 users/{uid}/originals/{fileId}/{objectId}; raw student filenames are metadata only.
 Separate quarantine, originals and temporary outputs in distinct buckets/prefixes with
 least-privilege identities. Deny public ACLs; short-lived download URLs (proposed 60 s)

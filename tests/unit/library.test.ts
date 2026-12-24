@@ -54,6 +54,8 @@ describe('library policy and stored state', () => {
       topic: '',
     };
     expect(libraryFormat(details.name)).toBe('csv');
+    expect(libraryFormat('file.PDF')).toBe('pdf');
+    expect(uploadIntentSchema.safeParse({ ...details, name: 'file.pdf' }).success).toBe(false);
     expect(libraryFormat('other.bin')).toBeUndefined();
     expect(uploadIntentSchema.parse(details).folderId).toBe(details.folderId.toLowerCase());
     expect(uploadIntentSchema.safeParse({ ...details, name: 'Lecture.txt' }).success).toBe(false);
@@ -138,7 +140,8 @@ describe('library policy and stored state', () => {
       'a\\b.txt',
       'a\u202etxt.txt',
       'q.exe.txt',
-      'file.pdf',
+      'file.docm',
+      'file.exe.pdf',
     ]) {
       expect(uploadIntentSchema.shape.name.safeParse(name).success).toBe(false);
     }
@@ -258,4 +261,23 @@ it('allows only explicit local image formats with a configured inspector and mat
     { ...options, APP_ENV: 'production' },
   ])
     expect(() => loadConfig(item)).toThrow();
+});
+
+it('requires a private local socket and explicit document allowlist and enforces the hard ceiling', () => {
+  const settings = {
+    LIBRARY_DOCUMENT_FORMATS: 'PDF, docx,pptx,xlsx',
+    LIBRARY_DOCUMENT_SOCKET: '/tmp/synthetic/inspect.sock',
+  };
+  expect(loadConfig(settings).LIBRARY_DOCUMENT_FORMATS).toEqual(['pdf', 'docx', 'pptx', 'xlsx']);
+  expect(loadConfig({}).LIBRARY_DOCUMENT_FORMATS).toBeUndefined();
+  for (const options of [
+    { LIBRARY_DOCUMENT_FORMATS: 'pdf' },
+    { LIBRARY_DOCUMENT_SOCKET: settings.LIBRARY_DOCUMENT_SOCKET },
+    { ...settings, LIBRARY_DOCUMENT_FORMATS: 'docm' },
+    { ...settings, LIBRARY_DOCUMENT_FORMATS: 'PDF,pdf' },
+    { ...settings, LIBRARY_MAX_DOCUMENT_BYTES: '262145' },
+    { ...settings, LIBRARY_DOCUMENT_SOCKET: 'https://example.invalid/' },
+    { ...settings, APP_ENV: 'production' },
+  ])
+    expect(() => loadConfig(options)).toThrow();
 });

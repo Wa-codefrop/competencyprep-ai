@@ -135,3 +135,25 @@ The decoder requires Python 3.14 and Pillow 12.1.1. Recheck platform packages,
 security updates, codec dependencies and licenses before changing runtimes or
 devising a production image. No native dependency enters the web or API bundle.
 See IMAGE_INSPECTION for the tested environment and disabled-by-default policy.
+
+## Optional document extraction on the local Linux test host
+
+The same unprivileged supervisor uses Python 3.14.4, Bubblewrap and libseccomp
+as above. The disposable decoder resolves native symbols and codecs before
+enforcing syscall restrictions. It checks the Poppler 26.01.0 and defusedxml
+0.7.1 versions on the respective paths. The installed package records for
+the tested host list these components.
+
+| Host package | Installed build | Main license in installed copyright record |
+| --- | --- | --- |
+| libpoppler-glib8t64 | 26.01.0-2ubuntu0.3 | GPL-2 or GPL-3 for core code, with component-specific terms |
+| libglib2.0-0t64 | 2.88.0-1ubuntu0.1 | LGPL with component-specific terms |
+| python3-defusedxml | 0.7.1-3build1 | Python |
+| libexpat1 | 2.7.4-1ubuntu0.5 | MIT |
+| zlib1g | 1:1.3.dfsg+really1.3.1-1ubuntu3.2 | Zlib |
+| python3-openpyxl | 3.1.5+dfsg-3 | MIT, synthetic test generation only |
+
+No package installation, bundling or redistribution occurred. CI generates
+fixed documents with Python standard library modules. Native tests need the
+reviewed Linux runtime. Validate patched versions, platform isolation, licensing
+and obligations separately before any redistribution or production use.

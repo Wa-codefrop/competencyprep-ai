@@ -1,6 +1,4 @@
-import { connect } from 'node:net';
-import { dirname } from 'node:path';
-import { lstat, realpath } from 'node:fs/promises';
+import { fileWorker } from './worker.js';
 import type { ImageMime } from '@competencyprep/contracts';
 import { ApiError } from '../domain.js';
 
@@ -32,54 +30,8 @@ export function checkSignature(mime: ImageMime, bytes: Buffer) {
 
 export function imageInspector(path: string) {
   return async (mime: ImageMime, bytes: Buffer) => {
-    const parent = dirname(path);
-    try {
-      const [folder, endpoint, canonical] = await Promise.all([
-        lstat(parent),
-        lstat(path),
-        realpath(path),
-      ]);
-      const uid = process.getuid?.();
-      if (
-        canonical !== path ||
-        folder.uid !== uid ||
-        (folder.mode & 0o777) !== 0o700 ||
-        !endpoint.isSocket() ||
-        endpoint.uid !== uid ||
-        (endpoint.mode & 0o077) !== 0
-      )
-        throw unavailable();
-    } catch {
-      throw unavailable();
-    }
-    return new Promise<void>((resolve, reject) => {
-      const socket = connect(path);
-      const timer = setTimeout(fail, 7000);
-      let response = Buffer.alloc(0);
-      function fail() {
-        socket.destroy();
-        reject(unavailable());
-      }
-      socket.once('error', fail);
-      socket.once('close', () => {
-        clearTimeout(timer);
-        reject(unavailable());
-      });
-      socket.once('connect', () => {
-        const header = Buffer.alloc(5);
-        header[0] = codes[mime];
-        header.writeUInt32BE(bytes.length, 1);
-        socket.write(Buffer.concat([header, bytes]));
-      });
-      socket.on('data', (chunk: Buffer) => {
-        response = Buffer.concat([response, chunk]);
-        if (response.length > 6) fail();
-      });
-      socket.once('end', () => {
-        if (response.equals(Buffer.from('OK'))) resolve();
-        else if (response.equals(Buffer.from('REJECT'))) reject(invalid());
-        else fail();
-      });
-    });
+    const response = await fileWorker(path, codes[mime], bytes, 6, unavailable);
+    if (response.equals(Buffer.from('REJECT'))) throw invalid();
+    if (!response.equals(Buffer.from('OK'))) throw unavailable();
   };
 }

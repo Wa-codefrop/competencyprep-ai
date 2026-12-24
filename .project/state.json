@@ -118,11 +118,17 @@
     "M07-RESUMABLE-TXT-LOCAL",
     "M07-INVENTORY-LOCAL",
     "M07-TRANSFER-CHECKPOINT-PUBLISH",
-    "M07-RESUMABLE-IMAGES-LOCAL"
+    "M07-RESUMABLE-IMAGES-LOCAL",
+    "M07-RESUMABLE-IMAGES-PUBLISH",
+    "M07-DOCUMENT-PROFILES-LOCAL",
+    "M07-DOCUMENT-PREVIEW-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M07-RESUMABLE-IMAGES-PUBLISH",
-    "M07-RESUMABLE-UPLOADS"
+    "M07-RESUMABLE-UPLOADS",
+    "M07-DOCUMENT-PROFILES-PUBLISH",
+    "M07-DOCUMENTS",
+    "M07-EXTRACTION",
+    "M07-GROUNDING"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -130,29 +136,26 @@
     "M05-GRADING-CALIBRATION",
     "M05-CLOSE",
     "M06-CLOSE",
-    "M07-DOCUMENTS",
     "M07-LARGE-IMAGES",
     "M07-AUDIO-VIDEO",
-    "M07-EXTRACTION",
-    "M07-GROUNDING",
     "M07-LIFECYCLE",
     "M07-CLOSE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_RESUMABLE_IMAGE_CHECKS.md",
-    "scope": "59 focused library tests, seven native worker cases and four Chromium journeys passed. Browser checks passed with QA sockets and separately with real local ClamAV and the isolated worker.",
+    "report": "docs/test-reports/M07_DOCUMENT_CHECKS.md",
+    "scope": "66 focused library cases, seven image and five document native groups passed. Six Chromium journeys passed with QA sockets and again with real local ClamAV and the isolated worker. 449 standalone units passed including overlapping library tests.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "e30b8f6fdc44aa7c2f73419ddee2df78f793879b",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51366280096"
+    "commit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51368928993"
   },
-  "previousVerifiedCommit": "e30b8f6fdc44aa7c2f73419ddee2df78f793879b",
+  "previousVerifiedCommit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Resumable TXT head e30b8f6 matched remote tree ea43c100c35de712c1c435eb84307f78156e5ba4. Push CI 51366261439 and PR CI 51366280096 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Image checkpoint 7545b6f matched remote tree 97fbcafaab4ee951176d5b7badcac40406fbb75f. Push CI 51368916923 and PR CI 51368928993 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -184,8 +187,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the resumable image checkpoint on PR20. Continue isolated document extraction and source anchor tests.",
-  "lastUpdateTimestamp": "2026-12-23T15:26:33.267388+00:00",
+  "recommendedNextAction": "Verify the restricted document checkpoint and both CI runs on draft PR20. Continue M07 private audio and video transport, isolation and processing.",
+  "lastUpdateTimestamp": "2026-12-24T18:58:42.456221+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -214,7 +217,8 @@
     "One-time consent for selected file lines and exact source quotations through the configured AI connection. Verification uses synthetic providers.",
     "A development timer processes expired uploads and pending deletions. An independent local inventory reconciles unreferenced, receipt-backed objects.",
     "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Default 32 KiB. Optional resumable transfers up to 256 KiB with the updated worker. Four megapixels maximum.",
-    "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB."
+    "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB.",
+    "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

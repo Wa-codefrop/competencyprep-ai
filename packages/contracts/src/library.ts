@@ -5,12 +5,18 @@ export const maxLibraryTransferBytes = 8 * libraryPartBytes;
 export const maxTextBytes = maxLibraryTransferBytes;
 export const maxLibraryBytes = (
   mime: LibraryMime,
-  policy: { maxFileBytes: number; maxImageBytes: number },
+  policy: { maxFileBytes: number; maxImageBytes: number; maxDocumentBytes: number },
 ) =>
-  isLibraryImage(mime)
-    ? Math.min(maxLibraryTransferBytes, policy.maxImageBytes)
-    : Math.min(mime === 'text/csv' ? libraryPartBytes : maxTextBytes, policy.maxFileBytes);
+  isLibraryDocument(mime)
+    ? Math.min(maxLibraryTransferBytes, policy.maxDocumentBytes)
+    : isLibraryImage(mime)
+      ? Math.min(maxLibraryTransferBytes, policy.maxImageBytes)
+      : Math.min(mime === 'text/csv' ? libraryPartBytes : maxTextBytes, policy.maxFileBytes);
 export const libraryTypes = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   txt: 'text/plain',
   csv: 'text/csv',
   png: 'image/png',
@@ -25,7 +31,16 @@ export type ImageMime = (typeof libraryTypes)[z.infer<typeof imageFormatSchema>]
 export function isLibraryImage(value: LibraryMime): value is ImageMime {
   return value.startsWith('image/');
 }
-const mime = z.enum(['text/plain', 'text/csv', 'image/png', 'image/jpeg', 'image/webp']);
+export const documentFormatSchema = z.enum(['pdf', 'docx', 'pptx', 'xlsx']);
+export type DocumentMime = (typeof libraryTypes)[z.infer<typeof documentFormatSchema>];
+export function isLibraryDocument(value: LibraryMime): value is DocumentMime {
+  return documentFormatSchema.options.some((format) => libraryTypes[format] === value);
+}
+export const documentPreviewSchema = z
+  .object({ expectedRevision: z.number().int().nonnegative() })
+  .strict();
+export type DocumentPreview = { previewDigest: string; lines: { source: string; text: string }[] };
+const mime = z.enum(libraryTypes);
 export function libraryFormat(name: string) {
   const extension = name.toLowerCase().split('.').at(-1);
   if (extension === 'jpg') return 'jpeg';
@@ -51,7 +66,7 @@ const name = z
     'Choose a file or folder name without hidden or path characters.',
   );
 const fileName = name.refine(
-  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp)$/i.test(s),
+  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp|pdf|docx|pptx|xlsx)$/i.test(s),
   'Use a single supported extension.',
 );
 const fileHash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -133,6 +148,7 @@ export type LibraryView = {
   allowanceBytes: number;
   maxFileBytes: number;
   maxImageBytes: number;
+  maxDocumentBytes: number;
   formats: LibraryFormat[];
   quotaWarning: boolean;
   dailyRemaining: number;

@@ -39,5 +39,20 @@ M07_TRANSFER_CHECKS for failure behavior, verification and limits.
 The updated local worker and API support resumable PNG, JPEG and WebP
 through 256 KiB if configured. The image default and CSV cap remain
 32 KiB. See M07_RESUMABLE_IMAGE_CHECKS for scope and verification.
-M07 remains open for other documents, extraction, larger streaming
-transfers and media. Check the latest PR20 head before integration.
+Image checkpoint 7545b6f matched the remote tree and passed push CI
+51368916923 and PR CI 51368928993 with 792 backend cases and 27 Chromium journeys.
+
+## Optional document extraction
+
+PDF, DOCX, PPTX and XLSX support restricted text previews up to 256 KiB
+in the local library. The scanner runs before extraction. Each preview
+requires a verified owner. Study requires consent for the selected lines
+and a matching preview digest. The API verifies quotes and derives page,
+paragraph, slide and cell references. See DOCUMENT_EXTRACTION and
+M07_DOCUMENT_CHECKS for setup, limits, 66 focused cases, 12 native groups
+and six Chromium journeys repeated with the real local services.
+
+Check the current draft PR20 head and CI before integration. M07 remains
+open for larger streams, wider document compatibility, OCR, audio, video,
+transcription, accessibility and lifecycle verification. M08 follows
+protected M07 integration under ADR-013. No completion tag was issued.

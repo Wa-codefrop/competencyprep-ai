@@ -25,6 +25,8 @@ export default defineConfig({
       command: 'npm run start:api',
       env: {
         PORT: '3101',
+        LIBRARY_DOCUMENT_FORMATS: 'pdf,docx,pptx,xlsx',
+        LIBRARY_DOCUMENT_SOCKET: imageSocket,
         LIBRARY_IMAGE_FORMATS: 'png,jpeg,webp',
         LIBRARY_MAX_IMAGE_BYTES: '262144',
         LIBRARY_IMAGE_SOCKET: imageSocket,

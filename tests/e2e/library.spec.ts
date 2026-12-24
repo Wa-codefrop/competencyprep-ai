@@ -1,3 +1,4 @@
+import { documentSamples } from '../fixtures/library-documents.js';
 import { imageSamples, largePng } from '../fixtures/library-images.js';
 import type { Page, APIRequestContext } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -27,16 +28,7 @@ async function verifiedLearner(page: Page, request: APIRequestContext) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-test('private library organizes folders and safely handles a text upload and deletion', async ({
-  page,
-  request,
-}) => {
-  let keyCollision = false;
-  page.on('console', (entry) => {
-    if (entry.type() === 'error' && entry.text().includes('children with the same key'))
-      keyCollision = true;
-  });
-  await verifiedLearner(page, request);
+async function connectStudyFixture(page: Page) {
   await page.getByRole('link', { name: 'AI connections', exact: true }).click();
   await page
     .getByRole('combobox', { name: 'AI provider', exact: true })
@@ -48,6 +40,19 @@ test('private library organizes folders and safely handles a text upload and del
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Save connection', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('has been saved');
+}
+
+test('private library organizes folders and safely handles a text upload and deletion', async ({
+  page,
+  request,
+}) => {
+  let keyCollision = false;
+  page.on('console', (entry) => {
+    if (entry.type() === 'error' && entry.text().includes('children with the same key'))
+      keyCollision = true;
+  });
+  await verifiedLearner(page, request);
+  await connectStudyFixture(page);
   await page.getByRole('link', { name: 'Digital library', exact: true }).click();
   await page.getByText('Manage folders (0)').click();
   await page.getByLabel('Folder name').fill('Data structures');
@@ -163,7 +168,7 @@ test('a verified student previews private static images without exposing them to
   await verifiedLearner(page, request);
   await page.getByRole('link', { name: 'Digital library', exact: true }).click();
   await page
-    .getByLabel('Add text files or images')
+    .getByLabel('Add text files, documents or images')
     .setInputFiles(imageSamples.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
   await expect(page.getByRole('article')).toHaveCount(3, { timeout: 15000 });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -248,7 +253,9 @@ test('an interrupted PNG resumes after reload and stays private until inspection
     if (offsets.length === 3) return route.abort('failed');
     return route.continue();
   });
-  await page.getByLabel('Add text files or images').setInputFiles({ name, buffer, mimeType });
+  await page
+    .getByLabel('Add text files, documents or images')
+    .setInputFiles({ name, buffer, mimeType });
   await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
   await page.reload();
   const row = page.getByRole('article').filter({ hasText: name });
@@ -268,4 +275,73 @@ test('an interrupted PNG resumes after reload and stays private until inspection
   await row.getByRole('button', { name: 'Remove file' }).click();
   await row.getByRole('button', { name: 'Confirm removal' }).click();
   await expect(row).toHaveCount(0);
+});
+
+test('document previews preserve source locations across reload and escape all extracted text', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  const input = page.getByLabel('Add text files, documents or images');
+  await input.setInputFiles(
+    documentSamples.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })),
+  );
+  await expect(page.getByText('Upload complete.')).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const doc of documentSamples) {
+    const row = page.getByRole('article').filter({ hasText: doc.name });
+    await row.getByRole('button', { name: 'Preview', exact: true }).click();
+    const preview = row.getByRole('region', { name: 'Extracted document text' });
+    await expect(preview.getByRole('listitem')).toHaveCount(doc.units.length);
+    await expect(preview.getByRole('listitem').last()).toContainText(doc.anchor);
+    await expect(preview.getByRole('listitem').last()).toContainText(doc.units.at(-1)!.text);
+    await expect(preview.locator('b')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const sample = documentSamples[3]!;
+  const row = page.getByRole('article').filter({ hasText: sample.name });
+  const saved = page.waitForEvent('download');
+  await row.getByRole('button', { name: 'Download', exact: true }).click();
+  expect((await readFile(await (await saved).path())).equals(sample.buffer)).toBe(true);
+  await row.getByRole('button', { name: 'Remove file' }).click();
+  await row.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test('PDF study shares only the selected passage with consent and cites the source page', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await connectStudyFixture(page);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  const { name, mimeType, buffer } = documentSamples[0]!;
+  await page
+    .getByLabel('Add text files, documents or images')
+    .setInputFiles({ name, mimeType, buffer });
+  const row = page.getByRole('article').filter({ hasText: name });
+  await row.getByRole('button', { name: 'Preview', exact: true }).click();
+  await row.getByText('Study selected lines with AI').click();
+  const submit = row.getByRole('button', { name: 'Request document assistance' });
+  await expect(submit).toBeDisabled();
+  const consent = row.getByRole('checkbox', { name: /I agree to send/ });
+  await consent.check();
+  await row.getByLabel('First line').fill('2');
+  await expect(consent).not.toBeChecked();
+  await expect(row.getByText(/Selected from Page 2/)).toBeVisible();
+  await expect(row.getByRole('region', { name: 'Selected passage for AI' })).not.toContainText(
+    'Private page',
+  );
+  await consent.check();
+  await submit.click();
+  await expect(row.getByRole('region', { name: 'Document study results' })).toContainText(
+    'Notes.pdf · Page 2 · Line 2',
+  );
+  await expect(consent).not.toBeChecked();
 });

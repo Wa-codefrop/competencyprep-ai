@@ -102,3 +102,31 @@
   margin-top: 0.75rem;
   font-size: 0.9rem;
 }
+
+.document-preview ol {
+  list-style: none;
+  padding: 0 1rem;
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.document-preview li {
+  padding-block: 0.75rem;
+}
+.document-preview li + li {
+  border-top: 1px solid var(--line);
+}
+.document-preview span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.document-preview :is(p, em) {
+  display: block;
+  white-space: pre-wrap;
+  margin-block: 0.35rem;
+}
+.library-limits {
+  margin-block: 0.75rem;
+}

@@ -1,7 +1,9 @@
 # Private digital library
 
 The local workspace offers a Digital library page at /library. It supports verified
-email uploads of single-extension UTF-8 TXT and CSV documents. An optional local worker also checks static PNG, JPEG and WebP images. Select one or more files,
+email uploads of single-extension UTF-8 TXT and CSV documents. An optional local worker
+also checks static PNG, JPEG and WebP images and extracts text from supported
+PDF, DOCX, PPTX and XLSX documents. Select one or more files,
 choose a folder, and follow progress by file and confirmed bytes. A retry requires the original bytes.
 Edit details to rename, move, bookmark, tag and associate a subject, topic or owned
 roadmap. Search matches names, tags, descriptions, subjects and topics. Sort by name,
@@ -15,7 +17,7 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
    digest guard repeated creates. An interrupted reservation expires after 24 hours.
 2. The server accepts only a canonical base64 body within the JSON request limit.
    It checks byte count and digest. Text inputs must pass strict UTF-8, control
-   character and non-text signature checks. Images require matching headers and
+   character and non-text signature checks. Images and documents require matching headers and
    separate inspection after scanning. Plain text has no universal magic number. A separate local
    ClamAV daemon receives the assembled bytes over a Unix socket before an original is saved.
    A malformed, incomplete, oversized or unavailable scan cannot publish a file.
@@ -35,7 +37,7 @@ size or upload date. Preview renders escaped text. Downloads preserve original b
    Closing a preview discards the browser's rendered text. Copies downloaded by the
    student are outside library deletion.
 
-## Resuming TXT and image uploads
+## Resuming document and image uploads
 
 Supported files larger than 32 KiB use two to eight parts. After an interruption,
 return to the library, find the reservation and select **Resume with original
@@ -55,8 +57,8 @@ part returns the latest offset. Different bytes at a confirmed offset fail.
 
 Finalization locks the reservation and charges a processing attempt. The API
 checks and joins the private parts, verifies the whole digest and validates
-UTF-8 or the expected image signature before scanning. An image also needs a
-successful isolated decoder verdict. A temporary scanner outage preserves the
+UTF-8 or the expected binary signature before scanning. An image requires
+a successful decoder verdict. PDF and Office files require a valid text preview. A temporary scanner outage preserves the
 parts. A rejected file is retired. Only after the verified original is stored,
 temporary objects removed and the lease rechecked can the file be read.
 During this handoff local physical storage can briefly use twice the reserved
@@ -71,7 +73,9 @@ Larger media will need a separately tested streaming worker path.
 | LIBRARY_TEXT_FORMATS | txt,csv. Select either or both for new uploads |
 | LIBRARY_IMAGE_FORMATS and LIBRARY_IMAGE_SOCKET | Disabled until both are set as described in IMAGE_INSPECTION |
 | LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes by default. Select up to 262,144 with the updated local inspector |
-| LIBRARY_DAILY_SCANS | 60 scan attempts per rolling 24 hours, including retries |
+| LIBRARY_DOCUMENT_FORMATS and LIBRARY_DOCUMENT_SOCKET | Disabled until both are set as described in DOCUMENT_EXTRACTION |
+| LIBRARY_MAX_DOCUMENT_BYTES | 262,144 bytes for supported PDF and Office files |
+| LIBRARY_DAILY_SCANS | 60 processing attempts per rolling 24 hours, including retries, document previews and study extractions |
 | LIBRARY_MAX_TEXT_BYTES | 262,144 bytes for TXT. CSV is capped at the smaller of this setting and 32,768 bytes |
 | LIBRARY_ALLOWANCE_BYTES | 1 MiB per student, including active reservations |
 | LIBRARY_DAILY_UPLOADS | 30 new reservations per rolling 24 hours |
@@ -83,7 +87,9 @@ appears through the study reminder check, at most once per 14 days. It contains
 no filename or document text. Expired reservations with staged data stay charged until cleanup.
 
 See [image inspection](IMAGE_INSPECTION.md) for accepted image profiles, local
-setup and worker limitations. Cloud access, PDF and Office documents, audio,
+setup and worker limitations. See [document extraction](DOCUMENT_EXTRACTION.md)
+for the restricted PDF and Office profiles, source labels and consent checks.
+Cloud access, broad editor compatibility, audio,
 video, larger streaming transfers, conversion, OCR and transcription are pending. External document assistance requires
 a separate action and explicit consent for the selected text. See M07_IMPLEMENTATION_PLAN for the remaining requirements.
 
@@ -133,7 +139,7 @@ parses documents or contacts AI providers.
 
 ## Study selected text with AI
 
-Preview an available text file, choose the study activity, first and last lines,
+Preview an available text file or supported document, choose the study activity, first and last lines,
 and review what will be shared. The student can request a summary, answer, quiz,
 flashcards, definitions, notes, concepts, syllabus analysis, study plan or topic
 comparison. These are temporary suggestions. They do not create a graded quiz or

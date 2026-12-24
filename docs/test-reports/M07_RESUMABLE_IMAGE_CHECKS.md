@@ -52,3 +52,11 @@ WebP, images beyond these limits and media streaming remain unsupported.
 Images do not enter the document study flow. CI uses fixed scanner and worker
 fixtures. Native worker behavior needs separate verification on every target
 host. No public deployment, complete erasure or release acceptance is claimed.
+
+## Remote verification
+
+Draft PR20 and the branch matched 7545b6f1391d79f7cf8215fd14511ee1e7d80cef
+with tree 97fbcafaab4ee951176d5b7badcac40406fbb75f. [Push CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51368916923)
+and [PR CI](https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51368928993)
+passed with 792 backend cases, 27 Chromium journeys and 17 offline checks.
+The 448 standalone unit cases are included in the backend count.

@@ -1,3 +1,4 @@
+import { documentSamples } from './library-documents.js';
 import { imageSamples, largePng } from './library-images.js';
 import { mkdirSync, chmodSync, rmdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -15,6 +16,7 @@ export function startLibraryScanner(path: string) {
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
     'Private synthetic study note.\n'.repeat(2500),
     largePng.buffer,
+    ...documentSamples.map((d) => d.buffer),
     ...imageSamples.map((sample) => sample.buffer),
   ].map((sample) => {
     const bytes = typeof sample === 'string' ? Buffer.from(sample) : sample;
@@ -54,7 +56,17 @@ export function startImageFixture(path: string) {
       data = Buffer.concat([data, chunk]);
       if (data.length < 5) return;
       const length = data.readUInt32BE(1);
-      if (data.length >= length + 5 || data.length > 262149)
+      if (data.length >= length + 5 || data.length > 262149) {
+        const doc = documentSamples.find(
+          (file) =>
+            file.code === data[0] &&
+            file.buffer.length === length &&
+            file.buffer.equals(data.subarray(5)),
+        );
+        if (doc) {
+          socket.end('TEXT\0' + JSON.stringify(doc.units));
+          return;
+        }
         socket.end(
           [largePng, ...imageSamples].some(
             (file) =>
@@ -65,6 +77,7 @@ export function startImageFixture(path: string) {
             ? 'OK'
             : 'REJECT',
         );
+      }
     });
   });
   server.on('close', () => rmdirSync(folder));

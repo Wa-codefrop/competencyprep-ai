@@ -3,6 +3,7 @@ import {
   maxTextBytes,
   libraryFormatSchema,
   imageFormatSchema,
+  documentFormatSchema,
 } from '@competencyprep/contracts';
 import { z } from 'zod';
 
@@ -14,6 +15,29 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_DOCUMENT_FORMATS: z
+    .string()
+    .max(32)
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(documentFormatSchema)
+        .min(1)
+        .max(4)
+        .refine((items) => new Set(items).size === items.length),
+    )
+    .optional(),
+  LIBRARY_DOCUMENT_SOCKET: z
+    .string()
+    .max(100)
+    .regex(/^\/[\w./-]+\.sock$/)
+    .optional(),
+  LIBRARY_MAX_DOCUMENT_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(maxLibraryTransferBytes)
+    .default(maxLibraryTransferBytes),
   LIBRARY_IMAGE_FORMATS: z
     .string()
     .max(30)
@@ -66,6 +90,13 @@ const schema = z.object({
 export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   const config = schema.parse(environment);
   const local = config.APP_ENV === 'development' || config.APP_ENV === 'test';
+  if (
+    Boolean(config.LIBRARY_DOCUMENT_FORMATS) !== Boolean(config.LIBRARY_DOCUMENT_SOCKET) ||
+    (!local && config.LIBRARY_DOCUMENT_SOCKET)
+  )
+    throw new Error(
+      'Document uploads require a local extraction socket and explicit format selection.',
+    );
   if (
     Boolean(config.LIBRARY_IMAGE_FORMATS) !== Boolean(config.LIBRARY_IMAGE_SOCKET) ||
     (!local && config.LIBRARY_IMAGE_SOCKET)

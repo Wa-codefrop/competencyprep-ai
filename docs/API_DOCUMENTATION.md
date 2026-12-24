@@ -304,7 +304,7 @@ folders and file removal. POST /files/{id}/complete receives bounded base64 in a
 body. POST /files/{id}/download returns the authenticated file name and base64.
 Every upload request requires verified email. All paths share the /api/v1 prefix.
 
-Use /complete only for files up to 32,768 bytes. A larger TXT or image reservation
+Use /complete only for files up to 32,768 bytes. A larger document or image reservation
 requires POST /files/{id}/parts with offset, sha256 of the entire document and
 canonical base64 of the next 32,768 bytes (or the final remainder). The response
 includes uploadedBytes. GET /files exposes this offset on resumable reservations
@@ -324,3 +324,14 @@ limit through 256 KiB enables the same part, finish and recovery routes for
 images. Metadata, download and owner checks are unchanged.
 An image requires a matching image/png, image/jpeg or image/webp type. The
 questions endpoint rejects image requests with 415. See IMAGE_INSPECTION.
+
+When enabled, the formats list includes pdf, docx, pptx or xlsx.
+maxDocumentBytes applies to these types. See the libraryTypes mapping in
+packages/contracts/src/library.ts for exact MIME values. POST
+/api/v1/files/{id}/preview takes only expectedRevision. It requires a
+verified owner and returns lines (each with text and source) and previewDigest.
+Use 1-based line positions for questions. These formats require the returned
+previewDigest on /questions. TXT and CSV omit it. A changed digest or revision
+returns 409. The API adds source to each verified document citation.
+Preview and study each charge a download and a processing attempt. Unsupported
+content returns 422 and unavailable extraction returns 503. See DOCUMENT_EXTRACTION.

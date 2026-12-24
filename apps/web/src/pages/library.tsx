@@ -1,3 +1,4 @@
+import { DocumentText } from './library-preview';
 import { TextStudy } from './library-study';
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +13,8 @@ import {
   maxLibraryBytes,
   libraryFormat,
   isLibraryImage,
+  isLibraryDocument,
+  type DocumentPreview,
   libraryTypes,
   parseLibraryCsv,
 } from '@competencyprep/contracts';
@@ -273,7 +276,12 @@ function OwnerLibrary() {
     [editing, setEditing] = useState(''),
     [deleting, setDeleting] = useState('');
   const [transfer, setTransfer] = useState<{ confirmed: number; total: number } | null>(null);
-  const [preview, setPreview] = useState<{ id: string; text: string } | null>(null);
+  const [preview, setPreview] = useState<{
+    id: string;
+    text: string;
+    document?: DocumentPreview;
+    revision: number;
+  } | null>(null);
   const data = library.data;
   if (library.error) return <p role="alert">{library.error.message}</p>;
   if (!data) return <p role="status">Opening your library…</p>;
@@ -371,6 +379,18 @@ function OwnerLibrary() {
   function receive(file: LibraryFile, download: boolean) {
     void run(
       async () => {
+        if (!download && isLibraryDocument(file.mime)) {
+          const document = await submit<DocumentPreview>('/files/' + file.id + '/preview', {
+            expectedRevision: file.revision,
+          });
+          setPreview({
+            id: file.id,
+            revision: file.revision,
+            text: document.lines.map((line) => line.text).join('\n'),
+            document,
+          });
+          return;
+        }
         const result = await submit<{ name: string; base64: string }>(
           '/files/' + file.id + '/download',
           {},
@@ -379,6 +399,7 @@ function OwnerLibrary() {
         if (!download) {
           setPreview({
             id: file.id,
+            revision: file.revision,
             text: isLibraryImage(file.mime)
               ? 'data:' + file.mime + ';base64,' + result.base64
               : new TextDecoder().decode(bytes),
@@ -416,7 +437,8 @@ function OwnerLibrary() {
           : b.createdAt.localeCompare(a.createdAt),
     );
   const imageFormats = data.formats.filter((format) => isLibraryImage(libraryTypes[format]));
-  const textFormats = data.formats.filter((format) => !isLibraryImage(libraryTypes[format]));
+  const documentFormats = data.formats.filter((format) => isLibraryDocument(libraryTypes[format]));
+  const textFormats = data.formats.filter((format) => format === 'txt' || format === 'csv');
   const accepted = data.formats
     .flatMap((format) => [
       '.' + format,
@@ -460,7 +482,15 @@ function OwnerLibrary() {
             )
             .join(' · ')}
           .{' '}
-          {((textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes) ||
+          {documentFormats.length > 0 && (
+            <>
+              Text extraction ({documentFormats.join(', ').toUpperCase()}) up to{' '}
+              {size(data.maxDocumentBytes)}. Use text-based documents without attachments or
+              interactive content.{' '}
+            </>
+          )}
+          {((documentFormats.length > 0 && data.maxDocumentBytes > libraryPartBytes) ||
+            (textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes) ||
             (imageFormats.length > 0 && data.maxImageBytes > libraryPartBytes)) && (
             <>
               For files over {size(libraryPartBytes)}, select the original file to resume an
@@ -473,11 +503,45 @@ function OwnerLibrary() {
               {size(data.maxImageBytes)}, 4 megapixels and 4,096 pixels per side.{' '}
             </>
           )}{' '}
-          {data.dailyRemaining} uploads and {data.scansRemaining} scan attempts left in the rolling
-          24-hour window. Files are scanned locally. Uploads require a verified email.
+          {data.dailyRemaining} uploads and {data.scansRemaining} scan or extraction attempts left
+          in the rolling 24-hour window. Files are scanned locally. Uploads require a verified
+          email.
         </p>
+        {documentFormats.length > 0 && (
+          <details className="library-limits">
+            <summary>Document preview limits</summary>
+            <p>
+              Each preview or AI request rechecks the original and uses one download and one
+              processing attempt. Documents display as text. Scanned pages need OCR, which is
+              unavailable.
+            </p>
+            <ul>
+              {documentFormats.includes('pdf') && (
+                <li>PDF · up to 30 pages of text, without links, forms or annotations.</li>
+              )}
+              {documentFormats.includes('docx') && (
+                <li>DOCX · up to 1,000 simple paragraphs, without tables or embedded files.</li>
+              )}
+              {documentFormats.includes('pptx') && (
+                <li>PPTX · up to 30 visible text slides without pictures or speaker notes.</li>
+              )}
+              {documentFormats.includes('xlsx') && (
+                <li>
+                  XLSX · one visible sheet with up to 1,000 unformatted cells in columns A to Z. No
+                  formulas.
+                </li>
+              )}
+            </ul>
+          </details>
+        )}
         <label>
-          {imageFormats.length ? 'Add text files or images' : 'Add text files'}
+          {documentFormats.length
+            ? imageFormats.length
+              ? 'Add text files, documents or images'
+              : 'Add text files or documents'
+            : imageFormats.length
+              ? 'Add text files or images'
+              : 'Add text files'}
           <input
             type="file"
             multiple
@@ -649,19 +713,35 @@ function OwnerLibrary() {
             )}
             {preview?.id === f.id && f.status === 'available' && !isLibraryImage(f.mime) && (
               <>
-                <TextStudy key={'study-' + f.revision} file={f} text={preview.text} />
-                {f.mime === 'text/csv' && (
+                {preview.revision !== f.revision ? (
+                  <p role="alert">
+                    File details changed. Reopen the preview before studying this file.
+                  </p>
+                ) : (
                   <>
-                    <CsvPreview text={preview.text} />
-                    <p>
-                      Study references use lines in the original text below. A quoted cell can span
-                      several lines.
-                    </p>
+                    <TextStudy
+                      key={'study-' + f.revision}
+                      file={f}
+                      text={preview.text}
+                      document={preview.document}
+                    />
+                    {preview.document && <DocumentText document={preview.document} />}
+                    {f.mime === 'text/csv' && (
+                      <>
+                        <CsvPreview text={preview.text} />
+                        <p>
+                          Study references use lines in the original text below. A quoted cell can
+                          span several lines.
+                        </p>
+                      </>
+                    )}
+                    {!preview.document && (
+                      <pre tabIndex={0} role="region" aria-label="Private text preview">
+                        {preview.text}
+                      </pre>
+                    )}
                   </>
                 )}
-                <pre tabIndex={0} role="region" aria-label="Private text preview">
-                  {preview.text}
-                </pre>
               </>
             )}
             {editing === f.id && f.status === 'available' && (

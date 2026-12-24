@@ -1,3 +1,5 @@
+import { libraryDefaults } from '../../apps/api/src/library/policy.js';
+import { documentSamples } from '../fixtures/library-documents.js';
 import { getStorage } from 'firebase-admin/storage';
 import { libraryRepository } from '../../apps/api/src/library/repository.js';
 import { libraryService } from '../../apps/api/src/library/service.js';
@@ -103,10 +105,20 @@ async function fixture(configured = true) {
       return { text: JSON.stringify(reply), inputTokens: 10, outputTokens: 20 };
     },
   });
+  let page = 'First item leaves first.';
   const library = libraryService(
     libraryRepository(db, now),
     privateObjects(bucket),
     async () => {},
+    { ...libraryDefaults, formats: ['txt', 'csv', 'pdf'] },
+    undefined,
+    async () => {
+      const lines = [
+        { source: 'Page 1', text: 'Private first page' },
+        { source: 'Page 2', text: page },
+      ];
+      return { lines, previewDigest: digest(JSON.stringify(lines)) };
+    },
   );
   const id = randomUUID();
   const text = Buffer.from(
@@ -153,6 +165,9 @@ async function fixture(configured = true) {
     id,
     uid,
     library,
+    changePage: (value: string) => {
+      page = value;
+    },
     ask,
     reply: (value: unknown) => {
       reply = value;
@@ -273,4 +288,45 @@ it('cites physical CSV lines and excludes adjacent parts of a multiline cell wit
   expect(f.prompts[0]).toContain('First item leaves first.');
   expect(f.prompts[0]).not.toContain('Private continuation');
   expect(f.prompts[0]).not.toContain('Private.csv');
+});
+
+it('requires the approved extraction and derives citations without sharing unselected pages', async () => {
+  const f = await fixture(),
+    pdf = documentSamples[0]!,
+    id = randomUUID();
+  await f.library.reserve(f.uid, id, {
+    name: pdf.name,
+    mime: pdf.mimeType,
+    bytes: pdf.buffer.length,
+    sha256: digest(pdf.buffer),
+    description: '',
+    tags: [],
+    subject: '',
+    topic: '',
+    roadmapId: null,
+    folderId: null,
+    bookmarked: false,
+  });
+  await f.library.complete(f.uid, id, pdf.buffer.toString('base64'));
+  await f.ask(input, randomUUID(), id).expect(409);
+  const { previewDigest } = await f.library.preview(f.uid, id, 1);
+  const request = { ...input, previewDigest };
+  await f.ask({ ...request, aiConsent: false }, randomUUID(), id).expect(400);
+  await f.ask(request).expect(409);
+  f.changePage('Replaced text');
+  await f.ask(request, randomUUID(), id).expect(409);
+  expect(f.prompts).toHaveLength(0);
+  f.changePage(answer.quote);
+  f.reply({ items: [{ ...answer, quote: 'Invented' }] });
+  await f.ask(request, randomUUID(), id).expect(502);
+  f.reply({ items: [answer] });
+  const response = await f.ask(request, randomUUID(), id).expect(200);
+  expect(response.body.data.items[0].source).toBe('Page 2');
+  expect(f.prompts).toHaveLength(2);
+  for (const prompt of f.prompts) {
+    expect(prompt).toContain(answer.quote);
+    expect(prompt).not.toContain('Private first page');
+    expect(prompt).not.toContain(previewDigest);
+    expect(prompt).not.toContain(pdf.name);
+  }
 });

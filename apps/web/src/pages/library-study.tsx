@@ -3,11 +3,20 @@ import {
   documentStudyPurposes,
   type DocumentStudyResult,
   type LibraryFile,
+  type DocumentPreview,
 } from '@competencyprep/contracts';
 import { api } from '../lib/api';
 import { Button } from '../components/ui/button';
 
-export function TextStudy({ file, text }: { file: LibraryFile; text: string }) {
+export function TextStudy({
+  file,
+  text,
+  document,
+}: {
+  file: LibraryFile;
+  text: string;
+  document: DocumentPreview | undefined;
+}) {
   const lines = text.split(/\r\n|[\n\r]/);
   const [first, setFirst] = useState('1'),
     [last, setLast] = useState(String(Math.min(20, lines.length))),
@@ -25,6 +34,8 @@ export function TextStudy({ file, text }: { file: LibraryFile; text: string }) {
   const firstLine = Number(first),
     lastLine = Number(last);
   const valid =
+    Number.isInteger(firstLine) &&
+    Number.isInteger(lastLine) &&
     firstLine >= 1 &&
     lastLine >= firstLine &&
     lastLine <= lines.length &&
@@ -50,6 +61,7 @@ export function TextStudy({ file, text }: { file: LibraryFile; text: string }) {
           question,
           expectedRevision: file.revision,
           aiConsent: true,
+          ...(document ? { previewDigest: document.previewDigest } : {}),
         }),
       });
       setResult(response);
@@ -117,6 +129,15 @@ export function TextStudy({ file, text }: { file: LibraryFile; text: string }) {
           </label>
         </div>
         <p>Choose up to 60 consecutive lines. This document has {lines.length} lines.</p>
+        {document && valid && (
+          <p>
+            Selected from {document.lines[firstLine - 1]?.source}
+            {document.lines[firstLine - 1]?.source !== document.lines[lastLine - 1]?.source
+              ? ' through ' + document.lines[lastLine - 1]?.source
+              : ''}
+            . Check the passage against the original before sharing.
+          </p>
+        )}
         {valid ? (
           <pre role="region" aria-label="Selected passage for AI" tabIndex={0}>
             {selected}
@@ -169,7 +190,7 @@ export function TextStudy({ file, text }: { file: LibraryFile; text: string }) {
               <p>{item.explanation}</p>
               <blockquote>“{item.quote}”</blockquote>
               <p>
-                {result.sourceName} · Line {item.line}
+                {result.sourceName} · {item.source && item.source + ' · '}Line {item.line}
               </p>
             </div>
           ))}

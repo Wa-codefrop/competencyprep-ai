@@ -141,17 +141,19 @@ and exit one. Successful startup alone logs server_started. The old native watch
 shutdown assertion was reproduced and is avoided by the replacement watcher.
 See [executed dev startup checks](test-reports/DEV_STARTUP_CHECKS.md).
 
-## Local text library
+## Local private library
 
 The existing local services expose Digital library. The API reads a local ClamAV
 daemon at /run/clamav/clamd.ctl. A missing or blocked scanner prevents publication.
-Use demo accounts and synthetic text only. The Chromium fixture runs a test-only
-socket accepting two known documents and three synthetic images. Set LIBRARY_REAL_SCAN=1 when running Playwright
+Use demo accounts and synthetic files only. The Chromium fixture runs a test-only
+socket accepting known text, image and document fixtures. Set LIBRARY_REAL_SCAN=1 when running Playwright
 against local emulators to exercise the installed daemon instead. See DIGITAL_LIBRARY
 for LIBRARY_TEXT_FORMATS, LIBRARY_DAILY_SCANS and quota settings. The UI and endpoints are disabled outside local and test mode.
 
 The optional Linux image worker is described in [image inspection](IMAGE_INSPECTION.md).
 For the two native services in Chromium QA, export LIBRARY_REAL_SCAN=1 and
 LIBRARY_IMAGE_SOCKET set to the supervisor's absolute socket path. Without an
-explicit socket, Playwright uses the fixed synthetic image fixture. Development
-does not start test fixtures.
+explicit socket, Playwright uses fixed synthetic worker replies. Playwright
+uses this same socket for native document tests. Development does not start
+test fixtures. See [document extraction](DOCUMENT_EXTRACTION.md) to enable the
+PDF and Office profiles independently with LIBRARY_DOCUMENT_SOCKET.

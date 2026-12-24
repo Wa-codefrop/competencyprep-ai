@@ -61,7 +61,7 @@ seven seconds for the worker response. Worker failure never falls back to
 an in-process decoder.
 
 Bubblewrap creates new namespaces and drops capabilities. Only read-only system
-runtime paths and the trusted decoder script are mounted. The application
+runtime paths and the trusted decoder scripts are mounted. The application
 directory, user home, credentials and daemon sockets are absent. There is a
 private 1 MiB temporary mount. Before reading any image, the decoder applies
 resource limits and a syscall allowlist. It checks that opening even its own
@@ -74,4 +74,5 @@ These controls and synthetic cases cover a narrow local image profile. They
 do not certify arbitrary inputs, production multi-tenancy, scanner freshness,
 cloud configuration, OS updates or metadata erasure. Client image rendering
 and native codecs still require maintenance. A deployment needs independent
-security and operations review. PDF, office and media processing remain separate.
+security and operations review. The same supervisor can handle separate PDF and Office requests as described
+in DOCUMENT_EXTRACTION. Media processing is pending.

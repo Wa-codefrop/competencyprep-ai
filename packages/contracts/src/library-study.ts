@@ -21,6 +21,10 @@ export const studyDocumentSchema = z
     lastLine: z.number().int().positive().max(maxTextBytes),
     question: z.string().trim().max(600),
     aiConsent: z.literal(true),
+    previewDigest: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
   })
   .strict()
   .superRefine((s, ctx) => {
@@ -38,7 +42,8 @@ export const studyItemSchema = z
   })
   .strict();
 export const studyReplySchema = z.object({ items: z.array(studyItemSchema).max(8) }).strict();
-export type DocumentStudyResult = z.infer<typeof studyReplySchema> & {
+export type DocumentStudyResult = {
+  items: (z.infer<typeof studyItemSchema> & { source?: string })[];
   providerId: string;
   model: string;
   sourceName: string;

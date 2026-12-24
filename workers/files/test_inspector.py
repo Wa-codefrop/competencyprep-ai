@@ -66,7 +66,7 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(inspect('PNG', sample('PNG')), b'OK')
 
     def test_local_socket_protocol(self):
-        for header in (b'', b'\x04\0\0\0\x05', b'\x01\0\0\0\0', b'\x01\0\x04\0\x01',
+        for header in (b'', b'\x08\0\0\0\x05', b'\x01\0\0\0\0', b'\x01\0\x04\0\x01',
                        b'\x01\0\0\0\x01'):
             left, right = socket.socketpair()
             with left, right:

@@ -354,7 +354,14 @@ describe('approved immutable checkpoint publication', () => {
     const cursor = first.body.data.nextCursor;
     expect(cursor).toMatch(/^[a-f0-9]{64}$/);
     const second = await get(`/checkpoint-versions?limit=1&cursor=${cursor}`);
-    expect(second.body.data.items[0].id).not.toBe(first.body.data.items[0].id);
+    expect(second.status).toBe(200);
+    expect(first.body.data.items).toHaveLength(1);
+    expect(second.body.data.items).toHaveLength(1);
+    // Each published version is a separate row, even when checkpoint IDs match.
+    const firstKey = checkpointResourceId(first.body.data.items[0]);
+    const secondKey = checkpointResourceId(second.body.data.items[0]);
+    expect(cursor).toBe(firstKey);
+    expect(secondKey > firstKey).toBe(true);
     expect((await get('/checkpoint-versions?limit=20&cursor=' + 'f'.repeat(64))).body.data).toEqual(
       { items: [], nextCursor: null },
     );

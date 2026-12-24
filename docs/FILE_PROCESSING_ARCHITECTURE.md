@@ -1,6 +1,6 @@
 # Private storage and isolated file processing
 
-No uploads or converters are implemented. Original files use opaque keys
+M07 enables small UTF-8 TXT and CSV files in the local workspace. See DIGITAL_LIBRARY for the implemented checks. IMAGE_INSPECTION describes optional local PNG, JPEG and WebP validation. DOCUMENT_EXTRACTION describes the opt-in PDF and Office text profiles. Broader editor compatibility, media, conversion and the broader design below remain pending. Original files use opaque keys
 users/{uid}/originals/{fileId}/{objectId}; raw student filenames are metadata only.
 Separate quarantine, originals and temporary outputs in distinct buckets/prefixes with
 least-privilege identities. Deny public ACLs; short-lived download URLs (proposed 60 s)
@@ -49,3 +49,14 @@ terms. Do not silently select Ghostscript for proprietary distribution. PDF-to-D
 requires a separate accuracy/license decision; scanned pages may need OCR. No tool
 guarantees every conversion. Keep originals, warn about layout loss and label unsupported
 formats. Additional audio/video/spreadsheet operations remain planned and cost gated.
+
+## M07 local transport
+
+DIGITAL_LIBRARY documents the implemented TXT profile up to 256 KiB, the
+32 KiB CSV limit, optional images up to 256 KiB and generation-checked
+private quarantine.
+Parts use distinct object names with a Firestore lease before writing.
+The API assembles bounded plain text and image bytes. Image decoding
+runs only in the isolated worker. The larger planning limits above
+still require streaming, isolated extraction and separate deployment testing.
+Inventory uses metadata only and leaves unverified ownership untouched.

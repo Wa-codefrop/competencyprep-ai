@@ -16,7 +16,7 @@ flowchart TB
   Context --> Gemini[LOCAL connections, roadmap advice, mentor/private cache; PENDING real-model evaluation]
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
   Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
-  Policy --> Files[PENDING M07: private quarantine / Storage / metadata]
+  Policy --> Files[IN PROGRESS M07: private TXT, CSV, images and restricted PDF and Office text previews]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
   Policy --> Events[PENDING M09: consented traffic / daily aggregates]
   Events --> Leads[PENDING: scoped lead management + consent]
@@ -107,3 +107,13 @@ Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPAR
 describes the versioned bank, private interview drafts and submitted responses, and
 consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
 for the recorded results. Current GitHub metadata remains authoritative for publication.
+
+## M07 local private library
+
+The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
+inspection, retention, per-student usage and one-time study requests. See
+M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
+IMAGE_INSPECTION documents the isolated local static image worker.
+See M07_IMAGE_CHECKS for the verified theme repair and M07_TRANSFER_CHECKS
+for resumable TXT, transfer failure tests and inventory evidence.
+M07_RESUMABLE_IMAGE_CHECKS covers the opt-in image extension. Complex documents, media and full lifecycle verification remain open.

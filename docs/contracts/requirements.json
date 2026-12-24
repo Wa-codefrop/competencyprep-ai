@@ -902,11 +902,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.1",
@@ -916,11 +916,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.1; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.2",
@@ -930,11 +930,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.2; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.3",
@@ -944,11 +944,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/study.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.3; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for selected TXT and CSV lines, scoped consent, source-linked summaries and study assistance. OCR, transcription, video and live semantic verification remain open."
     },
     {
       "id": "SR-15.4",
@@ -958,11 +958,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.4; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-15.5",
@@ -972,11 +972,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.5; see TEST_STRATEGY and milestone gate",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "SR-16",
@@ -1144,7 +1144,7 @@
       "implementation": "apps/api/src/reminders/repository.ts",
       "requiredTest": "Scenario coverage of every clause in brief §18; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M06_REMINDER_CHECKS.md",
-      "status": "Opt-in in-app reminders for revision, study, examinations, assessments, mock practice, deadlines and milestones. Storage warnings depend on M07. Background, email and push delivery are disabled."
+      "status": "Opt-in in-app checks include M07 local storage quotas. See M07_TEXT_LIBRARY_CHECKS for additional evidence. Background, email and push delivery are disabled."
     },
     {
       "id": "SR-19",
@@ -3159,11 +3159,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for private searchable digital library",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "FR-014",
@@ -3173,11 +3173,11 @@
       "milestones": [
         7
       ],
-      "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
-      "implementation": null,
+      "designArtifact": "docs/DIGITAL_LIBRARY.md",
+      "implementation": "apps/api/src/library/service.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for safe document/image/audio uploads",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
+      "status": "Partial local support for small TXT, CSV and optional static PNG, JPEG and WebP. See docs/test-reports/M07_IMAGE_CHECKS.md. Complex documents, media, large transfers, orphan reconciliation and production verification remain pending."
     },
     {
       "id": "FR-015",
@@ -3424,7 +3424,7 @@
       "implementation": "apps/api/src/reminders/repository.ts",
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for timezone-aware deduplicated configurable notifications",
       "testEvidence": "docs/test-reports/M06_REMINDER_CHECKS.md",
-      "status": "Opt-in in-app reminders for revision, study, examinations, assessments, mock practice, deadlines and milestones. Storage warnings depend on M07. Background, email and push delivery are disabled."
+      "status": "Opt-in in-app checks include M07 local storage quotas. See M07_TEXT_LIBRARY_CHECKS for additional evidence. Background, email and push delivery are disabled."
     },
     {
       "id": "FR-032",

@@ -113,3 +113,47 @@ https://developers.openai.com/api/reference/resources/responses/methods/create,
 https://aistudio.google.com/api-reference/generate-content,
 https://platform.claude.com/docs/en/api/messages.
 Selected real provider/model/terms/usage evaluation remains mandatory in PROVIDER_EVALUATION.
+
+The M07 TXT and CSV pilot uses the pinned Firebase Admin SDK and Node built-ins. No new
+package or binary was installed. The local host has ClamAV 1.5.5 as a separate
+daemon. Its installed Debian copyright lists GPL-2 and an OpenSSL exception for
+specified components. The repository does not bundle or distribute that binary.
+The installed clamd manual describes the INSTREAM socket framing used by the
+adapter. Production scanner operations, signature currency and deployment license
+review remain unverified.
+
+## Local image inspector
+
+The optional M07 inspector uses existing host packages. No package was installed
+or redistributed. The local test host provided Python 3.14.4, Pillow
+12.1.1 (Debian package python3-pil 12.1.1-2ubuntu1.6), Bubblewrap
+0.11.1-1ubuntu0.3 and libseccomp2 2.6.0-2ubuntu5. Installed Debian copyright
+records list HPND for Pillow's main code, LGPL-2+ for Bubblewrap and LGPL-2.1
+for libseccomp. Python, JPEG, WebP and zlib components retain their respective
+licenses. This local experiment does not approve redistribution or deployment.
+The decoder requires Python 3.14 and Pillow 12.1.1. Recheck platform packages,
+security updates, codec dependencies and licenses before changing runtimes or
+devising a production image. No native dependency enters the web or API bundle.
+See IMAGE_INSPECTION for the tested environment and disabled-by-default policy.
+
+## Optional document extraction on the local Linux test host
+
+The same unprivileged supervisor uses Python 3.14.4, Bubblewrap and libseccomp
+as above. The disposable decoder resolves native symbols and codecs before
+enforcing syscall restrictions. It checks the Poppler 26.01.0 and defusedxml
+0.7.1 versions on the respective paths. The installed package records for
+the tested host list these components.
+
+| Host package | Installed build | Main license in installed copyright record |
+| --- | --- | --- |
+| libpoppler-glib8t64 | 26.01.0-2ubuntu0.3 | GPL-2 or GPL-3 for core code, with component-specific terms |
+| libglib2.0-0t64 | 2.88.0-1ubuntu0.1 | LGPL with component-specific terms |
+| python3-defusedxml | 0.7.1-3build1 | Python |
+| libexpat1 | 2.7.4-1ubuntu0.5 | MIT |
+| zlib1g | 1:1.3.dfsg+really1.3.1-1ubuntu3.2 | Zlib |
+| python3-openpyxl | 3.1.5+dfsg-3 | MIT, synthetic test generation only |
+
+No package installation, bundling or redistribution occurred. CI generates
+fixed documents with Python standard library modules. Native tests need the
+reviewed Linux runtime. Validate patched versions, platform isolation, licensing
+and obligations separately before any redistribution or production use.

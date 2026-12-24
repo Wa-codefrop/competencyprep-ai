@@ -1,3 +1,10 @@
+import {
+  maxLibraryTransferBytes,
+  maxTextBytes,
+  libraryFormatSchema,
+  imageFormatSchema,
+  documentFormatSchema,
+} from '@competencyprep/contracts';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -8,6 +15,68 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_DOCUMENT_FORMATS: z
+    .string()
+    .max(32)
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(documentFormatSchema)
+        .min(1)
+        .max(4)
+        .refine((items) => new Set(items).size === items.length),
+    )
+    .optional(),
+  LIBRARY_DOCUMENT_SOCKET: z
+    .string()
+    .max(100)
+    .regex(/^\/[\w./-]+\.sock$/)
+    .optional(),
+  LIBRARY_MAX_DOCUMENT_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(maxLibraryTransferBytes)
+    .default(maxLibraryTransferBytes),
+  LIBRARY_IMAGE_FORMATS: z
+    .string()
+    .max(30)
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(imageFormatSchema)
+        .min(1)
+        .max(3)
+        .refine((items) => new Set(items).size === items.length),
+    )
+    .optional(),
+  LIBRARY_IMAGE_SOCKET: z
+    .string()
+    .max(100)
+    .regex(/^\/[\w./-]+\.sock$/)
+    .optional(),
+  LIBRARY_MAX_IMAGE_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(maxLibraryTransferBytes)
+    .default(32768),
+  LIBRARY_TEXT_FORMATS: z
+    .string()
+    .max(30)
+    .default('txt,csv')
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(libraryFormatSchema)
+        .min(1)
+        .max(2)
+        .refine((items) => new Set(items).size === items.length),
+    ),
+  LIBRARY_ALLOWANCE_BYTES: z.coerce.number().int().min(1).max(524288000).default(1048576),
+  LIBRARY_MAX_TEXT_BYTES: z.coerce.number().int().min(1).max(maxTextBytes).default(maxTextBytes),
+  LIBRARY_DAILY_SCANS: z.coerce.number().int().min(1).max(100).default(60),
+  LIBRARY_DAILY_UPLOADS: z.coerce.number().int().min(1).max(100).default(30),
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(120),
   AI_CREDENTIAL_ENCRYPTION_KEY: z.string().optional(),
   AI_MENTOR_ENABLED: z.enum(['true', 'false']).optional(),
@@ -21,6 +90,20 @@ const schema = z.object({
 export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   const config = schema.parse(environment);
   const local = config.APP_ENV === 'development' || config.APP_ENV === 'test';
+  if (
+    Boolean(config.LIBRARY_DOCUMENT_FORMATS) !== Boolean(config.LIBRARY_DOCUMENT_SOCKET) ||
+    (!local && config.LIBRARY_DOCUMENT_SOCKET)
+  )
+    throw new Error(
+      'Document uploads require a local extraction socket and explicit format selection.',
+    );
+  if (
+    Boolean(config.LIBRARY_IMAGE_FORMATS) !== Boolean(config.LIBRARY_IMAGE_SOCKET) ||
+    (!local && config.LIBRARY_IMAGE_SOCKET)
+  )
+    throw new Error(
+      'Image uploads require a local inspection socket and explicit format selection.',
+    );
   if (local) {
     if (!config.FIREBASE_PROJECT_ID.startsWith('demo-')) {
       throw new Error('Local development/tests require a demo- project.');

@@ -291,3 +291,47 @@ Under /api/v1/study-reminders, GET reads owner state. PUT /preferences sets the
 category list with expectedRevision. POST /events requires a UUID Idempotency-Key.
 DELETE /events/{id} cancels it. POST /check accepts an optional roadmapId.
 PATCH /notices/{id} accepts only read set to true. See STUDY_REMINDERS for limits.
+
+## Local private library
+
+GET /api/v1/files lists metadata, usage, allowed formats (formats) and remaining
+daily reservations and scan attempts (dailyRemaining and scansRemaining).
+Match .txt with text/plain or .csv with text/csv. Mismatched pairs return 400,
+disabled formats 415 and malformed content 422. POST /library/folders and POST
+/files/upload-intents require UUID Idempotency-Key headers. PATCH /library/folders/{id}
+and PATCH /files/{id} require expectedRevision. DELETE accepts those paths for empty
+folders and file removal. POST /files/{id}/complete receives bounded base64 in a JSON
+body. POST /files/{id}/download returns the authenticated file name and base64.
+Every upload request requires verified email. All paths share the /api/v1 prefix.
+
+Use /complete only for files up to 32,768 bytes. A larger document or image reservation
+requires POST /files/{id}/parts with offset, sha256 of the entire document and
+canonical base64 of the next 32,768 bytes (or the final remainder). The response
+includes uploadedBytes. GET /files exposes this offset on resumable reservations
+without disclosing private part identifiers or digests. A repeated identical
+part returns current progress. Invalid offsets or changed bytes cannot advance
+the reservation. POST /files/{id}/finish accepts only sha256, verifies all parts,
+scans and returns the available file. A successful finalization can be replayed.
+A pending transfer returns 409 on premature finalization. DELETE /files/{id}
+also cancels staged uploads. A failed cleanup stays charged until confirmed.
+See DIGITAL_LIBRARY and the OpenAPI request schemas for limits and failure behavior.
+
+POST /api/v1/files/{id}/questions accepts a UUID Idempotency-Key, expectedRevision, firstLine, lastLine, purpose, question and aiConsent set to true. The response contains verified quotes and line numbers. Consumed keys return 409. No standing file grant is created.
+
+Optional image formats are png, jpeg (including .jpg) and webp. The view reports
+maxImageBytes separately. The default remains 32 KiB. A higher configured
+limit through 256 KiB enables the same part, finish and recovery routes for
+images. Metadata, download and owner checks are unchanged.
+An image requires a matching image/png, image/jpeg or image/webp type. The
+questions endpoint rejects image requests with 415. See IMAGE_INSPECTION.
+
+When enabled, the formats list includes pdf, docx, pptx or xlsx.
+maxDocumentBytes applies to these types. See the libraryTypes mapping in
+packages/contracts/src/library.ts for exact MIME values. POST
+/api/v1/files/{id}/preview takes only expectedRevision. It requires a
+verified owner and returns lines (each with text and source) and previewDigest.
+Use 1-based line positions for questions. These formats require the returned
+previewDigest on /questions. TXT and CSV omit it. A changed digest or revision
+returns 409. The API adds source to each verified document citation.
+Preview and study each charge a download and a processing attempt. Unsupported
+content returns 422 and unavailable extraction returns 503. See DOCUMENT_EXTRACTION.

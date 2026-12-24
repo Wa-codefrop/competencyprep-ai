@@ -1,3 +1,4 @@
+import { scheduleLibraryMaintenance } from './library/maintenance.js';
 import pino from 'pino';
 import { loadConfig } from './config.js';
 import { firebaseServices } from './firebase.js';
@@ -6,7 +7,8 @@ import { createApp } from './app.js';
 const logger = pino();
 try {
   const config = loadConfig();
-  const server = createApp({ config, ...firebaseServices(config), logger }).listen(
+  const services = firebaseServices(config);
+  const server = createApp({ config, ...services, logger }).listen(
     config.PORT,
     config.local ? '127.0.0.1' : '0.0.0.0',
     (error?: Error) => {
@@ -22,6 +24,12 @@ try {
         });
         process.exitCode = 1;
         return;
+      }
+      if (config.APP_ENV === 'development' && services.sweepLibrary) {
+        const stop = scheduleLibraryMaintenance(services.sweepLibrary, () =>
+          logger.warn({ event: 'library_cleanup_deferred' }),
+        );
+        server.once('close', stop);
       }
       logger.info({ event: 'server_started', port: config.PORT, environment: config.APP_ENV });
     },

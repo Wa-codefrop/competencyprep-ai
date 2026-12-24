@@ -3,8 +3,8 @@
   "projectVersion": "0.1.0",
   "projectName": "CompetencyPrep AI",
   "repositoryUrl": "https://github.com/Wa-codefrop/Full-stack-AI-powered-website",
-  "currentBranch": "milestone/06-revision-placement",
-  "currentMilestone": 6,
+  "currentBranch": "milestone/07-digital-library",
+  "currentMilestone": 7,
   "milestoneStatus": "In Progress",
   "lastVerifiedMilestone": 3,
   "completedTaskIds": [
@@ -103,33 +103,59 @@
     "M06-PERSONAL-ANALYTICS",
     "M06-ANALYTICS-PUBLISH",
     "M06-REMAINING-REMINDERS",
-    "M06-REGRESSION-LOCAL"
+    "M06-REGRESSION-LOCAL",
+    "M06-INTEGRATE",
+    "M07-PLAN",
+    "M07-PRIVATE-TEXT-LIBRARY",
+    "M07-TEXT-STUDY-LOCAL",
+    "M07-QUOTA-ALERT-LOCAL",
+    "M07-CSV-LOCAL",
+    "M07-RESERVATION-CLEANUP-LOCAL",
+    "M07-TEXT-CHECKPOINT-PUBLISH",
+    "M07-STATIC-IMAGES-LOCAL",
+    "M07-IMAGE-INSPECTOR-LOCAL",
+    "M07-IMAGE-CHECKPOINT-PUBLISH",
+    "M07-RESUMABLE-TXT-LOCAL",
+    "M07-INVENTORY-LOCAL",
+    "M07-TRANSFER-CHECKPOINT-PUBLISH",
+    "M07-RESUMABLE-IMAGES-LOCAL",
+    "M07-RESUMABLE-IMAGES-PUBLISH",
+    "M07-DOCUMENT-PROFILES-LOCAL",
+    "M07-DOCUMENT-PREVIEW-LOCAL"
   ],
   "inProgressTaskIds": [
-    "M06-INTEGRATE"
+    "M07-RESUMABLE-UPLOADS",
+    "M07-DOCUMENT-PROFILES-PUBLISH",
+    "M07-DOCUMENTS",
+    "M07-EXTRACTION",
+    "M07-GROUNDING"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
     "M04-CLOSE",
     "M05-GRADING-CALIBRATION",
     "M05-CLOSE",
-    "M06-CLOSE"
+    "M06-CLOSE",
+    "M07-LARGE-IMAGES",
+    "M07-AUDIO-VIDEO",
+    "M07-LIFECYCLE",
+    "M07-CLOSE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M06_REMINDER_CHECKS.md",
-    "scope": "733 backend cases in 45 files and 23 Chromium journeys passed. 17 separate offline calibration cases passed.",
+    "report": "docs/test-reports/M07_DOCUMENT_CHECKS.md",
+    "scope": "66 focused library cases, seven image and five document native groups passed. Six Chromium journeys passed with QA sockets and again with real local ClamAV and the isolated worker. 449 standalone units passed including overlapping library tests.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "da912d1fb43beadb5e40da7003762b1108c8c3da",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/50877183487"
+    "commit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51368928993"
   },
-  "previousVerifiedCommit": "b36c355244faba977eb032310a5cbb4181170e85",
+  "previousVerifiedCommit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Analytics da912d1 verified on PR18. Remote tree 895e787edf007c7c8d90dd7c84514643d08fd9a0, push CI 50877176418 and PR CI 50877183487 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Image checkpoint 7545b6f matched remote tree 97fbcafaab4ee951176d5b7badcac40406fbb75f. Push CI 51368916923 and PR CI 51368928993 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -146,9 +172,10 @@
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/15",
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/16",
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/17",
-    "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/18"
+    "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/pull/18",
+    "https://github.com/Wa-codefrop/competencyprep-ai/pull/20"
   ],
-  "latestMilestoneReportPath": "docs/milestone-reports/M06_REVISION_PLACEMENT_REPORT.md",
+  "latestMilestoneReportPath": "docs/milestone-reports/M07_DIGITAL_LIBRARY_REPORT.md",
   "knownIssueReferences": [
     "KI-003",
     "KI-004",
@@ -160,8 +187,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the final PR18 head and protected develop integration, then branch M07 from verified develop under ADR-013.",
-  "lastUpdateTimestamp": "2026-12-21T19:19:07.529750+00:00",
+  "recommendedNextAction": "Verify the restricted document checkpoint and both CI runs on draft PR20. Continue M07 private audio and video transport, isolation and processing.",
+  "lastUpdateTimestamp": "2026-12-24T18:58:42.456221+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -185,7 +212,13 @@
     "M06 mentor formative misses, copied written rubric explanations and reviewed objective rapid-fire rounds with optional exact curriculum topic focus.",
     "M06 placement portal with a versioned authored bank, settings, private text interview drafts, immutable submission and optional consented structured AI feedback. Synthetic acceptance passed.",
     "Private personal performance dashboard with study, assessments, roadmap, revision, mastery and qualified readiness estimates.",
-    "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand."
+    "Seven opt-in study and event reminder categories, transactional owner checks, scheduled events, read state and cancellation. In-app checks are on demand.",
+    "Local owner-only TXT and CSV library with reservations, private object storage, ClamAV checks, text and table previews, folders, metadata, download, deletion and opt-in quota alerts.",
+    "One-time consent for selected file lines and exact source quotations through the configured AI connection. Verification uses synthetic providers.",
+    "A development timer processes expired uploads and pending deletions. An independent local inventory reconciles unreferenced, receipt-backed objects.",
+    "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Default 32 KiB. Optional resumable transfers up to 256 KiB with the updated worker. Four megapixels maximum.",
+    "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB.",
+    "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",
@@ -251,6 +284,17 @@
         "M04-CLOSE",
         "M05-GRADING-CALIBRATION",
         "M05-CLOSE"
+      ]
+    },
+    {
+      "decision": "ADR-013",
+      "milestone": 7,
+      "deferredGates": [
+        "M04-PROVIDER-EVALUATION",
+        "M04-CLOSE",
+        "M05-GRADING-CALIBRATION",
+        "M05-CLOSE",
+        "M06-CLOSE"
       ]
     }
   ]

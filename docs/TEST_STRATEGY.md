@@ -80,3 +80,12 @@ read acknowledgments, stale preferences and retained source IDs. Browser coverag
 includes mobile, reload, cancellation and keyboard-accessible regions. Analytics
 checks include real graded sources, moderation, separate civil days and 40,000
 logged sessions. See M06_REMINDER_CHECKS and M06_ANALYTICS_CHECKS for results.
+
+M07 uses synthetic owner accounts and content, isolated Storage and Firestore, real local ClamAV for an opt-in browser run, fixed document and image test sockets in CI, and a synthetic model for citation, consent and Part B checks. Keep real provider quality, scanner freshness and cloud security unverified until separately tested.
+
+For M07 document changes run both native suites from DOCUMENT_EXTRACTION.
+Repeat library.spec.ts with the fixed sockets and with ClamAV and the private
+supervisor. Test blank source positions, slide relationship order, sparse cells,
+malformed containers, size and expansion limits, worker errors, deletion during
+extraction, disabled formats, stale consent, unselected text and invented quotes.
+Record native and CI evidence separately in M07_DOCUMENT_CHECKS.

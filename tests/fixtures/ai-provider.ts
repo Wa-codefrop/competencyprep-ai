@@ -1,7 +1,14 @@
 import { createServer } from 'node:http';
+import { startLibraryScanner, startImageFixture } from './library-scanner.js';
 import { lessonReply } from './mentor.js';
 
 if (process.env.APP_ENV !== 'test') throw new Error('Synthetic AI fixture runs only in tests.');
+const images = process.env.LIBRARY_TEST_IMAGE_SOCKET
+  ? startImageFixture(process.env.LIBRARY_TEST_IMAGE_SOCKET)
+  : undefined;
+const scanner = process.env.LIBRARY_TEST_SOCKET
+  ? startLibraryScanner(process.env.LIBRARY_TEST_SOCKET)
+  : undefined;
 const server = createServer(async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   if (req.url === '/health') {
@@ -116,6 +123,28 @@ const server = createServer(async (req, res) => {
       })),
       improvements: ['Practise the zero-order case.'],
     });
+  } else if (prompt.startsWith('LIBRARY_STUDY_V1')) {
+    const excerpt = JSON.parse(
+      prompt.split('DATA_JSON\n')[1]!.split('\nEND_DATA_JSON')[0]!,
+    ).excerpt;
+    if (
+      excerpt.length !== 1 ||
+      excerpt[0].line !== 2 ||
+      excerpt[0].text !== 'First-in first-out. <b>Plain text</b>'
+    ) {
+      res.writeHead(400).end('{}');
+      return;
+    }
+    text = JSON.stringify({
+      items: [
+        {
+          title: 'Removal order',
+          explanation: 'The first entry leaves first.',
+          line: 2,
+          quote: 'First-in first-out.',
+        },
+      ],
+    });
   } else if (prompt.startsWith('REVISION_GENERATION_V1')) {
     if (body.max_tokens !== 6000 || body.temperature !== 0) {
       res.writeHead(400).end('{}');
@@ -154,4 +183,8 @@ const server = createServer(async (req, res) => {
 });
 server.listen(8181, '127.0.0.1');
 for (const signal of ['SIGINT', 'SIGTERM'])
-  process.on(signal, () => server.close(() => process.exit(0)));
+  process.on(signal, () => {
+    images?.close();
+    scanner?.close();
+    server.close(() => process.exit(0));
+  });

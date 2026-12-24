@@ -138,3 +138,14 @@ dashboard now uses owner-scoped data, map-local study dates and revision-local d
 counts. See PERSONAL_PERFORMANCE and M06_ANALYTICS_CHECKS. ADR-013 records the
 owner's authorization to continue development across milestones. Keep M04/M05
 live and independent human evidence open.
+
+## Protected development integration
+
+PR18 merged into protected develop at 1cb78464a81bc6c108dfe033ed150e4f744809d0.
+The merge parents were 39da9cf and cd6acb0. The published head and merge match
+tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4. Push CI 50879069765, required
+PR CI 50879079038 and develop CI 50880593696 passed. The PR verified 733 backend
+cases, 23 Chromium journeys and 17 separate offline calibration cases in one run.
+The implementation is integrated. M04 live evaluation, M05 human and live calibration
+and release closure through M06 remain open. No release or completion tag was issued.
+ADR-013 allows M07 development from this verified integration.

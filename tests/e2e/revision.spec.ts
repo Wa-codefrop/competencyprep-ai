@@ -149,7 +149,7 @@ test('study schedules require opt-in, survive reload and remove associated notic
   await page.getByRole('button', { name: 'Reminders', exact: true }).click();
   await page.getByLabel('Assessment schedules', { exact: true }).check();
   await page.getByRole('button', { name: 'Save study reminders' }).click();
-  await expect(page.getByText('1 of 7 categories enabled')).toBeVisible();
+  await expect(page.getByText('1 of 8 categories enabled')).toBeVisible();
   const date = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   await page.getByLabel('Event name').fill('Programming assessment');
   await page.getByLabel('Event date').fill(date);

@@ -56,3 +56,20 @@ schedule and its notices, retaining an opaque retired UUID for replay protection
 Roadmap-based notices are snapshots of the title and planned time. They remain
 until superseded in the 30-notice history or account erasure. Full lifecycle erasure
 remains a separate gate.
+
+The M07 local text library expires unused reservations after 24 hours on access or in the next local cleanup batch.
+Private document and image parts are removed before publication, on cancellation, on rejection
+or when the reservation expires. Interrupted writes have two-minute leases.
+A local inventory checks for unreferenced, receipt-backed objects at least
+24 hours old. Processing can lag while the API is offline or storage is
+unavailable. Storage deletion leaves an inaccessible record until removal succeeds. Metadata
+then disappears except for create-request digest receipts and bounded usage times.
+Read DIGITAL_LIBRARY for original file retention and background cleanup limitations.
+
+Library study jobs keep usage and request digests without caching answer text. Provider retention applies independently to the consented passage and question.
+
+The local PDF and Office worker processes one input in memory. Each preview
+and study operation derives fresh text from the private original. Extracted
+lines and their location labels are transient and do not enter a search index,
+database or persistent preview cache. Original downloads can retain metadata.
+See DOCUMENT_EXTRACTION for processing and consent limits.

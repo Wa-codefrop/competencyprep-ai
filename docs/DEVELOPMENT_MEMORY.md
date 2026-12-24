@@ -812,3 +812,90 @@ journeys (756 distinct application cases across the full and focused runs). The 
 The new study check verifies opt-in, event creation, persistence across reload,
 duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
 passed. The new analytics journey also passed after the date and keyboard fixes.
+
+## M06 integration and M07 development base
+
+PR18 merged into protected develop at 1cb78464a81bc6c108dfe033ed150e4f744809d0.
+The merge parents were 39da9cf and cd6acb0. The published head and merge match
+tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4. Push CI 50879069765, required
+PR CI 50879079038 and develop CI 50880593696 passed. The PR verified 733 backend
+cases, 23 Chromium journeys and 17 separate offline calibration cases in one run.
+The implementation is integrated. M04 live evaluation, M05 human and live calibration
+and release closure through M06 remain open. No release or completion tag was issued.
+ADR-013 allows M07 development from this verified integration.
+
+## M07 local private library
+
+The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
+inspection, retention, per-student usage and one-time study requests. See
+M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
+Binary uploads, complex file workers and full lifecycle verification remain open.
+
+The initial full regression passed 760 backend cases and 24 Chromium journeys.
+After CSV and automatic cleanup, 43 focused library cases passed. The updated
+mixed upload journey passed with local ClamAV. The offline calibration suite
+passed 17 cases. Verify the complete combined regression against the exact
+branch commit on GitHub.
+
+## M07 static image support
+
+[PR20](https://github.com/Wa-codefrop/competencyprep-ai/pull/20) is the open
+M07 draft. The TXT and CSV checkpoint 756dde6 passed push run 51112323817 and
+PR run 51112401035 with 776 backend cases, 24 Chromium journeys and 17 offline
+calibration tests. The static image extension adds private PNG, JPEG and WebP
+inspection, preview and filtering. Images require an explicitly configured
+local supervisor. Text AI does not receive images. See IMAGE_INSPECTION and
+M07_IMAGE_CHECKS for limits and evidence. All 48 focused library cases, six
+native tests and two Chromium journeys passed locally with synthetic data.
+The browser checks passed with real ClamAV and the isolated worker as well as
+the CI fixtures. Check GitHub for the latest image branch commit and CI.
+The working folder was recovered after an interrupted test. The original local
+Git metadata and branches are preserved. All 446 tracked and pending source
+files matched the recovery checkout when development resumed. A failed trace
+write during the interruption was rerun successfully. Keep ordinary test runs
+isolated from development services.
+
+## 2026-12-23 — M07 theme change regression
+
+The image branch 890931b passed push CI but failed PR20 run 51115360438. A
+150 ms background transition temporarily reduced text contrast. Keep the
+primary hover effect and change the theme-dependent palette atomically. The
+new regression and unchanged axe checks passed twice. See M07_IMAGE_CHECKS.
+The next transfer work uses separate private objects for verified parts.
+
+## 2026-12-23 — M07 verified image repair and resumable TXT
+
+The 9e64009 repair matched remote tree 5a8314f and passed both GitHub runs.
+PR20 is still a draft. The transfer implementation uses unique private 32 KiB
+parts and owner transactions after the native emulator experiment described
+in M07_IMPLEMENTATION_PLAN. It resumes TXT up to 256 KiB and handles orphaned
+late writes by checking the inventory against private receipts and metadata.
+Larger reads use bounded generation-specific ranges after observing SDK stream
+warnings. M07_TRANSFER_CHECKS records checks and limitations. Other formats,
+large media and release gates remain open.
+
+## 2026-12-23 — M07 verified transfer and optional image extension
+
+Both CI runs on e30b8f6 passed 790 backend and 26 Chromium cases. The
+published tree and links are in M07_TRANSFER_CHECKS. Reuse the tested part
+protocol for PNG, JPEG and WebP only with a configured matching inspector.
+The 32 KiB image default, four-megapixel and side limits, scan and decode
+order, owner check and AI exclusion still apply. See M07_RESUMABLE_IMAGE_CHECKS.
+
+Separate synthetic Office feasibility trials passed 25 DOCX and 12 XLSX
+checks on the local host. The experiments in .local/diagnostics/m07-office-trials-e30b8f6
+are optional, untracked and separate from the app. See draft PR20 for
+their limits. Neither format is enabled. Continue with a reviewed worker
+and broader writer compatibility tests before exposing either format.
+
+## 2026-12-24 — M07 local document profiles
+
+Verified the prior image checkpoint 7545b6f against the remote tree and both
+CI runs. Added opt-in PDF, DOCX, PPTX and XLSX text previews. A shared private
+socket supervisor gives every job a new restricted process. The API checks
+original bytes, validates worker output and recomputes the source digest before
+sharing selected lines. Only the API attaches location labels. See
+DOCUMENT_EXTRACTION and M07_DOCUMENT_CHECKS. Use the committed synthetic samples
+and native suites in workers/files for repeatable tests. The earlier isolated
+experiments are superseded. No new packages, production deployment or live AI
+calls. Keep M07 open for the remaining scope in NEXT_ACTIONS.

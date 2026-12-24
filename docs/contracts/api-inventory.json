@@ -1449,7 +1449,7 @@
       "authorization": "self + current consent + quota",
       "requestSchema": "DocumentQuestion",
       "responseSchema": "DocumentQuestionResponse",
-      "validation": "Strict typed DTO; reject unknown fields; bounded values; validate path IDs/query/cursor",
+      "validation": "Strict expected revision, purpose, one-time explicit consent, bounded line range and question. Verify response quotes against selected source.",
       "errors": [
         400,
         401,
@@ -1461,7 +1461,7 @@
         429,
         503
       ],
-      "rateLimit": "5/min per uid plus atomic token budget",
+      "rateLimit": "5 private content reads per minute plus shared AI daily owner, global and token limits",
       "audit": "usage",
       "idempotency": true,
       "status": "design-only"

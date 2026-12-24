@@ -1,3 +1,5 @@
+import { LibraryPage } from './pages/library';
+import { isLocalWorkspace } from './lib/firebase';
 import { PersonalAnalyticsPage } from './pages/analytics';
 import { PlacementPage, PlacementInterviewPage } from './pages/placement';
 import { AssessmentsPage, AssessmentAttemptPage, PromptAttemptPage } from './pages/assessments';
@@ -45,6 +47,7 @@ createRoot(document.getElementById('root')!).render(
             <Route element={<Protected />}>
               <Route element={<Workspace />}>
                 <Route index element={<Dashboard />} />
+                {isLocalWorkspace && <Route path="/library" element={<LibraryPage />} />}
                 <Route path="/account" element={<Account />} />
                 <Route path="/settings/ai" element={<AiSettings />} />
                 <Route path="/assessments" element={<AssessmentsPage />} />

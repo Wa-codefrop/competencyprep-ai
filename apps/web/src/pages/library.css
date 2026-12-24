@@ -1,0 +1,132 @@
+.private-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.private-library progress {
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+.private-library :is(.stack-actions, .revision-form, label) {
+  margin-top: 0.8rem;
+}
+.private-library .stack-actions {
+  flex-wrap: wrap;
+}
+.private-library summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.private-library pre {
+  max-height: 24rem;
+  white-space: pre-wrap;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.private-library .check-option {
+  flex-direction: row;
+  align-items: center;
+}
+.private-library .check-option input {
+  margin: 0;
+}
+.private-library article h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.private-library progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 0.5rem;
+}
+.private-library progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 0.5rem;
+}
+.private-library input[type='file'] {
+  height: auto;
+  max-width: 100%;
+}
+.private-library input[type='file']::file-selector-button {
+  color: var(--accent);
+  font-weight: 600;
+  margin-inline-end: 0.75rem;
+  cursor: pointer;
+}
+
+.private-library .library-table {
+  max-width: 100%;
+  max-height: 22rem;
+  overflow: auto;
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.private-library .library-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.private-library .library-table :is(caption, th, td) {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.private-library .library-table th {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.private-library .library-table td {
+  min-width: 7rem;
+  max-width: 22rem;
+  white-space: pre-wrap;
+}
+
+.private-library .library-image {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.private-library .library-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 28rem;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.private-library .library-image figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.document-preview ol {
+  list-style: none;
+  padding: 0 1rem;
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.document-preview li {
+  padding-block: 0.75rem;
+}
+.document-preview li + li {
+  border-top: 1px solid var(--line);
+}
+.document-preview span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.document-preview :is(p, em) {
+  display: block;
+  white-space: pre-wrap;
+  margin-block: 0.35rem;
+}
+.library-limits {
+  margin-block: 0.75rem;
+}

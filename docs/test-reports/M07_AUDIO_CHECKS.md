@@ -24,3 +24,8 @@ M4A, long recordings, streaming, video and transcription remain open.
 
 All seven library Chromium journeys also passed with fixed QA sockets. Type
 checks, lint, formatting, artifact and foundation controls and secret scan passed.
+
+Audio commit 15e3d5cc1075488f9609a977c99f53b8244f74c6 matched remote tree
+e09918dc33072c72990380ea95b229b8c57567d2 on draft PR20. Push run 52599259237
+and PR run 52599268341 passed. The latter recorded 803 backend cases including
+450 unit cases, 30 Chromium journeys and 17 calibration-tool checks.

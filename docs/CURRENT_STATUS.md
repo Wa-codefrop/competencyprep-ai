@@ -59,7 +59,15 @@ Document head 65efc1c passed push 51648621505 and PR 51648627644.
 The optional local WAV and MP3 profiles add private playback and resumable
 uploads with a 256 KiB cap. Audio requires the isolated worker after scanning
 and stays out of text study. See AUDIO_INSPECTION and M07_AUDIO_CHECKS.
-The next owner priority is fresh offline 50-question mocks and ten-question
-practice sets with optional AI assistance. M07 remains open for M4A, video,
+Audio head 15e3d5c passed push 52599259237 and PR 52599268341.
+
+## Fresh NSCT practice
+
+The owner requested this assessment extension after audio. Assessments now
+offers 50-question Part A mocks, ten-question section, course and concept
+practice, shared owner history, optional AI priorities and detailed solutions.
+See FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for inventory,
+verification and limits. Mock generation and grading need no AI connection.
+M07 remains open for M4A, video,
 streaming, OCR, transcription, accessibility and lifecycle verification.
 M08 follows protected integration under ADR-013. No completion tag was issued.

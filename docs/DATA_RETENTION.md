@@ -73,3 +73,13 @@ and study operation derives fresh text from the private original. Extracted
 lines and their location labels are transient and do not enter a search index,
 database or persistent preview cache. Original downloads can retain metadata.
 See DOCUMENT_EXTRACTION for processing and consent limits.
+
+## Local fresh assessment history
+
+Keep users/{uid}/private/practiceRotation with the attempt quota and saved
+history. It contains only problem fingerprints. Deleting it independently
+invalidates the rotation binding. No automatic reset or expiry is configured.
+The optional planner saves its validated response in the existing owner
+assessmentAiJobs records for replay. Removing a suggested plan in the UI
+clears the pending selection. It does not erase job records. Include these
+records in account-level deletion and retention review before production.

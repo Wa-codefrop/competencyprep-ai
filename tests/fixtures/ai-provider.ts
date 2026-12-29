@@ -123,6 +123,21 @@ const server = createServer(async (req, res) => {
       })),
       improvements: ['Practise the zero-order case.'],
     });
+  } else if (prompt.startsWith('FRESH_PRACTICE_PLAN_V1')) {
+    const data = JSON.parse(prompt.split('DATA_JSON\n')[1]!.split('\nEND_DATA_JSON')[0]!);
+    if (
+      Object.keys(data).some(
+        (field) => !['programme', 'goal', 'scope', 'topics'].includes(field),
+      ) ||
+      !data.topics.length
+    ) {
+      res.writeHead(400).end('{}');
+      return;
+    }
+    text = JSON.stringify({
+      priorities: [data.topics[0].topicId],
+      strategy: 'Draw a small example. Check the result with a boundary case.',
+    });
   } else if (prompt.startsWith('LIBRARY_STUDY_V1')) {
     const excerpt = JSON.parse(
       prompt.split('DATA_JSON\n')[1]!.split('\nEND_DATA_JSON')[0]!,

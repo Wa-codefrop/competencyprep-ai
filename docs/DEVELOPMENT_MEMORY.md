@@ -906,3 +906,18 @@ Verified both document runs and resumed the interrupted opt-in WAV and MP3
 work in the Desktop checkout. The original scratch directory did not survive
 the interruption. Use the tracked worker and tests in AUDIO_INSPECTION.
 The owner prioritizes fresh mocks and section practice after this change.
+
+## 2026-12-30 — Fresh assessment extension
+
+Audio commit 15e3d5cc1075488f9609a977c99f53b8244f74c6 matched remote tree
+e09918dc33072c72990380ea95b229b8c57567d2 on draft PR20. Push run 52599259237
+and PR run 52599268341 passed. The latter recorded 803 backend cases including
+450 unit cases, 30 Chromium journeys and 17 calibration-tool checks.
+
+The owner requested independent MCQ generation next. The new path on
+/assessments shares a private reservation history across fresh papers.
+Its optional planner can recommend concepts. It has no control over questions,
+weights, keys or scores. Read FRESH_PRACTICE before expanding the inventory.
+The qualitative cases are finite and the ten-question drills use a 15-minute
+practice timer. Reviewed fixed-bank retakes keep their earlier semantics.
+Continue M07 under ADR-013. There has been no live provider call or deployment.

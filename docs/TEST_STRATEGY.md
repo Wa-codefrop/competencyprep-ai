@@ -89,3 +89,11 @@ supervisor. Test blank source positions, slide relationship order, sparse cells,
 malformed containers, size and expansion limits, worker errors, deletion during
 extraction, disabled formats, stale consent, unselected text and invented quotes.
 Record native and CI evidence separately in M07_DOCUMENT_CHECKS.
+
+## Fresh practice regression
+
+Exercise all programmes and concepts, independent arithmetic checks,
+mixed mock and drill rotation, replay, concurrent creation, corruption,
+owner isolation and AI-free fallback. Use synthetic plans for provider
+checks and verify mobile review filters and retries. See
+test-reports/FRESH_PRACTICE_CHECKS.md for the executed scope.

@@ -175,6 +175,7 @@ export function firebaseServices(config: AppConfig) {
     attemptRepository(db),
     assessmentBankStore,
     catalogue,
+    jobs,
   );
   const memory = memoryService(memoryRepository(db), catalogue);
   const checkpointSessions = checkpointSessionService(

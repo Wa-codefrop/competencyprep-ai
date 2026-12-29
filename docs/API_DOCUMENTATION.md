@@ -339,3 +339,18 @@ content returns 422 and unavailable extraction returns 503. See DOCUMENT_EXTRACT
 Optional wav (audio/wav) and mp3 (audio/mpeg) use the existing file endpoints
 and maxAudioBytes. The client plays the authenticated original. The text
 preview and study endpoints reject audio with 415. See AUDIO_INSPECTION.
+
+## Fresh practice routes
+
+All three paths use the authenticated /api/v1 prefix. Both POST operations
+require verified email, a UUID Idempotency-Key and strict JSON.
+
+| Route | Contract |
+|---|---|
+| GET /practice-sets | Course, programme and selectable concept metadata only |
+| POST /practice-sets | Supply programme, scope, courseId for course or concept, topicId for concept and optional priorities. Returns a new attempt (201) or the same saved attempt on replay (200). |
+| POST /practice-sets/plan | Same selection with goal and aiConsent true, without priorities. Returns validated priorities and strategy. A malformed model reply returns 502. |
+
+The server controls timing and count. Read, change and submit through the
+existing /assessment-attempts routes. A conflict with an active attempt
+returns 409. Unavailable unseen inventory returns 422. See FRESH_PRACTICE.

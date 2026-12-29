@@ -32,7 +32,11 @@ const resultSchema = z
   .object({ result: attemptResultSchema, submitHash: hash.nullable() })
   .strict();
 const quotaSchema = z
-  .object({ count: z.number().int().min(0).max(100), activeId: z.string().uuid().nullable() })
+  .object({
+    rotationHash: hash.optional(),
+    count: z.number().int().min(0).max(100),
+    activeId: z.string().uuid().nullable(),
+  })
   .strict();
 const operationSchema = z.object({ action: z.enum(['save', 'submit']), hash }).strict();
 type Root = z.infer<typeof rootSchema>;
@@ -116,7 +120,7 @@ export function attemptRepository(db: Firestore, now = () => new Date()) {
         new Set(keys.keys.map((q) => q.question.id)).size !== objective.length ||
         keys.keys.some(
           (k) =>
-            k.review.status !== 'published' ||
+            k.review.status !== (s.practiceSource ? 'generated' : 'published') ||
             !objective.some((q) => attemptDigest(q) === attemptDigest(k.question)),
         )
       )
@@ -246,8 +250,12 @@ export function attemptRepository(db: Firestore, now = () => new Date()) {
         throw invalid();
       }
     },
-    async create(uid: string, id: string, createHash: string, prepared: PreparedAttempt) {
-      bounded(prepared.paper, 450000);
+    async create(
+      uid: string,
+      id: string,
+      createHash: string,
+      source: PreparedAttempt | ((seen: Set<string>) => PreparedAttempt),
+    ) {
       return db.runTransaction(async (tx) => {
         const [previous, quotaDoc, oldKeys, oldResult] = await tx.getAll(
           target(uid, id),
@@ -291,6 +299,35 @@ export function attemptRepository(db: Firestore, now = () => new Date()) {
             'ATTEMPT_LIMIT',
             'The limit is 100 saved assessment attempts per account.',
           );
+        let prepared: PreparedAttempt;
+        if (typeof source === 'function') {
+          const ref = owner(uid).collection('private').doc('practiceRotation');
+          const doc = await tx.get(ref);
+          const previousHashes = stored(() =>
+            z
+              .array(hash)
+              .max(5000)
+              .parse(doc.exists ? doc.data()!.seen : []),
+          );
+          const seen = new Set(previousHashes);
+          if (
+            doc.exists !== Boolean(quota.rotationHash) ||
+            seen.size !== previousHashes.length ||
+            (doc.exists && quota.rotationHash !== attemptDigest([uid, previousHashes]))
+          )
+            throw invalid();
+          prepared = source(seen);
+          if (
+            !prepared.paper.practiceSource ||
+            seen.size !== previousHashes.length + prepared.paper.questions.length ||
+            seen.size > 5000
+          )
+            throw invalid();
+          const next = [...seen];
+          quota.rotationHash = attemptDigest([uid, next]);
+          tx.set(ref, { seen: next });
+        } else prepared = source;
+        bounded(prepared.paper, 450000);
         const at = now(),
           state = attemptStateSchema.parse({
             ...prepared.paper,
@@ -319,12 +356,17 @@ export function attemptRepository(db: Firestore, now = () => new Date()) {
         });
         tx.create(target(uid, id), record);
         tx.create(secret(uid, id), keys);
-        tx.set(quotaRef(uid), { count: quota.count + 1, activeId: id });
+        tx.set(quotaRef(uid), { ...quota, count: quota.count + 1, activeId: id });
         event(tx, uid, state, 'created', state.startedAt);
         return {
           created: true,
           attempt: view(
-            { record, keys, quota: { count: quota.count + 1, activeId: id }, result: null },
+            {
+              record,
+              keys,
+              quota: { ...quota, count: quota.count + 1, activeId: id },
+              result: null,
+            },
             at,
           ),
         };

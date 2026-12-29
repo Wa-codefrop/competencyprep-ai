@@ -798,7 +798,7 @@
       "implementation": "apps/api/src/assessments/checkpoint-evaluation.ts",
       "requiredTest": "Scenario coverage of every clause in brief §11; see TEST_STRATEGY and milestone gate",
       "testEvidence": "docs/test-reports/M05_FINAL_ENGINE_CHECKS.md",
-      "status": "Local M05 implementation accepted: trusted rubric/atomic memory gates/corrective proposals, historical100 and active NSCT two-part practice, reports and exam UI;665-case local acceptance. Live semantic/human calibration and release closure remain unverified under ADR-010."
+      "status": "Local M05 implementation accepted: trusted rubric/atomic memory gates/corrective proposals, historical100 and active NSCT two-part practice, reports and exam UI;665-case local acceptance. Live semantic/human calibration and release closure remain unverified under ADR-010. Local fresh mock and practice extension with shared history and worked review. See docs/test-reports/FRESH_PRACTICE_CHECKS.md."
     },
     {
       "id": "SR-11.1",
@@ -854,7 +854,7 @@
       "implementation": "apps/api/src/assessments/prompt-exam.ts",
       "requiredTest": "ADR-008 versioned NSCT Part A approximate50–70/core-domain/cognitive-GA blueprint plus separate timed prompt rubric; deterministic scoring, owner isolation, immutable submissions and quote/human-review safeguards at M05",
       "testEvidence": "docs/test-reports/M05_FINAL_ENGINE_CHECKS.md",
-      "status": "Local M05 implementation accepted: trusted rubric/atomic memory gates/corrective proposals, historical100 and active NSCT two-part practice, reports and exam UI;665-case local acceptance. Live semantic/human calibration and release closure remain unverified under ADR-010. Offline calibration calculator has17 additional synthetic tool cases; actual pilot remains unexecuted.",
+      "status": "Local M05 implementation accepted: trusted rubric/atomic memory gates/corrective proposals, historical100 and active NSCT two-part practice, reports and exam UI;665-case local acceptance. Live semantic/human calibration and release closure remain unverified under ADR-010. Offline calibration calculator has17 additional synthetic tool cases; actual pilot remains unexecuted. Local fresh mock and practice extension with shared history and worked review. See docs/test-reports/FRESH_PRACTICE_CHECKS.md.",
       "ownerSourceOverride": {
         "decision": "ADR-008",
         "sourceManifest": "docs/source/nsct-2027-framework.json",
@@ -3116,7 +3116,7 @@
       "implementation": "apps/api/src/assessments/prompt-exam.ts",
       "requiredTest": "ADR-008 versioned NSCT Part A approximate50–70/core-domain/cognitive-GA blueprint plus separate timed prompt rubric; deterministic scoring, owner isolation, immutable submissions and quote/human-review safeguards at M05",
       "testEvidence": "docs/test-reports/M05_FINAL_ENGINE_CHECKS.md",
-      "status": "M05 historical100/active NSCT timed papers, separate Part B writing/evaluation/moderation and exam/history UI are implemented and merged through PR16/17;665-case acceptance passed. Live semantic/human calibration and release closure remain unverified.",
+      "status": "M05 historical100/active NSCT timed papers, separate Part B writing/evaluation/moderation and exam/history UI are implemented and merged through PR16/17;665-case acceptance passed. Live semantic/human calibration and release closure remain unverified. Local fresh mock and practice extension with shared history and worked review. See docs/test-reports/FRESH_PRACTICE_CHECKS.md.",
       "ownerSourceOverride": {
         "decision": "ADR-008",
         "sourceManifest": "docs/source/nsct-2027-framework.json",

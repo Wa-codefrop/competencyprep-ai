@@ -123,15 +123,17 @@
     "M07-DOCUMENT-PROFILES-LOCAL",
     "M07-DOCUMENT-PREVIEW-LOCAL",
     "M07-DOCUMENT-PROFILES-PUBLISH",
-    "M07-SHORT-AUDIO-LOCAL"
+    "M07-SHORT-AUDIO-LOCAL",
+    "M07-SHORT-AUDIO-PUBLISH",
+    "MCQ-FRESH-PRACTICE-LOCAL"
   ],
   "inProgressTaskIds": [
     "M07-RESUMABLE-UPLOADS",
     "M07-DOCUMENTS",
     "M07-EXTRACTION",
     "M07-GROUNDING",
-    "M07-SHORT-AUDIO-PUBLISH",
-    "M07-AUDIO-VIDEO"
+    "M07-AUDIO-VIDEO",
+    "MCQ-FRESH-PRACTICE-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -141,24 +143,23 @@
     "M06-CLOSE",
     "M07-LARGE-IMAGES",
     "M07-LIFECYCLE",
-    "M07-CLOSE",
-    "MCQ-FRESH-PRACTICE"
+    "M07-CLOSE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_AUDIO_CHECKS.md",
-    "scope": "70 focused library tests and 15 native worker groups. See audio evidence for browser runs.",
+    "report": "docs/test-reports/FRESH_PRACTICE_CHECKS.md",
+    "scope": "467 unit cases, 33 focused integration cases, five assessment browser journeys and 50,000 generated MCQs in rotation checks.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "65efc1c3b0eef8f95482e147e69a38b85c2a8781",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51648627644"
+    "commit": "15e3d5cc1075488f9609a977c99f53b8244f74c6",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52599268341"
   },
-  "previousVerifiedCommit": "65efc1c3b0eef8f95482e147e69a38b85c2a8781",
+  "previousVerifiedCommit": "15e3d5cc1075488f9609a977c99f53b8244f74c6",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Document head 65efc1c matched remote tree f87f6e32451d78ee8bb4845d2e2193aa27fcceef. Push CI 51648621505 and PR CI 51648627644 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Audio head 15e3d5c matched remote tree e09918dc33072c72990380ea95b229b8c57567d2. Push CI 52599259237 and PR CI 52599268341 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -190,8 +191,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the audio checkpoint on draft PR20. Add fresh MCQ mocks, practice, optional AI and detailed reviews, then resume M07.",
-  "lastUpdateTimestamp": "2026-12-29T19:42:32.014165+00:00",
+  "recommendedNextAction": "Verify the fresh practice checkpoint on draft PR20, then resume remaining M07 media work. Keep deferred external gates open.",
+  "lastUpdateTimestamp": "2026-12-29T20:59:40.603419+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -222,7 +223,8 @@
     "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Default 32 KiB. Optional resumable transfers up to 256 KiB with the updated worker. Four megapixels maximum.",
     "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB.",
     "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB.",
-    "Short opt-in WAV and MP3 clips with isolated validation, resumable uploads and private browser playback through 256 KiB."
+    "Short opt-in WAV and MP3 clips with isolated validation, resumable uploads and private browser playback through 256 KiB.",
+    "Fresh NSCT practice with 50-question Part A mocks and ten-question drills across 40 courses and 120 selectable concepts. Shared owner reservations, worked solutions, filtered review and optional consented AI planning. Generated content is practice only."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

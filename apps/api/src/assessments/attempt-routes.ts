@@ -1,8 +1,30 @@
+import { practiceCatalogue } from './practice/catalogue.js';
 import { Router } from 'express';
 import type { Identity } from '../domain.js';
 import type { AssessmentAttemptService } from './attempt-service.js';
 export function assessmentAttemptRoutes(service: AssessmentAttemptService) {
   const router = Router();
+  router.get('/practice-sets', (_req, res) =>
+    res.json({ data: practiceCatalogue, requestId: res.locals.requestId }),
+  );
+  router.post('/practice-sets/plan', async (req, res) => {
+    const plan = await service.plan(
+      res.locals.identity as Identity,
+      req.body,
+      req.header('Idempotency-Key'),
+    );
+    res.json({ data: plan, requestId: res.locals.requestId });
+  });
+  router.post('/practice-sets', async (req, res) => {
+    const result = await service.fresh(
+      res.locals.identity as Identity,
+      req.body,
+      req.header('Idempotency-Key'),
+    );
+    res
+      .status(result.created ? 201 : 200)
+      .json({ data: result.attempt, requestId: res.locals.requestId });
+  });
   router.post('/assessment-attempts', async (req, res) => {
     const result = await service.create(
       res.locals.identity as Identity,

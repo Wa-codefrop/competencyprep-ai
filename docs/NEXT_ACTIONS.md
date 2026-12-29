@@ -1,7 +1,9 @@
 # M07 next actions
 
-1. Verify the audio change on PR20 from document head 65efc1c. Then implement
-   the owner-requested fresh MCQ mocks, practice and detailed review.
+1. Verify the fresh practice change on draft PR20 from audio head 15e3d5c.
+   Record exact push and PR checks on the next checkpoint. Keep the original
+   banks separate. Expand curated concepts and instructor evaluation as content
+   becomes available. Live provider and release gates stay deferred.
 2. Continue M07 with M4A and video. Verify size configuration,
    bounded streaming, worker isolation, media validation, authenticated playback,
    interruption, expiry and deletion before enabling each format.

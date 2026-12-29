@@ -26,3 +26,13 @@ eight items with exact quotations checked against the selected lines. The backen
 attaches file and provider provenance. No tools, grade changes, saved roadmap edits
 or external navigation are permitted. Document delivery suppresses job output
 retention. See DIGITAL_LIBRARY and M07_TEXT_LIBRARY_CHECKS.
+
+## Optional local practice planning
+
+fresh-practice-plan-v1 sends FRESH_PRACTICE_PLAN_V1 with a closed goal,
+scope, programme and selected curriculum labels and IDs. Per-request consent
+is required. Only one to five unique in-scope concept IDs and 10 to 700
+characters of strategy are accepted. The current assessment job controls
+apply to owner, quota, lease, replay, transport, exam lock and connection
+changes. No grades, attempts or secrets are included in the prompt. See
+FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS. Live quality is pending.

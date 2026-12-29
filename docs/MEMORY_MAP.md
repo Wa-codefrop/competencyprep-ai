@@ -15,6 +15,7 @@ flowchart TB
   Data --> Context[IN PROGRESS M04: private context / consent / quota / mentor]
   Context --> Gemini[LOCAL connections, roadmap advice, mentor/private cache; PENDING real-model evaluation]
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
+  Grade --> Fresh[LOCAL fresh Part A mocks / ten-question drills / optional AI planning / worked review]
   Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
   Policy --> Files[IN PROGRESS M07: private TXT, CSV, images, short audio and restricted PDF and Office text previews]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
@@ -117,3 +118,5 @@ IMAGE_INSPECTION documents the isolated local static image worker.
 See M07_IMAGE_CHECKS for the verified theme repair and M07_TRANSFER_CHECKS
 for resumable TXT, transfer failure tests and inventory evidence.
 M07_RESUMABLE_IMAGE_CHECKS covers the opt-in image extension. See M07_DOCUMENT_CHECKS and M07_AUDIO_CHECKS. Larger media and full lifecycle verification remain open.
+
+Read FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for the assessment extension after short audio.

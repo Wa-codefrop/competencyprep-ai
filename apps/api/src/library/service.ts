@@ -1,3 +1,4 @@
+import { checkAudioHeader, type audioInspector } from './audio.js';
 import { checkDocumentHeader, type documentExtractor } from './documents.js';
 import { decode, transfers } from './transfers.js';
 import { checkSignature, type imageInspector } from './images.js';
@@ -6,6 +7,7 @@ import {
   maxLibraryBytes,
   libraryPartBytes,
   isLibraryImage,
+  isLibraryAudio,
   isLibraryDocument,
   libraryTypes,
   parseLibraryCsv,
@@ -38,12 +40,14 @@ export function libraryService(
   policy = libraryDefaults,
   inspectImage?: ReturnType<typeof imageInspector>,
   extract?: ReturnType<typeof documentExtractor>,
+  inspectAudio?: ReturnType<typeof audioInspector>,
 ) {
   function allowed({ mime, bytes }: Pick<UploadIntent, 'mime' | 'bytes'>) {
     if (bytes > maxLibraryBytes(mime, policy))
       throw new ApiError(413, 'BODY_TOO_LARGE', 'Document too large.');
     if (
       (isLibraryImage(mime) && !inspectImage) ||
+      (isLibraryAudio(mime) && !inspectAudio) ||
       (isLibraryDocument(mime) && !extract) ||
       !policy.formats.some((format) => libraryTypes[format] === mime)
     )
@@ -111,6 +115,7 @@ export function libraryService(
   }
   function validate(mime: LibraryMime, bytes: Buffer) {
     if (isLibraryImage(mime)) checkSignature(mime, bytes);
+    else if (isLibraryAudio(mime)) checkAudioHeader(mime, bytes);
     else if (isLibraryDocument(mime)) checkDocumentHeader(mime, bytes);
     else {
       const text = inspectText(bytes);
@@ -156,6 +161,7 @@ export function libraryService(
       if (!direct) validate(mime, bytes);
       await scan(bytes);
       if (isLibraryImage(mime)) await inspectImage!(mime, bytes);
+      if (isLibraryAudio(mime)) await inspectAudio!(mime, bytes);
       if (isLibraryDocument(mime)) await extract!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);

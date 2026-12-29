@@ -74,6 +74,8 @@ Larger media will need a separately tested streaming worker path.
 | LIBRARY_IMAGE_FORMATS and LIBRARY_IMAGE_SOCKET | Disabled until both are set as described in IMAGE_INSPECTION |
 | LIBRARY_MAX_IMAGE_BYTES | 32,768 bytes by default. Select up to 262,144 with the updated local inspector |
 | LIBRARY_DOCUMENT_FORMATS and LIBRARY_DOCUMENT_SOCKET | Disabled until both are set as described in DOCUMENT_EXTRACTION |
+| LIBRARY_AUDIO_FORMATS and LIBRARY_AUDIO_SOCKET | Disabled until both are set as described in AUDIO_INSPECTION |
+| LIBRARY_MAX_AUDIO_BYTES | 262,144 bytes maximum for opt-in WAV and MP3 clips |
 | LIBRARY_MAX_DOCUMENT_BYTES | 262,144 bytes for supported PDF and Office files |
 | LIBRARY_DAILY_SCANS | 60 processing attempts per rolling 24 hours, including retries, document previews and study extractions |
 | LIBRARY_MAX_TEXT_BYTES | 262,144 bytes for TXT. CSV is capped at the smaller of this setting and 32,768 bytes |
@@ -89,7 +91,8 @@ no filename or document text. Expired reservations with staged data stay charged
 See [image inspection](IMAGE_INSPECTION.md) for accepted image profiles, local
 setup and worker limitations. See [document extraction](DOCUMENT_EXTRACTION.md)
 for the restricted PDF and Office profiles, source labels and consent checks.
-Cloud access, broad editor compatibility, audio,
+See [audio inspection](AUDIO_INSPECTION.md) for private WAV and MP3 clips.
+Cloud access, broad editor compatibility, M4A,
 video, larger streaming transfers, conversion, OCR and transcription are pending. External document assistance requires
 a separate action and explicit consent for the selected text. See M07_IMPLEMENTATION_PLAN for the remaining requirements.
 

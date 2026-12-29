@@ -1,3 +1,5 @@
+import { audioSamples } from '../fixtures/library-audio.js';
+import type { audioInspector } from '../../apps/api/src/library/audio.js';
 import { documentSamples } from '../fixtures/library-documents.js';
 import type { documentExtractor } from '../../apps/api/src/library/documents.js';
 import { libraryInventory } from '../../apps/api/src/library/inventory.js';
@@ -62,6 +64,8 @@ function fixture(
     withoutAI?: boolean;
     imageCheck?: ReturnType<typeof imageInspector>;
     maxImageBytes?: number;
+    audioCheck?: ReturnType<typeof audioInspector>;
+    maxAudioBytes?: number;
     documents?: ReturnType<typeof documentExtractor>;
     maxDocumentBytes?: number;
   } = {},
@@ -80,15 +84,19 @@ function fixture(
       ...libraryDefaults,
       allowanceBytes: options.allowanceBytes ?? libraryDefaults.allowanceBytes,
       maxDocumentBytes: options.maxDocumentBytes ?? libraryDefaults.maxDocumentBytes,
-      formats: options.documents
-        ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
-        : options.imageCheck
-          ? ['txt', 'csv', 'png', 'jpeg', 'webp']
-          : libraryDefaults.formats,
+      maxAudioBytes: options.maxAudioBytes ?? libraryDefaults.maxAudioBytes,
+      formats: options.audioCheck
+        ? ['txt', 'wav', 'mp3']
+        : options.documents
+          ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
+          : options.imageCheck
+            ? ['txt', 'csv', 'png', 'jpeg', 'webp']
+            : libraryDefaults.formats,
       maxImageBytes: options.maxImageBytes ?? libraryDefaults.maxImageBytes,
     },
     options.imageCheck,
     options.documents,
+    options.audioCheck,
   );
   const client = request(
     createApp({
@@ -1268,5 +1276,119 @@ describe('private document extraction', () => {
     await f.s.reserve(f.uid, id, intent());
     await f.s.complete(f.uid, id, content().base64);
     await f.call('post', '/files/' + id + '/preview', { expectedRevision: 1 }).expect(415);
+  });
+});
+
+describe('private audio uploads', () => {
+  const upload = '/files/upload-intents';
+  const audioIntent = ({ name, mimeType, buffer }: (typeof audioSamples)[number]) => ({
+    ...intent(buffer),
+    name,
+    mime: mimeType,
+  });
+  it('requires enabled audio, checks type and size and rejects unrelated bytes before scanning', async () => {
+    const steps: string[] = [];
+    const f = fixture({
+      scan: async () => {
+        steps.push('scan');
+      },
+      audioCheck: async () => {
+        steps.push('inspect');
+      },
+    });
+    const tight = fixture({ audioCheck: async () => {}, maxAudioBytes: 40 });
+    const disabled = fixture();
+    for (const audio of audioSamples) {
+      const input = audioIntent(audio);
+      await disabled.call('post', upload, input).expect(415);
+      await tight.call('post', upload, input).expect(413);
+      await f.call('post', upload, { ...input, name: 'Image.png' }).expect(400);
+      const id = randomUUID();
+      await f
+        .call('post', upload, { ...input, bytes: sample.length, sha256: digest(sample) }, id)
+        .expect(200);
+      await f.call('post', '/files/' + id + '/complete', content()).expect(422);
+    }
+    expect(steps).toEqual([]);
+  });
+  it('inspects clean audio, recovers from an outage, isolates originals, rejects study and deletes parts', async () => {
+    const steps: string[] = [];
+    let online = false;
+    const f = fixture({
+      scan: async () => {
+        steps.push('scan');
+      },
+      audioCheck: async (mime, bytes) => {
+        expect(audioSamples.find((s) => s.mimeType === mime)?.buffer.equals(bytes)).toBe(true);
+        steps.push(mime);
+        if (!online) throw new ApiError(503, 'UNAVAILABLE', 'Unavailable');
+      },
+    });
+    const other = fixture();
+    for (const audio of audioSamples) {
+      const id = randomUUID(),
+        path = '/files/' + id,
+        input = audioIntent(audio);
+      await f.call('post', upload, input, id).expect(200);
+      for (let offset = 0; offset < audio.buffer.length; offset += 32768) {
+        await f.s.append(f.uid, id, {
+          offset,
+          sha256: input.sha256,
+          ...content(audio.buffer.subarray(offset, offset + 32768)),
+        });
+      }
+      await expect(f.s.download(f.uid, id)).rejects.toMatchObject({ status: 409 });
+      if (!online) {
+        await expect(f.s.finish(f.uid, id, input.sha256)).rejects.toMatchObject({ status: 503 });
+        expect((await f.s.list(f.uid)).files[0]?.uploadedBytes).toBe(audio.buffer.length);
+        online = true;
+      }
+      await f.s.finish(f.uid, id, input.sha256);
+      await other.call('post', path + '/download', {}).expect(404);
+      await f.call('post', path + '/preview', { expectedRevision: 1 }).expect(415);
+      await f
+        .call('post', path + '/questions', {
+          purpose: 'Summary',
+          firstLine: 1,
+          lastLine: 1,
+          expectedRevision: 1,
+          question: '',
+          aiConsent: true,
+        })
+        .expect(415);
+      expect((await f.s.download(f.uid, id)).base64 === content(audio.buffer).base64).toBe(true);
+      await f.call('delete', path).expect(200);
+      await f.call('post', path + '/download', {}).expect(404);
+    }
+    expect(steps).toEqual(['scan', 'audio/wav', 'scan', 'audio/wav', 'scan', 'audio/mpeg']);
+    expect((await f.s.list(f.uid)).usedBytes).toBe(0);
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
+  });
+  it('retires an audio reservation after rejected scanning or inspection', async () => {
+    for (const scanned of [false, true]) {
+      let reached = false;
+      const refuse = () => new ApiError(422, 'REJECTED', 'File rejected');
+      const f = fixture({
+        scan: async () => {
+          if (!scanned) throw refuse();
+        },
+        audioCheck: async () => {
+          reached = true;
+          throw refuse();
+        },
+      });
+      const id = randomUUID(),
+        bytes = audioSamples[0].buffer.subarray(0, 100);
+      await f.s.reserve(f.uid, id, {
+        ...audioIntent(audioSamples[0]),
+        bytes: bytes.length,
+        sha256: digest(bytes),
+      });
+      await expect(f.s.complete(f.uid, id, content(bytes).base64)).rejects.toMatchObject({
+        status: 422,
+      });
+      expect(reached).toBe(scanned);
+      expect((await f.s.list(f.uid)).files).toHaveLength(0);
+    }
   });
 });

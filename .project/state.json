@@ -121,14 +121,17 @@
     "M07-RESUMABLE-IMAGES-LOCAL",
     "M07-RESUMABLE-IMAGES-PUBLISH",
     "M07-DOCUMENT-PROFILES-LOCAL",
-    "M07-DOCUMENT-PREVIEW-LOCAL"
+    "M07-DOCUMENT-PREVIEW-LOCAL",
+    "M07-DOCUMENT-PROFILES-PUBLISH",
+    "M07-SHORT-AUDIO-LOCAL"
   ],
   "inProgressTaskIds": [
     "M07-RESUMABLE-UPLOADS",
-    "M07-DOCUMENT-PROFILES-PUBLISH",
     "M07-DOCUMENTS",
     "M07-EXTRACTION",
-    "M07-GROUNDING"
+    "M07-GROUNDING",
+    "M07-SHORT-AUDIO-PUBLISH",
+    "M07-AUDIO-VIDEO"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -137,25 +140,25 @@
     "M05-CLOSE",
     "M06-CLOSE",
     "M07-LARGE-IMAGES",
-    "M07-AUDIO-VIDEO",
     "M07-LIFECYCLE",
-    "M07-CLOSE"
+    "M07-CLOSE",
+    "MCQ-FRESH-PRACTICE"
   ],
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_DOCUMENT_CHECKS.md",
-    "scope": "66 focused library cases, seven image and five document native groups passed. Six Chromium journeys passed with QA sockets and again with real local ClamAV and the isolated worker. 449 standalone units passed including overlapping library tests.",
+    "report": "docs/test-reports/M07_AUDIO_CHECKS.md",
+    "scope": "70 focused library tests and 15 native worker groups. See audio evidence for browser runs.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51368928993"
+    "commit": "65efc1c3b0eef8f95482e147e69a38b85c2a8781",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/51648627644"
   },
-  "previousVerifiedCommit": "7545b6f1391d79f7cf8215fd14511ee1e7d80cef",
+  "previousVerifiedCommit": "65efc1c3b0eef8f95482e147e69a38b85c2a8781",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Image checkpoint 7545b6f matched remote tree 97fbcafaab4ee951176d5b7badcac40406fbb75f. Push CI 51368916923 and PR CI 51368928993 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Document head 65efc1c matched remote tree f87f6e32451d78ee8bb4845d2e2193aa27fcceef. Push CI 51648621505 and PR CI 51648627644 passed.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -187,8 +190,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the restricted document checkpoint and both CI runs on draft PR20. Continue M07 private audio and video transport, isolation and processing.",
-  "lastUpdateTimestamp": "2026-12-24T18:58:42.456221+00:00",
+  "recommendedNextAction": "Verify the audio checkpoint on draft PR20. Add fresh MCQ mocks, practice, optional AI and detailed reviews, then resume M07.",
+  "lastUpdateTimestamp": "2026-12-29T19:42:32.014165+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -218,7 +221,8 @@
     "A development timer processes expired uploads and pending deletions. An independent local inventory reconciles unreferenced, receipt-backed objects.",
     "Optional local static PNG, JPEG and WebP uploads, private previews, format filters and isolated one-use image inspection. Default 32 KiB. Optional resumable transfers up to 256 KiB with the updated worker. Four megapixels maximum.",
     "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB.",
-    "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB."
+    "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB.",
+    "Short opt-in WAV and MP3 clips with isolated validation, resumable uploads and private browser playback through 256 KiB."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

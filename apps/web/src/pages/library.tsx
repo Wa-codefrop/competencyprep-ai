@@ -13,6 +13,7 @@ import {
   maxLibraryBytes,
   libraryFormat,
   isLibraryImage,
+  isLibraryAudio,
   isLibraryDocument,
   type DocumentPreview,
   libraryTypes,
@@ -316,12 +317,14 @@ function OwnerLibrary() {
       file.size > maxLibraryBytes(libraryTypes[format], data) ||
       !data.formats.includes(format) ||
       !libraryFileDetailsSchema.shape.name.safeParse(file.name).success ||
-      (file.type && file.type !== libraryTypes[format]) ||
+      (file.type &&
+        file.type !== libraryTypes[format] &&
+        !(format === 'wav' && ['audio/x-wav', 'audio/wave'].includes(file.type))) ||
       (reservation &&
         (reservation.mime !== libraryTypes[format] || reservation.bytes !== file.size))
     )
       throw new Error(
-        'Choose a nonempty document with a supported extension and matching type within the displayed size limit.',
+        'Choose a nonempty file with a supported extension and matching type within the displayed size limit.',
       );
     const { bytes, sha256 } = await payload(file);
     checkOwner();
@@ -400,9 +403,10 @@ function OwnerLibrary() {
           setPreview({
             id: file.id,
             revision: file.revision,
-            text: isLibraryImage(file.mime)
-              ? 'data:' + file.mime + ';base64,' + result.base64
-              : new TextDecoder().decode(bytes),
+            text:
+              isLibraryImage(file.mime) || isLibraryAudio(file.mime)
+                ? 'data:' + file.mime + ';base64,' + result.base64
+                : new TextDecoder().decode(bytes),
           });
           return;
         }
@@ -436,6 +440,7 @@ function OwnerLibrary() {
           ? b.bytes - a.bytes
           : b.createdAt.localeCompare(a.createdAt),
     );
+  const audioFormats = data.formats.filter((format) => isLibraryAudio(libraryTypes[format]));
   const imageFormats = data.formats.filter((format) => isLibraryImage(libraryTypes[format]));
   const documentFormats = data.formats.filter((format) => isLibraryDocument(libraryTypes[format]));
   const textFormats = data.formats.filter((format) => format === 'txt' || format === 'csv');
@@ -489,7 +494,17 @@ function OwnerLibrary() {
               interactive content.{' '}
             </>
           )}
-          {((documentFormats.length > 0 && data.maxDocumentBytes > libraryPartBytes) ||
+          {audioFormats.length > 0 && (
+            <>
+              Audio clips ({audioFormats.join(', ').toUpperCase()}) up to {size(data.maxAudioBytes)}
+              . Use {audioFormats.includes('wav') && '16-bit PCM WAV'}
+              {audioFormats.length === 2 && ' or '}
+              {audioFormats.includes('mp3') && 'plain MP3 up to 60 seconds'} without tags, artwork
+              or other metadata.{' '}
+            </>
+          )}
+          {((audioFormats.length > 0 && data.maxAudioBytes > libraryPartBytes) ||
+            (documentFormats.length > 0 && data.maxDocumentBytes > libraryPartBytes) ||
             (textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes) ||
             (imageFormats.length > 0 && data.maxImageBytes > libraryPartBytes)) && (
             <>
@@ -535,13 +550,7 @@ function OwnerLibrary() {
           </details>
         )}
         <label>
-          {documentFormats.length
-            ? imageFormats.length
-              ? 'Add text files, documents or images'
-              : 'Add text files or documents'
-            : imageFormats.length
-              ? 'Add text files or images'
-              : 'Add text files'}
+          Add files to your library
           <input
             type="file"
             multiple
@@ -711,39 +720,53 @@ function OwnerLibrary() {
                 <figcaption>{f.name} · Original image</figcaption>
               </figure>
             )}
-            {preview?.id === f.id && f.status === 'available' && !isLibraryImage(f.mime) && (
-              <>
-                {preview.revision !== f.revision ? (
-                  <p role="alert">
-                    File details changed. Reopen the preview before studying this file.
-                  </p>
-                ) : (
-                  <>
-                    <TextStudy
-                      key={'study-' + f.revision}
-                      file={f}
-                      text={preview.text}
-                      document={preview.document}
-                    />
-                    {preview.document && <DocumentText document={preview.document} />}
-                    {f.mime === 'text/csv' && (
-                      <>
-                        <CsvPreview text={preview.text} />
-                        <p>
-                          Study references use lines in the original text below. A quoted cell can
-                          span several lines.
-                        </p>
-                      </>
-                    )}
-                    {!preview.document && (
-                      <pre tabIndex={0} role="region" aria-label="Private text preview">
-                        {preview.text}
-                      </pre>
-                    )}
-                  </>
-                )}
-              </>
+            {preview?.id === f.id && f.status === 'available' && isLibraryAudio(f.mime) && (
+              <figure className="library-audio">
+                <audio
+                  controls
+                  preload="metadata"
+                  src={preview.text}
+                  aria-label={'Preview of ' + f.name}
+                />
+                <figcaption>{f.name} · Private audio. Transcription is unavailable.</figcaption>
+              </figure>
             )}
+            {preview?.id === f.id &&
+              f.status === 'available' &&
+              !isLibraryAudio(f.mime) &&
+              !isLibraryImage(f.mime) && (
+                <>
+                  {preview.revision !== f.revision ? (
+                    <p role="alert">
+                      File details changed. Reopen the preview before studying this file.
+                    </p>
+                  ) : (
+                    <>
+                      <TextStudy
+                        key={'study-' + f.revision}
+                        file={f}
+                        text={preview.text}
+                        document={preview.document}
+                      />
+                      {preview.document && <DocumentText document={preview.document} />}
+                      {f.mime === 'text/csv' && (
+                        <>
+                          <CsvPreview text={preview.text} />
+                          <p>
+                            Study references use lines in the original text below. A quoted cell can
+                            span several lines.
+                          </p>
+                        </>
+                      )}
+                      {!preview.document && (
+                        <pre tabIndex={0} role="region" aria-label="Private text preview">
+                          {preview.text}
+                        </pre>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
             {editing === f.id && f.status === 'available' && (
               <Metadata
                 key={'details-' + f.revision}

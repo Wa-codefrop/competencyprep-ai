@@ -4,8 +4,29 @@ import {
   libraryFormatSchema,
   imageFormatSchema,
   documentFormatSchema,
+  audioFormatSchema,
 } from '@competencyprep/contracts';
 import { z } from 'zod';
+
+function optionalFormats<T extends z.ZodType<string, string>>(format: T) {
+  return z
+    .string()
+    .max(32)
+    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
+    .pipe(
+      z
+        .array(format)
+        .min(1)
+        .refine((items) => new Set(items).size === items.length),
+    )
+    .optional();
+}
+const privateSocket = z
+  .string()
+  .max(100)
+  .regex(/^\/[\w./-]+\.sock$/)
+  .optional();
+const workerBytes = z.coerce.number().int().min(1).max(maxLibraryTransferBytes);
 
 const schema = z.object({
   APP_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
@@ -15,52 +36,15 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
-  LIBRARY_DOCUMENT_FORMATS: z
-    .string()
-    .max(32)
-    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
-    .pipe(
-      z
-        .array(documentFormatSchema)
-        .min(1)
-        .max(4)
-        .refine((items) => new Set(items).size === items.length),
-    )
-    .optional(),
-  LIBRARY_DOCUMENT_SOCKET: z
-    .string()
-    .max(100)
-    .regex(/^\/[\w./-]+\.sock$/)
-    .optional(),
-  LIBRARY_MAX_DOCUMENT_BYTES: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(maxLibraryTransferBytes)
-    .default(maxLibraryTransferBytes),
-  LIBRARY_IMAGE_FORMATS: z
-    .string()
-    .max(30)
-    .transform((s) => s.split(',').map((v) => v.trim().toLowerCase()))
-    .pipe(
-      z
-        .array(imageFormatSchema)
-        .min(1)
-        .max(3)
-        .refine((items) => new Set(items).size === items.length),
-    )
-    .optional(),
-  LIBRARY_IMAGE_SOCKET: z
-    .string()
-    .max(100)
-    .regex(/^\/[\w./-]+\.sock$/)
-    .optional(),
-  LIBRARY_MAX_IMAGE_BYTES: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(maxLibraryTransferBytes)
-    .default(32768),
+  LIBRARY_AUDIO_FORMATS: optionalFormats(audioFormatSchema),
+  LIBRARY_AUDIO_SOCKET: privateSocket,
+  LIBRARY_MAX_AUDIO_BYTES: workerBytes.default(maxLibraryTransferBytes),
+  LIBRARY_DOCUMENT_FORMATS: optionalFormats(documentFormatSchema),
+  LIBRARY_DOCUMENT_SOCKET: privateSocket,
+  LIBRARY_MAX_DOCUMENT_BYTES: workerBytes.default(maxLibraryTransferBytes),
+  LIBRARY_IMAGE_FORMATS: optionalFormats(imageFormatSchema),
+  LIBRARY_IMAGE_SOCKET: privateSocket,
+  LIBRARY_MAX_IMAGE_BYTES: workerBytes.default(32768),
   LIBRARY_TEXT_FORMATS: z
     .string()
     .max(30)
@@ -90,20 +74,16 @@ const schema = z.object({
 export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   const config = schema.parse(environment);
   const local = config.APP_ENV === 'development' || config.APP_ENV === 'test';
-  if (
-    Boolean(config.LIBRARY_DOCUMENT_FORMATS) !== Boolean(config.LIBRARY_DOCUMENT_SOCKET) ||
-    (!local && config.LIBRARY_DOCUMENT_SOCKET)
-  )
-    throw new Error(
-      'Document uploads require a local extraction socket and explicit format selection.',
-    );
-  if (
-    Boolean(config.LIBRARY_IMAGE_FORMATS) !== Boolean(config.LIBRARY_IMAGE_SOCKET) ||
-    (!local && config.LIBRARY_IMAGE_SOCKET)
-  )
-    throw new Error(
-      'Image uploads require a local inspection socket and explicit format selection.',
-    );
+  for (const [formats, socket, kind] of [
+    [config.LIBRARY_DOCUMENT_FORMATS, config.LIBRARY_DOCUMENT_SOCKET, 'Document'],
+    [config.LIBRARY_IMAGE_FORMATS, config.LIBRARY_IMAGE_SOCKET, 'Image'],
+    [config.LIBRARY_AUDIO_FORMATS, config.LIBRARY_AUDIO_SOCKET, 'Audio'],
+  ] as const) {
+    if (Boolean(formats) !== Boolean(socket) || (!local && socket))
+      throw new Error(
+        kind + ' uploads require a local inspection socket and explicit format selection.',
+      );
+  }
   if (local) {
     if (!config.FIREBASE_PROJECT_ID.startsWith('demo-')) {
       throw new Error('Local development/tests require a demo- project.');

@@ -1,9 +1,8 @@
 # M07 next actions
 
-1. Verify the document checkpoint on draft PR20 against the exact remote
-   head, tree, push and PR CI. The previous verified head is 7545b6f.
-   Read DOCUMENT_EXTRACTION, M07_DOCUMENT_CHECKS and M07_IMPLEMENTATION_PLAN.
-2. Continue with private audio and video transport. Verify size configuration,
+1. Verify the audio change on PR20 from document head 65efc1c. Then implement
+   the owner-requested fresh MCQ mocks, practice and detailed review.
+2. Continue M07 with M4A and video. Verify size configuration,
    bounded streaming, worker isolation, media validation, authenticated playback,
    interruption, expiry and deletion before enabling each format.
 3. Extend synthetic editor compatibility, OCR where appropriate, consented

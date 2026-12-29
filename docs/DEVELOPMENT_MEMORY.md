@@ -899,3 +899,10 @@ DOCUMENT_EXTRACTION and M07_DOCUMENT_CHECKS. Use the committed synthetic samples
 and native suites in workers/files for repeatable tests. The earlier isolated
 experiments are superseded. No new packages, production deployment or live AI
 calls. Keep M07 open for the remaining scope in NEXT_ACTIONS.
+
+## 2026-12-30 — M07 short audio
+
+Verified both document runs and resumed the interrupted opt-in WAV and MP3
+work in the Desktop checkout. The original scratch directory did not survive
+the interruption. Use the tracked worker and tests in AUDIO_INSPECTION.
+The owner prioritizes fresh mocks and section practice after this change.

@@ -56,3 +56,10 @@ excerpt goes to the synthetic provider. The API assigns the source location.
 CI exercises fixed worker replies for known samples. The host-specific native
 tests are separate. OCR, larger streams, audio, video, transcription, wider
 compatibility, production review and release acceptance remain pending.
+
+## Published verification
+
+Branch and draft PR20 matched 65efc1c3b0eef8f95482e147e69a38b85c2a8781
+with tree f87f6e32451d78ee8bb4845d2e2193aa27fcceef. Push 51648621505
+and PR 51648627644 passed. Each run included 799 backend cases including
+449 standalone unit cases, 29 Chromium journeys and 17 offline cases.

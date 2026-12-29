@@ -1,3 +1,4 @@
+import { audioSamples } from './library-audio.js';
 import { documentSamples } from './library-documents.js';
 import { imageSamples, largePng } from './library-images.js';
 import { mkdirSync, chmodSync, rmdirSync } from 'node:fs';
@@ -16,6 +17,7 @@ export function startLibraryScanner(path: string) {
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
     'Private synthetic study note.\n'.repeat(2500),
     largePng.buffer,
+    ...audioSamples.map((a) => a.buffer),
     ...documentSamples.map((d) => d.buffer),
     ...imageSamples.map((sample) => sample.buffer),
   ].map((sample) => {
@@ -68,7 +70,7 @@ export function startImageFixture(path: string) {
           return;
         }
         socket.end(
-          [largePng, ...imageSamples].some(
+          [largePng, ...imageSamples, ...audioSamples].some(
             (file) =>
               file.code === data[0] &&
               file.buffer.length === length &&

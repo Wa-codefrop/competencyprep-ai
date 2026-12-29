@@ -1,3 +1,4 @@
+import { audioSamples } from '../fixtures/library-audio.js';
 import { documentSamples } from '../fixtures/library-documents.js';
 import { imageSamples, largePng } from '../fixtures/library-images.js';
 import type { Page, APIRequestContext } from '@playwright/test';
@@ -60,7 +61,7 @@ test('private library organizes folders and safely handles a text upload and del
   await expect(page.getByText('Folder saved.')).toBeVisible();
   await page.getByLabel('View and upload folder').selectOption({ label: 'Data structures' });
   const text = 'Queue example\nFirst-in first-out. <b>Plain text</b>';
-  await page.getByLabel('Add text files').setInputFiles([
+  await page.getByLabel('Add files to your library').setInputFiles([
     { name: 'Queues.txt', mimeType: 'text/plain', buffer: Buffer.from(text) },
     {
       name: 'Examples.csv',
@@ -168,7 +169,7 @@ test('a verified student previews private static images without exposing them to
   await verifiedLearner(page, request);
   await page.getByRole('link', { name: 'Digital library', exact: true }).click();
   await page
-    .getByLabel('Add text files, documents or images')
+    .getByLabel('Add files to your library')
     .setInputFiles(imageSamples.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })));
   await expect(page.getByRole('article')).toHaveCount(3, { timeout: 15000 });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -216,7 +217,7 @@ test('a student resumes a private TXT upload after interruption and reload', asy
     }
     return route.continue();
   });
-  await page.getByLabel('Add text files').setInputFiles(input);
+  await page.getByLabel('Add files to your library').setInputFiles(input);
   await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
   await page.reload();
   const row = page.getByRole('article').filter({ hasText: input.name });
@@ -253,9 +254,7 @@ test('an interrupted PNG resumes after reload and stays private until inspection
     if (offsets.length === 3) return route.abort('failed');
     return route.continue();
   });
-  await page
-    .getByLabel('Add text files, documents or images')
-    .setInputFiles({ name, buffer, mimeType });
+  await page.getByLabel('Add files to your library').setInputFiles({ name, buffer, mimeType });
   await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
   await page.reload();
   const row = page.getByRole('article').filter({ hasText: name });
@@ -283,7 +282,7 @@ test('document previews preserve source locations across reload and escape all e
 }) => {
   await verifiedLearner(page, request);
   await page.getByRole('link', { name: 'Digital library', exact: true }).click();
-  const input = page.getByLabel('Add text files, documents or images');
+  const input = page.getByLabel('Add files to your library');
   await input.setInputFiles(
     documentSamples.map(({ name, mimeType, buffer }) => ({ name, mimeType, buffer })),
   );
@@ -322,9 +321,7 @@ test('PDF study shares only the selected passage with consent and cites the sour
   await connectStudyFixture(page);
   await page.getByRole('link', { name: 'Digital library', exact: true }).click();
   const { name, mimeType, buffer } = documentSamples[0]!;
-  await page
-    .getByLabel('Add text files, documents or images')
-    .setInputFiles({ name, mimeType, buffer });
+  await page.getByLabel('Add files to your library').setInputFiles({ name, mimeType, buffer });
   const row = page.getByRole('article').filter({ hasText: name });
   await row.getByRole('button', { name: 'Preview', exact: true }).click();
   await row.getByText('Study selected lines with AI').click();
@@ -344,4 +341,57 @@ test('PDF study shares only the selected passage with consent and cites the sour
     'Notes.pdf · Page 2 · Line 2',
   );
   await expect(consent).not.toBeChecked();
+});
+
+test('audio clips resume privately, expose native controls and stay out of AI study', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await page.getByRole('link', { name: 'Digital library', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  let interrupted = false;
+  const offsets: number[] = [];
+  await page.route('**/files/*/parts', async (route) => {
+    const offset: number = route.request().postDataJSON().offset;
+    offsets.push(offset);
+    if (!interrupted && offset === 32768) {
+      interrupted = true;
+      return route.abort('failed');
+    }
+    return route.continue();
+  });
+  for (const { name, mimeType, buffer, seconds } of audioSamples) {
+    const input = { name, mimeType, buffer };
+    await page.getByLabel('Add files to your library').setInputFiles(input);
+    const row = page.getByRole('article').filter({ hasText: name });
+    if (mimeType === 'audio/wav') {
+      await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
+      await page.reload();
+      await expect(row).toContainText('32 KiB of');
+      await expect(row.getByRole('button', { name: 'Preview', exact: true })).toHaveCount(0);
+      await row.getByLabel('Resume with original file').setInputFiles(input);
+    }
+    await row.getByRole('button', { name: 'Preview', exact: true }).click();
+    const player = row.getByLabel('Preview of ' + name);
+    await expect(player).toBeVisible();
+    await expect
+      .poll(() => player.evaluate((a: HTMLAudioElement) => a.duration))
+      .toBeCloseTo(seconds, 1);
+    expect(
+      await player.evaluate((a: HTMLAudioElement) => a.controls && a.paused && !a.autoplay),
+    ).toBe(true);
+    await expect(row.getByText('Study selected lines with AI')).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    const saved = page.waitForEvent('download');
+    await row.getByRole('button', { name: 'Download', exact: true }).click();
+    expect((await readFile(await (await saved).path())).equals(buffer)).toBe(true);
+    await row.getByRole('button', { name: 'Remove file' }).click();
+    await row.getByRole('button', { name: 'Confirm removal' }).click();
+    await expect(player).toHaveCount(0);
+    await expect(row).toHaveCount(0);
+  }
+  expect(offsets).toEqual([0, 32768, 32768, 0, 32768]);
 });

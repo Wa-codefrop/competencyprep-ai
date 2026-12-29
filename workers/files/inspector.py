@@ -12,7 +12,7 @@ import time
 DECODER = str(Path(__file__).resolve().with_name('decode.py'))
 MAX_BYTES = 256 * 1024
 DOCUMENTS = {4: 'PDF', 5: 'DOCX', 6: 'PPTX', 7: 'XLSX'}
-TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS}
+TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS, 8: 'WAV', 9: 'MP3'}
 
 
 def inspect(kind, data, timeout=5):
@@ -25,6 +25,7 @@ def inspect(kind, data, timeout=5):
         '--new-session', '--clearenv', '--cap-drop', 'ALL', '--ro-bind', '/usr/lib', '/usr/lib',
         '--ro-bind', '/usr/lib64', '/usr/lib64', '--symlink', 'usr/lib', '/lib',
         '--symlink', 'usr/lib64', '/lib64', '--ro-bind', '/usr/bin/python3.14', '/usr/bin/python3.14',
+        '--ro-bind', str(Path(DECODER).with_name('audio_check.py')), '/audio_check.py',
         '--ro-bind', DECODER, '/decode.py',
         '--ro-bind', str(Path(DECODER).with_name('office.py')), '/office.py',
         '--ro-bind', str(Path(DECODER).with_name('pdf_text.py')), '/pdf_text.py',

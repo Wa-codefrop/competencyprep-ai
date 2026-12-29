@@ -15,6 +15,7 @@ export type LibraryPolicy = {
   formats: LibraryFormat[];
   maxFileBytes: number;
   maxImageBytes: number;
+  maxAudioBytes: number;
   maxDocumentBytes: number;
   allowanceBytes: number;
   dailyLimit: number;
@@ -24,6 +25,7 @@ export const libraryDefaults: LibraryPolicy = {
   formats: ['txt', 'csv'],
   maxFileBytes: maxTextBytes,
   maxImageBytes: 32768,
+  maxAudioBytes: maxLibraryTransferBytes,
   maxDocumentBytes: maxLibraryTransferBytes,
   allowanceBytes: 1024 * 1024,
   dailyLimit: 30,
@@ -156,6 +158,7 @@ export function view(s: State, at: number, policy: LibraryPolicy): LibraryView {
     allowanceBytes: policy.allowanceBytes,
     maxFileBytes: policy.maxFileBytes,
     maxImageBytes: policy.maxImageBytes,
+    maxAudioBytes: policy.maxAudioBytes,
     maxDocumentBytes: policy.maxDocumentBytes,
     formats: policy.formats,
     quotaWarning: usedBytes + reservedBytes >= policy.allowanceBytes * 0.8,

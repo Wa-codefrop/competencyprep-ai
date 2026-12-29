@@ -5,14 +5,19 @@ export const maxLibraryTransferBytes = 8 * libraryPartBytes;
 export const maxTextBytes = maxLibraryTransferBytes;
 export const maxLibraryBytes = (
   mime: LibraryMime,
-  policy: { maxFileBytes: number; maxImageBytes: number; maxDocumentBytes: number },
-) =>
-  isLibraryDocument(mime)
-    ? Math.min(maxLibraryTransferBytes, policy.maxDocumentBytes)
-    : isLibraryImage(mime)
-      ? Math.min(maxLibraryTransferBytes, policy.maxImageBytes)
-      : Math.min(mime === 'text/csv' ? libraryPartBytes : maxTextBytes, policy.maxFileBytes);
+  policy: Pick<
+    LibraryView,
+    'maxFileBytes' | 'maxImageBytes' | 'maxDocumentBytes' | 'maxAudioBytes'
+  >,
+) => {
+  if (isLibraryAudio(mime)) return Math.min(maxLibraryTransferBytes, policy.maxAudioBytes);
+  if (isLibraryDocument(mime)) return Math.min(maxLibraryTransferBytes, policy.maxDocumentBytes);
+  if (isLibraryImage(mime)) return Math.min(maxLibraryTransferBytes, policy.maxImageBytes);
+  return Math.min(mime === 'text/csv' ? libraryPartBytes : maxTextBytes, policy.maxFileBytes);
+};
 export const libraryTypes = {
+  wav: 'audio/wav',
+  mp3: 'audio/mpeg',
   pdf: 'application/pdf',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -26,6 +31,11 @@ export const libraryTypes = {
 export type LibraryFormat = keyof typeof libraryTypes;
 export type LibraryMime = (typeof libraryTypes)[LibraryFormat];
 export const libraryFormatSchema = z.enum(['txt', 'csv']);
+export const audioFormatSchema = z.enum(['wav', 'mp3']);
+export type AudioMime = (typeof libraryTypes)[z.infer<typeof audioFormatSchema>];
+export function isLibraryAudio(value: LibraryMime): value is AudioMime {
+  return value.startsWith('audio/');
+}
 export const imageFormatSchema = z.enum(['png', 'jpeg', 'webp']);
 export type ImageMime = (typeof libraryTypes)[z.infer<typeof imageFormatSchema>];
 export function isLibraryImage(value: LibraryMime): value is ImageMime {
@@ -66,7 +76,7 @@ const name = z
     'Choose a file or folder name without hidden or path characters.',
   );
 const fileName = name.refine(
-  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp|pdf|docx|pptx|xlsx)$/i.test(s),
+  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp|pdf|docx|pptx|xlsx|wav|mp3)$/i.test(s),
   'Use a single supported extension.',
 );
 const fileHash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -148,6 +158,7 @@ export type LibraryView = {
   allowanceBytes: number;
   maxFileBytes: number;
   maxImageBytes: number;
+  maxAudioBytes: number;
   maxDocumentBytes: number;
   formats: LibraryFormat[];
   quotaWarning: boolean;

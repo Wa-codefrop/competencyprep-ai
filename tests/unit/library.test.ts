@@ -281,3 +281,22 @@ it('requires a private local socket and explicit document allowlist and enforces
   ])
     expect(() => loadConfig(options)).toThrow();
 });
+
+it('keeps audio opt-in, local and size-limited', () => {
+  const socket = '/tmp/synthetic/inspect.sock';
+  const settings = { LIBRARY_AUDIO_SOCKET: socket, LIBRARY_AUDIO_FORMATS: ' WAV,mp3 ' };
+  expect(loadConfig({}).LIBRARY_AUDIO_FORMATS).toBeUndefined();
+  expect(loadConfig(settings).LIBRARY_AUDIO_FORMATS).toEqual(['wav', 'mp3']);
+  expect(loadConfig(settings).LIBRARY_MAX_AUDIO_BYTES).toBe(262144);
+  for (const input of [
+    { LIBRARY_AUDIO_SOCKET: socket },
+    { LIBRARY_AUDIO_FORMATS: 'wav' },
+    { ...settings, LIBRARY_AUDIO_FORMATS: 'wav,WAV' },
+    { ...settings, LIBRARY_AUDIO_FORMATS: 'wav,m4a' },
+    { ...settings, LIBRARY_AUDIO_SOCKET: 'http://localhost' },
+    { ...settings, LIBRARY_MAX_AUDIO_BYTES: '262145' },
+    { ...settings, LIBRARY_MAX_AUDIO_BYTES: '0' },
+    { ...settings, APP_ENV: 'production' },
+  ])
+    expect(() => loadConfig(input)).toThrow();
+});

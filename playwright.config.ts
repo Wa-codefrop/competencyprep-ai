@@ -25,6 +25,8 @@ export default defineConfig({
       command: 'npm run start:api',
       env: {
         PORT: '3101',
+        LIBRARY_AUDIO_FORMATS: 'wav,mp3',
+        LIBRARY_AUDIO_SOCKET: imageSocket,
         LIBRARY_DOCUMENT_FORMATS: 'pdf,docx,pptx,xlsx',
         LIBRARY_DOCUMENT_SOCKET: imageSocket,
         LIBRARY_IMAGE_FORMATS: 'png,jpeg,webp',

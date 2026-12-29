@@ -1,3 +1,4 @@
+import { audioInspector } from './library/audio.js';
 import { documentExtractor } from './library/documents.js';
 import { libraryInventory } from './library/inventory.js';
 import { imageInspector } from './library/images.js';
@@ -232,9 +233,11 @@ export function firebaseServices(config: AppConfig) {
     formats: [
       ...config.LIBRARY_TEXT_FORMATS,
       ...(config.LIBRARY_IMAGE_FORMATS ?? []),
+      ...(config.LIBRARY_AUDIO_FORMATS ?? []),
       ...(config.LIBRARY_DOCUMENT_FORMATS ?? []),
     ],
     maxDocumentBytes: config.LIBRARY_MAX_DOCUMENT_BYTES,
+    maxAudioBytes: config.LIBRARY_MAX_AUDIO_BYTES,
     maxImageBytes: config.LIBRARY_MAX_IMAGE_BYTES,
     allowanceBytes: config.LIBRARY_ALLOWANCE_BYTES,
     maxFileBytes: config.LIBRARY_MAX_TEXT_BYTES,
@@ -256,6 +259,7 @@ export function firebaseServices(config: AppConfig) {
         config.LIBRARY_DOCUMENT_SOCKET
           ? documentExtractor(config.LIBRARY_DOCUMENT_SOCKET)
           : undefined,
+        config.LIBRARY_AUDIO_SOCKET ? audioInspector(config.LIBRARY_AUDIO_SOCKET) : undefined,
       )
     : undefined;
   const cleanup =

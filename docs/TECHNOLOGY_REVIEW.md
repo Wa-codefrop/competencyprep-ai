@@ -157,3 +157,11 @@ No package installation, bundling or redistribution occurred. CI generates
 fixed documents with Python standard library modules. Native tests need the
 reviewed Linux runtime. Validate patched versions, platform isolation, licensing
 and obligations separately before any redistribution or production use.
+
+## Local short audio
+
+Python standard library byte and structure checks handle the narrow WAV
+profile. MP3 uses the preinstalled libmpg123-0t64 1.33.3-2 library in the
+disposable worker. Its installed copyright record lists LGPL-2.1. The worker
+checks version 1.33.3 before decoding. No binary was installed or bundled.
+Review patches, packaging and redistribution before deployment.

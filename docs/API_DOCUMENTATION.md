@@ -335,3 +335,7 @@ previewDigest on /questions. TXT and CSV omit it. A changed digest or revision
 returns 409. The API adds source to each verified document citation.
 Preview and study each charge a download and a processing attempt. Unsupported
 content returns 422 and unavailable extraction returns 503. See DOCUMENT_EXTRACTION.
+
+Optional wav (audio/wav) and mp3 (audio/mpeg) use the existing file endpoints
+and maxAudioBytes. The client plays the authenticated original. The text
+preview and study endpoints reject audio with 415. See AUDIO_INSPECTION.

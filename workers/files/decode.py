@@ -113,7 +113,10 @@ if __name__ == '__main__':
     sys.path.insert(0, '/')
     kind = sys.argv[1]
     document = kind in ('PDF', 'DOCX', 'PPTX', 'XLSX')
-    if kind == 'PDF':
+    if kind in ('WAV', 'MP3'):
+        from audio_check import check_wave, init_mp3
+        check_audio = check_wave if kind == 'WAV' else init_mp3()
+    elif kind == 'PDF':
         from pdf_text import extract
     elif document:
         from office import extract
@@ -135,7 +138,10 @@ if __name__ == '__main__':
     try:
         if not 0 < len(payload) <= MAX_BYTES:
             raise ValueError
-        if document:
+        if kind in ('WAV', 'MP3'):
+            check_audio(payload)
+            result = b'OK'
+        elif document:
             units = extract(kind, payload)
             if not 1 <= len(units) <= 1000 or not any(u['text'].strip() for u in units):
                 raise ValueError

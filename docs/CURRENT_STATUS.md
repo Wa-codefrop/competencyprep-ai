@@ -52,7 +52,14 @@ paragraph, slide and cell references. See DOCUMENT_EXTRACTION and
 M07_DOCUMENT_CHECKS for setup, limits, 66 focused cases, 12 native groups
 and six Chromium journeys repeated with the real local services.
 
-Check the current draft PR20 head and CI before integration. M07 remains
-open for larger streams, wider document compatibility, OCR, audio, video,
-transcription, accessibility and lifecycle verification. M08 follows
-protected M07 integration under ADR-013. No completion tag was issued.
+Document head 65efc1c passed push 51648621505 and PR 51648627644.
+
+## Private audio clips
+
+The optional local WAV and MP3 profiles add private playback and resumable
+uploads with a 256 KiB cap. Audio requires the isolated worker after scanning
+and stays out of text study. See AUDIO_INSPECTION and M07_AUDIO_CHECKS.
+The next owner priority is fresh offline 50-question mocks and ten-question
+practice sets with optional AI assistance. M07 remains open for M4A, video,
+streaming, OCR, transcription, accessibility and lifecycle verification.
+M08 follows protected integration under ADR-013. No completion tag was issued.

@@ -1,3 +1,5 @@
+import type { videoInspector } from '../../apps/api/src/library/video.js';
+import { mediaSamples } from '../fixtures/library-media.js';
 import { audioSamples } from '../fixtures/library-audio.js';
 import type { audioInspector } from '../../apps/api/src/library/audio.js';
 import { documentSamples } from '../fixtures/library-documents.js';
@@ -66,6 +68,8 @@ function fixture(
     maxImageBytes?: number;
     audioCheck?: ReturnType<typeof audioInspector>;
     maxAudioBytes?: number;
+    videoCheck?: ReturnType<typeof videoInspector>;
+    maxVideoBytes?: number;
     documents?: ReturnType<typeof documentExtractor>;
     maxDocumentBytes?: number;
   } = {},
@@ -85,18 +89,22 @@ function fixture(
       allowanceBytes: options.allowanceBytes ?? libraryDefaults.allowanceBytes,
       maxDocumentBytes: options.maxDocumentBytes ?? libraryDefaults.maxDocumentBytes,
       maxAudioBytes: options.maxAudioBytes ?? libraryDefaults.maxAudioBytes,
-      formats: options.audioCheck
-        ? ['txt', 'wav', 'mp3']
-        : options.documents
-          ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
-          : options.imageCheck
-            ? ['txt', 'csv', 'png', 'jpeg', 'webp']
-            : libraryDefaults.formats,
+      maxVideoBytes: options.maxVideoBytes ?? libraryDefaults.maxVideoBytes,
+      formats: options.videoCheck
+        ? ['txt', 'mp4', 'webm', 'm4a']
+        : options.audioCheck
+          ? ['txt', 'wav', 'mp3', 'm4a']
+          : options.documents
+            ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
+            : options.imageCheck
+              ? ['txt', 'csv', 'png', 'jpeg', 'webp']
+              : libraryDefaults.formats,
       maxImageBytes: options.maxImageBytes ?? libraryDefaults.maxImageBytes,
     },
     options.imageCheck,
     options.documents,
     options.audioCheck,
+    options.videoCheck,
   );
   const client = request(
     createApp({
@@ -1390,5 +1398,153 @@ describe('private audio uploads', () => {
       expect(reached).toBe(scanned);
       expect((await f.s.list(f.uid)).files).toHaveLength(0);
     }
+  });
+});
+
+describe('verified private media delivery', () => {
+  const input = (item: (typeof mediaSamples)[number]) => ({
+    ...intent(item.buffer),
+    name: item.name,
+    mime: item.mimeType,
+  });
+  const upload = '/files/upload-intents';
+  const settings = {
+    videoCheck: async () => {},
+    audioCheck: async () => {},
+    maxVideoBytes: 2097152,
+  };
+  const read = (f: ReturnType<typeof fixture>, id: string, range = 'bytes=0-80', revision = 1) =>
+    f
+      .call('get', '/files/' + id + '/media')
+      .set('Range', range)
+      .set('X-Library-Revision', String(revision));
+  it('enforces type, size, privileges, inspection after scanning and revision checks on every media request', async () => {
+    const other = fixture(),
+      steps: string[] = [];
+    let online = false;
+    const f = fixture({
+      ...settings,
+      scan: async () => {
+        steps.push('scan');
+      },
+      videoCheck: async () => {
+        steps.push('video');
+        if (!online) throw new ApiError(503, 'VIDEO_INSPECTION_UNAVAILABLE', 'Unavailable');
+      },
+      audioCheck: async () => {
+        steps.push('audio');
+      },
+    });
+    const narrow = fixture({ ...settings, maxVideoBytes: 200 });
+    await narrow.call('post', upload, input(mediaSamples[1]!)).expect(413);
+    for (const item of mediaSamples.slice(0, 2)) {
+      const id = randomUUID(),
+        path = '/files/' + id;
+      await other.call('post', upload, input(item)).expect(415);
+      await f.call('post', upload, { ...input(item), mime: 'video/webm' }).expect(400);
+      await f.call('post', upload, input(item), id).expect(200);
+      await read(f, id).expect(404);
+      if (item.mimeType === 'video/mp4') {
+        await f.call('post', path + '/complete', content(item.buffer)).expect(503);
+        online = true;
+      }
+      await f.call('post', path + '/complete', content(item.buffer)).expect(200);
+      await f.client.get('/api/v1' + path + '/media').expect(401);
+      await read(other, id).expect(404);
+      await read(fixture({ ...settings, verified: false }), id).expect(403);
+      await read(f, id, 'bytes=0-1', 3).expect(409);
+      await read(f, id, 'bytes=23-1').expect(416);
+      await f.call('get', path + '/media').expect(400);
+      await read(f, id)
+        .expect(206)
+        .expect('Cache-Control', 'private, no-store')
+        .expect('Content-Type', item.mimeType)
+        .expect('Content-Range', 'bytes 0-80/' + item.buffer.length);
+      await f
+        .call('post', path + '/questions', {
+          purpose: 'Summary',
+          firstLine: 1,
+          lastLine: 1,
+          expectedRevision: 1,
+          question: '',
+          aiConsent: true,
+        })
+        .expect(415);
+      await f.call('delete', path).expect(200);
+      await read(f, id).expect(404);
+    }
+    expect(steps).toEqual(['scan', 'audio', 'scan', 'video', 'scan', 'video']);
+  });
+  it('rejects mismatched signatures before any scan, refuses media reads of text', async () => {
+    const f = fixture({
+      ...settings,
+      scan: async () => {
+        throw Error('unexpected scan');
+      },
+    });
+    for (const item of mediaSamples) {
+      const id = randomUUID();
+      await f.s.reserve(f.uid, id, {
+        ...input(item),
+        bytes: sample.length,
+        sha256: digest(sample),
+      });
+      await f.call('post', '/files/' + id + '/complete', content()).expect(422);
+    }
+    const text = fixture(),
+      id = randomUUID();
+    await text.s.reserve(text.uid, id, intent());
+    await text.s.complete(text.uid, id, content().base64);
+    await read(text, id).expect(415);
+  });
+  it('validates two digest blocks across a boundary, detects corruption and rechecks deletion after storage reads', async () => {
+    const f = fixture(settings),
+      id = randomUUID(),
+      video = mediaSamples[2]!,
+      request = input(video);
+    await f.s.reserve(f.uid, id, request);
+    for (let offset = 0; offset < video.buffer.length; offset += 32768)
+      await f.s.append(f.uid, id, {
+        offset,
+        sha256: request.sha256,
+        ...content(video.buffer.subarray(offset, offset + 32768)),
+      });
+    await f.s.finish(f.uid, id, request.sha256);
+    const page = await f.s.media(f.uid, id, 1, 'bytes=262132-262150');
+    expect(page.bytes.equals(video.buffer.subarray(262132, 262151))).toBe(true);
+    const ref = f.doc.collection('private').doc('library');
+    const row = (await ref.get()).data()!.rows[0];
+    expect(row.rangeDigests).toHaveLength(2);
+    expect(JSON.stringify(await f.s.list(f.uid))).not.toContain('rangeDigests');
+    await ref.update({
+      rows: [{ ...row, rangeDigests: [row.rangeDigests[0], digest('changed')] }],
+    });
+    await read(f, id, 'bytes=262144-').expect(503);
+    await ref.update({ rows: [row] });
+    const original = f.objects.read;
+    f.objects.read = async (...args) => {
+      const bytes = await original(...args);
+      await f.s.remove(f.uid, id);
+      return bytes;
+    };
+    await read(f, id).expect(404);
+    expect((await f.s.list(f.uid)).usedBytes).toBe(0);
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
+  });
+  it('expires a partial video and reclaims its reservation and quarantine', async () => {
+    const f = fixture(settings),
+      id = randomUUID(),
+      video = mediaSamples[2]!,
+      request = input(video);
+    await f.s.reserve(f.uid, id, request);
+    await f.s.append(f.uid, id, {
+      offset: 0,
+      sha256: request.sha256,
+      ...content(video.buffer.subarray(0, 32768)),
+    });
+    f.clock.at = new Date(f.clock.at.getTime() + 86400001);
+    expect((await f.s.list(f.uid, true)).files).toHaveLength(0);
+    await expect(f.s.finish(f.uid, id, request.sha256)).rejects.toMatchObject({ status: 404 });
+    expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
   });
 });

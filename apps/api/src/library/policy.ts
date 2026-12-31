@@ -3,6 +3,8 @@ import {
   libraryFileSchema,
   libraryPartBytes,
   maxTextBytes,
+  maxVideoBytes,
+  mediaRangeBytes,
   maxLibraryTransferBytes,
   libraryFolderSchema,
   type LibraryFormat,
@@ -16,6 +18,7 @@ export type LibraryPolicy = {
   maxFileBytes: number;
   maxImageBytes: number;
   maxAudioBytes: number;
+  maxVideoBytes: number;
   maxDocumentBytes: number;
   allowanceBytes: number;
   dailyLimit: number;
@@ -26,6 +29,7 @@ export const libraryDefaults: LibraryPolicy = {
   maxFileBytes: maxTextBytes,
   maxImageBytes: 32768,
   maxAudioBytes: maxLibraryTransferBytes,
+  maxVideoBytes: maxLibraryTransferBytes,
   maxDocumentBytes: maxLibraryTransferBytes,
   allowanceBytes: 1024 * 1024,
   dailyLimit: 30,
@@ -44,10 +48,15 @@ const row = z
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     objectId: z.string().uuid().nullable(),
     generation: z.string().min(1).max(50).nullable(),
+    rangeDigests: z
+      .array(z.string().regex(/^[a-f0-9]{64}$/))
+      .min(2)
+      .max(maxVideoBytes / mediaRangeBytes)
+      .optional(),
     parts: z
       .array(part)
       .min(1)
-      .max(maxLibraryTransferBytes / libraryPartBytes)
+      .max(maxVideoBytes / libraryPartBytes)
       .optional(),
     pendingPart: z
       .object({ objectId: z.string().uuid(), until: z.string().datetime() })
@@ -56,20 +65,26 @@ const row = z
     leaseUntil: z.string().datetime().nullable(),
   })
   .strict()
-  .superRefine(({ file, objectId, generation, leaseUntil, parts, pendingPart }, ctx) => {
-    if (
-      (file.status === 'available' && (!generation || !objectId || file.expiresAt)) ||
-      (file.status === 'reserved' && (!file.expiresAt || objectId || generation)) ||
-      (file.status === 'uploading' && (!objectId || !leaseUntil || !file.expiresAt)) ||
-      (file.status === 'deleting' && !objectId && !parts && !pendingPart) ||
-      ((parts || pendingPart) &&
-        (file.bytes <= libraryPartBytes ||
-          file.status === 'available' ||
-          (parts?.length ?? 0) + (pendingPart ? 1 : 0) > Math.ceil(file.bytes / libraryPartBytes) ||
-          (pendingPart && file.status === 'uploading')))
-    )
-      ctx.addIssue({ code: 'custom', message: 'Invalid stored lifecycle.' });
-  });
+  .superRefine(
+    ({ file, objectId, generation, leaseUntil, parts, pendingPart, rangeDigests }, ctx) => {
+      if (
+        (file.status === 'available' &&
+          file.bytes > mediaRangeBytes &&
+          rangeDigests?.length !== Math.ceil(file.bytes / mediaRangeBytes)) ||
+        (file.status === 'available' && (!generation || !objectId || file.expiresAt)) ||
+        (file.status === 'reserved' && (!file.expiresAt || objectId || generation)) ||
+        (file.status === 'uploading' && (!objectId || !leaseUntil || !file.expiresAt)) ||
+        (file.status === 'deleting' && !objectId && !parts && !pendingPart) ||
+        ((parts || pendingPart) &&
+          (file.bytes <= libraryPartBytes ||
+            file.status === 'available' ||
+            (parts?.length ?? 0) + (pendingPart ? 1 : 0) >
+              Math.ceil(file.bytes / libraryPartBytes) ||
+            (pendingPart && file.status === 'uploading')))
+      )
+        ctx.addIssue({ code: 'custom', message: 'Invalid stored lifecycle.' });
+    },
+  );
 const times = z.array(z.number().int().nonnegative()).max(100);
 export const libraryState = z
   .object({
@@ -79,6 +94,7 @@ export const libraryState = z
     scans: times.default([]),
     edits: times,
     downloads: times,
+    mediaReads: times.default([]),
   })
   .strict()
   .superRefine((s, ctx) => {
@@ -122,14 +138,18 @@ export function validateFolder(s: State, folder: LibraryFolder) {
 }
 export function consume(
   s: State,
-  kind: 'intents' | 'edits' | 'downloads' | 'scans',
+  kind: 'intents' | 'edits' | 'downloads' | 'scans' | 'mediaReads',
   at: number,
   policy: LibraryPolicy,
 ) {
   const window = kind === 'intents' || kind === 'scans' ? 86400000 : 60000;
-  const limit = { intents: policy.dailyLimit, scans: policy.scanLimit, edits: 30, downloads: 5 }[
-    kind
-  ];
+  const limit = {
+    intents: policy.dailyLimit,
+    scans: policy.scanLimit,
+    edits: 30,
+    downloads: 5,
+    mediaReads: 40,
+  }[kind];
   const recent = s[kind].filter((t) => at - t < window);
   if (
     recent.length >= limit ||
@@ -159,6 +179,7 @@ export function view(s: State, at: number, policy: LibraryPolicy): LibraryView {
     maxFileBytes: policy.maxFileBytes,
     maxImageBytes: policy.maxImageBytes,
     maxAudioBytes: policy.maxAudioBytes,
+    maxVideoBytes: policy.maxVideoBytes,
     maxDocumentBytes: policy.maxDocumentBytes,
     formats: policy.formats,
     quotaWarning: usedBytes + reservedBytes >= policy.allowanceBytes * 0.8,

@@ -1,3 +1,4 @@
+import { mediaSamples } from './library-media.js';
 import { audioSamples } from './library-audio.js';
 import { documentSamples } from './library-documents.js';
 import { imageSamples, largePng } from './library-images.js';
@@ -17,6 +18,7 @@ export function startLibraryScanner(path: string) {
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
     'Private synthetic study note.\n'.repeat(2500),
     largePng.buffer,
+    ...mediaSamples.map((a) => a.buffer),
     ...audioSamples.map((a) => a.buffer),
     ...documentSamples.map((d) => d.buffer),
     ...imageSamples.map((sample) => sample.buffer),
@@ -32,7 +34,7 @@ export function startLibraryScanner(path: string) {
     socket.on('error', () => socket.destroy());
     socket.on('data', (chunk) => {
       data = Buffer.concat([data, chunk]);
-      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 262162))
+      if (data.length >= 14 && (data.length >= 18 + data.readUInt32BE(10) || data.length > 2097170))
         socket.end(
           allowed.some((expected) => expected.equals(data))
             ? 'stream: OK\0'
@@ -58,7 +60,7 @@ export function startImageFixture(path: string) {
       data = Buffer.concat([data, chunk]);
       if (data.length < 5) return;
       const length = data.readUInt32BE(1);
-      if (data.length >= length + 5 || data.length > 262149) {
+      if (data.length >= length + 5 || data.length > 2097157) {
         const doc = documentSamples.find(
           (file) =>
             file.code === data[0] &&
@@ -70,7 +72,7 @@ export function startImageFixture(path: string) {
           return;
         }
         socket.end(
-          [largePng, ...imageSamples, ...audioSamples].some(
+          [largePng, ...imageSamples, ...audioSamples, ...mediaSamples].some(
             (file) =>
               file.code === data[0] &&
               file.buffer.length === length &&

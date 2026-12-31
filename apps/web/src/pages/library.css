@@ -131,14 +131,22 @@
   margin-block: 0.75rem;
 }
 
-.private-library .library-audio {
+.private-library .library-media {
   margin: 1rem 0 0;
 }
-.private-library .library-audio audio {
+.private-library .library-media audio {
   width: 100%;
   max-width: 32rem;
 }
-.private-library .library-audio figcaption {
+.private-library .library-media figcaption {
   margin-top: 0.5rem;
   font-size: 0.9rem;
+}
+
+.private-library .library-media video {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  border-radius: 0.65rem;
+  background: #111;
 }

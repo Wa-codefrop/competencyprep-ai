@@ -12,26 +12,44 @@ import time
 DECODER = str(Path(__file__).resolve().with_name('decode.py'))
 MAX_BYTES = 256 * 1024
 DOCUMENTS = {4: 'PDF', 5: 'DOCX', 6: 'PPTX', 7: 'XLSX'}
-TYPES = {1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS, 8: 'WAV', 9: 'MP3'}
+MEDIA = {10: 'M4A', 11: 'MP4', 12: 'WEBM'}
+PLUGIN = Path(DECODER).parents[2] / '.local/file-worker/media.so'
+TYPES = {**MEDIA, 1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS, 8: 'WAV', 9: 'MP3'}
+
+
+def max_bytes(kind):
+    return (2 << 20) if kind in ('MP4', 'WEBM') else MAX_BYTES
 
 
 def inspect(kind, data, timeout=5):
-    if kind not in (*TYPES.values(), 'probe') or len(data) > MAX_BYTES:
+    if kind not in (*TYPES.values(), 'probe') or len(data) > max_bytes(kind):
         return b'REJECT'
     document = kind in DOCUMENTS.values()
     limit = 65536 if document else 8
+    plugin = []
+    if kind in MEDIA.values():
+        try:
+            info = PLUGIN.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077 or PLUGIN.resolve() != PLUGIN):
+                return b'ERROR'
+        except OSError:
+            return b'ERROR'
+        plugin = ['--ro-bind', str(PLUGIN), '/media.so',
+                  '--ro-bind', str(Path(DECODER).with_name('media_check.py')), '/media_check.py']
     command = [
         '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns', '--die-with-parent',
         '--new-session', '--clearenv', '--cap-drop', 'ALL', '--ro-bind', '/usr/lib', '/usr/lib',
         '--ro-bind', '/usr/lib64', '/usr/lib64', '--symlink', 'usr/lib', '/lib',
         '--symlink', 'usr/lib64', '/lib64', '--ro-bind', '/usr/bin/python3.14', '/usr/bin/python3.14',
         '--ro-bind', str(Path(DECODER).with_name('audio_check.py')), '/audio_check.py',
-        '--ro-bind', DECODER, '/decode.py',
+        *plugin, '--ro-bind', DECODER, '/decode.py',
         '--ro-bind', str(Path(DECODER).with_name('office.py')), '/office.py',
         '--ro-bind', str(Path(DECODER).with_name('pdf_text.py')), '/pdf_text.py',
         '--size', '1048576', '--tmpfs', '/tmp',
         '--remount-ro', '/', '--', '/usr/bin/python3.14', '-I', '-S', '-B', '/decode.py', kind,
     ]
+    data = memoryview(data)
     try:
         with subprocess.Popen(command, env={}, close_fds=True, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
@@ -95,7 +113,7 @@ def handle(peer):
     deadline = time.monotonic() + 2
     header = receive(peer, 5, deadline)
     size = int.from_bytes(header[1:], 'big')
-    if header[0] not in TYPES or not 1 <= size <= MAX_BYTES:
+    if header[0] not in TYPES or not 1 <= size <= max_bytes(TYPES[header[0]]):
         raise ValueError
     payload = receive(peer, size, deadline)
     peer.sendall(inspect(TYPES[header[0]], payload))

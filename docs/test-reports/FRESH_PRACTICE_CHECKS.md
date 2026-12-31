@@ -36,3 +36,10 @@ These checks establish the tested behavior. They do not evaluate live
 model quality, instructor calibration, all 778 topics, production storage,
 ongoing cloud costs or unlimited generation. Fixed-bank retries can repeat.
 See [Fresh practice](../FRESH_PRACTICE.md) for the feature and limits.
+
+## Remote verification
+
+The branch head 92eb3710dbce7a0b3f7a0d87fddfd184529ab2cb matched remote
+tree 512dc2a51efab87d3c3772204958877b7d08fba1 on draft PR20. Push run
+52612729937 and PR run 52612743061 passed, including 823 backend tests,
+32 Chromium journeys and 17 calibration checks.

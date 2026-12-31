@@ -60,3 +60,10 @@ The API assembles bounded plain text and image bytes. Image decoding
 runs only in the isolated worker. The larger planning limits above
 still require streaming, isolated extraction and separate deployment testing.
 Inventory uses metadata only and leaves unverified ownership untouched.
+
+## Optional local clip inspection
+
+Worker codes 10 through 12 select M4A, MP4 and WebM. The supervisor mounts
+the private native plug-in for these jobs only. The API accepts a complete
+OK verdict after scanning. See [media inspection](MEDIA_INSPECTION.md) for
+codec, decode budget and private delivery constraints.

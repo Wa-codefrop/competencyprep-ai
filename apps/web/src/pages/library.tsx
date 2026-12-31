@@ -1,3 +1,4 @@
+import { MediaPreview, privateClip } from './library-media';
 import { DocumentText } from './library-preview';
 import { TextStudy } from './library-study';
 import { useState, type FormEvent } from 'react';
@@ -14,6 +15,8 @@ import {
   libraryFormat,
   isLibraryImage,
   isLibraryAudio,
+  isLibraryVideo,
+  isLibraryMedia,
   isLibraryDocument,
   type DocumentPreview,
   libraryTypes,
@@ -281,6 +284,7 @@ function OwnerLibrary() {
     id: string;
     text: string;
     document?: DocumentPreview;
+    clip?: Blob;
     revision: number;
   } | null>(null);
   const data = library.data;
@@ -319,6 +323,7 @@ function OwnerLibrary() {
       !libraryFileDetailsSchema.shape.name.safeParse(file.name).success ||
       (file.type &&
         file.type !== libraryTypes[format] &&
+        !(format === 'm4a' && ['audio/x-m4a', 'audio/m4a'].includes(file.type)) &&
         !(format === 'wav' && ['audio/x-wav', 'audio/wave'].includes(file.type))) ||
       (reservation &&
         (reservation.mime !== libraryTypes[format] || reservation.bytes !== file.size))
@@ -382,6 +387,12 @@ function OwnerLibrary() {
   function receive(file: LibraryFile, download: boolean) {
     void run(
       async () => {
+        if (!download && isLibraryMedia(file.mime)) {
+          const clip = await privateClip(file, checkOwner);
+          checkOwner();
+          setPreview({ id: file.id, revision: file.revision, text: '', clip });
+          return;
+        }
         if (!download && isLibraryDocument(file.mime)) {
           const document = await submit<DocumentPreview>('/files/' + file.id + '/preview', {
             expectedRevision: file.revision,
@@ -403,10 +414,9 @@ function OwnerLibrary() {
           setPreview({
             id: file.id,
             revision: file.revision,
-            text:
-              isLibraryImage(file.mime) || isLibraryAudio(file.mime)
-                ? 'data:' + file.mime + ';base64,' + result.base64
-                : new TextDecoder().decode(bytes),
+            text: isLibraryImage(file.mime)
+              ? 'data:' + file.mime + ';base64,' + result.base64
+              : new TextDecoder().decode(bytes),
           });
           return;
         }
@@ -440,6 +450,7 @@ function OwnerLibrary() {
           ? b.bytes - a.bytes
           : b.createdAt.localeCompare(a.createdAt),
     );
+  const videoFormats = data.formats.filter((format) => isLibraryVideo(libraryTypes[format]));
   const audioFormats = data.formats.filter((format) => isLibraryAudio(libraryTypes[format]));
   const imageFormats = data.formats.filter((format) => isLibraryImage(libraryTypes[format]));
   const documentFormats = data.formats.filter((format) => isLibraryDocument(libraryTypes[format]));
@@ -458,7 +469,7 @@ function OwnerLibrary() {
         <p className="eyebrow">PRIVATE STUDY MATERIALS</p>
         <h1>Digital library</h1>
         <p className="page-intro">
-          Organize your study documents and link them to your learning plan.
+          Organize your study materials and link them to your learning plan.
         </p>
       </header>
       <section className="card">
@@ -497,13 +508,29 @@ function OwnerLibrary() {
           {audioFormats.length > 0 && (
             <>
               Audio clips ({audioFormats.join(', ').toUpperCase()}) up to {size(data.maxAudioBytes)}
-              . Use {audioFormats.includes('wav') && '16-bit PCM WAV'}
-              {audioFormats.length === 2 && ' or '}
-              {audioFormats.includes('mp3') && 'plain MP3 up to 60 seconds'} without tags, artwork
-              or other metadata.{' '}
+              . Supported profiles include{' '}
+              {audioFormats
+                .map((format) =>
+                  format === 'wav'
+                    ? '16-bit PCM WAV'
+                    : format === 'm4a'
+                      ? 'AAC-LC M4A'
+                      : 'plain MP3',
+                )
+                .join(', ')}
+              . Keep clips under a minute and omit artwork.{' '}
             </>
           )}
-          {((audioFormats.length > 0 && data.maxAudioBytes > libraryPartBytes) ||
+          {videoFormats.length > 0 && (
+            <>
+              Video clips (
+              {videoFormats.map((f) => (f === 'mp4' ? 'H.264 MP4' : 'VP8 or VP9 WebM')).join(', ')})
+              up to {size(data.maxVideoBytes)}, 60 seconds and 1280 × 720. Use one video track and
+              at most one matching audio track.{' '}
+            </>
+          )}
+          {((videoFormats.length > 0 && data.maxVideoBytes > libraryPartBytes) ||
+            (audioFormats.length > 0 && data.maxAudioBytes > libraryPartBytes) ||
             (documentFormats.length > 0 && data.maxDocumentBytes > libraryPartBytes) ||
             (textFormats.includes('txt') && data.maxFileBytes > libraryPartBytes) ||
             (imageFormats.length > 0 && data.maxImageBytes > libraryPartBytes)) && (
@@ -720,20 +747,18 @@ function OwnerLibrary() {
                 <figcaption>{f.name} · Original image</figcaption>
               </figure>
             )}
-            {preview?.id === f.id && f.status === 'available' && isLibraryAudio(f.mime) && (
-              <figure className="library-audio">
-                <audio
-                  controls
-                  preload="metadata"
-                  src={preview.text}
-                  aria-label={'Preview of ' + f.name}
-                />
-                <figcaption>{f.name} · Private audio. Transcription is unavailable.</figcaption>
-              </figure>
-            )}
             {preview?.id === f.id &&
               f.status === 'available' &&
-              !isLibraryAudio(f.mime) &&
+              preview.clip &&
+              isLibraryMedia(f.mime) &&
+              (preview.revision === f.revision ? (
+                <MediaPreview key={f.id} file={f} clip={preview.clip} />
+              ) : (
+                <p role="alert">This file changed. Reopen the preview.</p>
+              ))}
+            {preview?.id === f.id &&
+              f.status === 'available' &&
+              !isLibraryMedia(f.mime) &&
               !isLibraryImage(f.mime) && (
                 <>
                   {preview.revision !== f.revision ? (

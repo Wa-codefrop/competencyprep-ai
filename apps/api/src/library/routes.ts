@@ -107,6 +107,29 @@ export function libraryRoutes(service: ReturnType<typeof libraryService>, jobs?:
       await service.preview(owner(res, true), uuid(req.params.id), expectedRevision),
     );
   });
+  r.get('/files/:id/media', async (req, res) => {
+    noFields.parse(req.query);
+    const revision = z
+      .string()
+      .regex(/^(0|[1-9]\d{0,9})$/)
+      .parse(req.header('X-Library-Revision'));
+    const page = await service.media(
+      owner(res, true),
+      uuid(req.params.id),
+      Number(revision),
+      req.header('Range'),
+    );
+    res
+      .status(206)
+      .set({
+        'Content-Type': page.mime,
+        'Cache-Control': 'private, no-store',
+        'Accept-Ranges': 'bytes',
+        'Content-Range': 'bytes ' + page.start + '-' + page.end + '/' + page.size,
+        'Content-Length': String(page.bytes.length),
+      })
+      .end(page.bytes);
+  });
   r.post('/files/:id/download', async (req, res) => {
     noFields.parse(req.body);
     return reply(res, await service.download(owner(res), uuid(req.params.id)));
@@ -202,6 +225,25 @@ export const libraryPaths = {
       [pathId],
       documentPreviewSchema,
     ),
+  },
+  '/files/{id}/media': {
+    get: {
+      summary: 'Read one verified private audio or video range up to 256 KiB',
+      parameters: [
+        pathId,
+        ...['Range', 'X-Library-Revision'].map((name) => ({
+          name,
+          in: 'header',
+          required: true,
+          schema: { type: 'string' },
+        })),
+      ],
+      responses: {
+        '206': { description: 'Owner-only media bytes pinned to a revision and object generation' },
+        '416': { description: 'Unsupported or unsatisfiable range' },
+        default: { description: 'Sanitized error' },
+      },
+    },
   },
   '/files/{id}/download': { post: op('Return authenticated base64 file snapshot', [pathId]) },
   '/files/{id}': {

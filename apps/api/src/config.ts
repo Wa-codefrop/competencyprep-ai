@@ -4,6 +4,8 @@ import {
   libraryFormatSchema,
   imageFormatSchema,
   documentFormatSchema,
+  videoFormatSchema,
+  maxVideoBytes,
   audioFormatSchema,
 } from '@competencyprep/contracts';
 import { z } from 'zod';
@@ -36,6 +38,14 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_VIDEO_FORMATS: optionalFormats(videoFormatSchema),
+  LIBRARY_VIDEO_SOCKET: privateSocket,
+  LIBRARY_MAX_VIDEO_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(maxVideoBytes)
+    .default(maxLibraryTransferBytes),
   LIBRARY_AUDIO_FORMATS: optionalFormats(audioFormatSchema),
   LIBRARY_AUDIO_SOCKET: privateSocket,
   LIBRARY_MAX_AUDIO_BYTES: workerBytes.default(maxLibraryTransferBytes),
@@ -77,6 +87,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
   for (const [formats, socket, kind] of [
     [config.LIBRARY_DOCUMENT_FORMATS, config.LIBRARY_DOCUMENT_SOCKET, 'Document'],
     [config.LIBRARY_IMAGE_FORMATS, config.LIBRARY_IMAGE_SOCKET, 'Image'],
+    [config.LIBRARY_VIDEO_FORMATS, config.LIBRARY_VIDEO_SOCKET, 'Video'],
     [config.LIBRARY_AUDIO_FORMATS, config.LIBRARY_AUDIO_SOCKET, 'Audio'],
   ] as const) {
     if (Boolean(formats) !== Boolean(socket) || (!local && socket))

@@ -12,10 +12,10 @@ import warnings
 MAX_BYTES = 256 * 1024
 
 
-def restrict():
+def restrict(memory_mb=192):
     if os.geteuid() == 0 or sys.version_info[:2] != (3, 14):
         raise RuntimeError
-    resource.setrlimit(resource.RLIMIT_AS, (192 << 20, 192 << 20))
+    resource.setrlimit(resource.RLIMIT_AS, (memory_mb << 20, memory_mb << 20))
     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
@@ -113,7 +113,13 @@ if __name__ == '__main__':
     sys.path.insert(0, '/')
     kind = sys.argv[1]
     document = kind in ('PDF', 'DOCX', 'PPTX', 'XLSX')
-    if kind in ('WAV', 'MP3'):
+    media = kind in ('M4A', 'MP4', 'WEBM')
+    if media:
+        from media_check import init_media
+        check_media = init_media(kind)
+        if kind != 'M4A':
+            MAX_BYTES = 2 << 20
+    elif kind in ('WAV', 'MP3'):
         from audio_check import check_wave, init_mp3
         check_audio = check_wave if kind == 'WAV' else init_mp3()
     elif kind == 'PDF':
@@ -126,7 +132,7 @@ if __name__ == '__main__':
             sys.exit(2)
         Image.MAX_IMAGE_PIXELS = 4000000
     warnings.simplefilter('error')
-    restrict()
+    restrict(384 if media else 192)
     if not (blocked(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM))
             and blocked(lambda: socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
             and blocked(lambda: os.open('/decode.py', os.O_RDONLY))):
@@ -138,7 +144,10 @@ if __name__ == '__main__':
     try:
         if not 0 < len(payload) <= MAX_BYTES:
             raise ValueError
-        if kind in ('WAV', 'MP3'):
+        if media:
+            check_media(payload)
+            result = b'OK'
+        elif kind in ('WAV', 'MP3'):
             check_audio(payload)
             result = b'OK'
         elif document:

@@ -354,3 +354,11 @@ require verified email, a UUID Idempotency-Key and strict JSON.
 The server controls timing and count. Read, change and submit through the
 existing /assessment-attempts routes. A conflict with an active attempt
 returns 409. Unavailable unseen inventory returns 422. See FRESH_PRACTICE.
+
+## Owner media ranges
+
+GET /api/v1/files/{id}/media requires a verified owner, X-Library-Revision
+and a single Range header such as bytes=0-65535. A 206 includes Content-Range,
+the media MIME and private, no-store caching. The maximum is 256 KiB per
+request and 40 reads per owner per minute. Invalid ranges return 416.
+See [media inspection](MEDIA_INSPECTION.md) for the bounded player.

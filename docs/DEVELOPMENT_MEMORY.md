@@ -921,3 +921,18 @@ weights, keys or scores. Read FRESH_PRACTICE before expanding the inventory.
 The qualitative cases are finite and the ten-question drills use a 15-minute
 practice timer. Reviewed fixed-bank retakes keep their earlier semantics.
 Continue M07 under ADR-013. There has been no live provider call or deployment.
+
+## 2026-12-31
+
+Fresh practice head 92eb371 passed push 52612729937 and PR 52612743061.
+
+## Bounded audio and video
+
+The optional local worker now checks M4A, MP4 and WebM. The owner can resume
+an upload, play a short clip using authenticated byte ranges, download it
+or delete it. Browser playback buffers the complete clip. See MEDIA_INSPECTION
+and test-reports/M07_MEDIA_CHECKS for configuration and evidence.
+M07 remains open for OCR, transcription, accessibility, longer transfers
+and lifecycle verification.
+
+Reinstall from the patched lockfile with scripts disabled. The high audit gate passes. One low and eight moderate findings remain.

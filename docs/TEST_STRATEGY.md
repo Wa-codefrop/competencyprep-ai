@@ -97,3 +97,10 @@ mixed mock and drill rotation, replay, concurrent creation, corruption,
 owner isolation and AI-free fallback. Use synthetic plans for provider
 checks and verify mobile review filters and retries. See
 test-reports/FRESH_PRACTICE_CHECKS.md for the executed scope.
+
+## Short clips
+
+Run the library integration and browser suites with deterministic scanner
+fixtures. Independently run the real local decoder suite and repeat playback
+with the real scanner and supervisor. Keep CI and native results separate.
+See [media checks](test-reports/M07_MEDIA_CHECKS.md).

@@ -119,8 +119,16 @@ offers 50-question Part A mocks, ten-question section, course and concept
 practice, shared owner history, optional AI priorities and detailed solutions.
 See FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for inventory,
 verification and limits. Mock generation and grading need no AI connection.
-M07 remains open for M4A, video,
-streaming, OCR, transcription, accessibility and lifecycle verification.
+Fresh practice head 92eb371 passed push 52612729937 and PR 52612743061.
+
+## Bounded audio and video
+
+The optional local worker now checks M4A, MP4 and WebM. The owner can resume
+an upload, play a short clip using authenticated byte ranges, download it
+or delete it. Browser playback buffers the complete clip. See MEDIA_INSPECTION
+and test-reports/M07_MEDIA_CHECKS for configuration and evidence.
+M07 remains open for OCR, transcription, accessibility, longer transfers
+and lifecycle verification.
 M08 follows protected integration under ADR-013. No completion tag was issued.
 
 ## Optional image inspection

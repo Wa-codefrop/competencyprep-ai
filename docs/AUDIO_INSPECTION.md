@@ -48,8 +48,8 @@ The MP3 reader excludes ID3, CRC-protected frames, free-format audio, MPEG-2.5
 and files with common Xing, Info or VBRI headers. It checks each frame boundary,
 then feeds the bounded clip to the installed decoder. Decoded sample count,
 rate and channel count must agree with the frame headers. Decoder acceptance
-cannot establish audio quality or suitability for every browser. M4A, video,
-lecture-length streams, transcription and timestamped AI results remain pending.
+cannot establish audio quality or suitability for every browser. See [media inspection](MEDIA_INSPECTION.md) for M4A and video.
+Lecture-length streams and transcription remain pending.
 
 ## Privacy and processing
 

@@ -165,3 +165,41 @@ profile. MP3 uses the preinstalled libmpg123-0t64 1.33.3-2 library in the
 disposable worker. Its installed copyright record lists LGPL-2.1. The worker
 checks version 1.33.3 before decoding. No binary was installed or bundled.
 Review patches, packaging and redistribution before deployment.
+
+## Local container media inspection
+
+The installed Ubuntu libavformat62, libavcodec62 and libavutil60 packages are
+7:8.0.1-3ubuntu2 on amd64. They report 62.3.100, 62.11.100 and 60.8.100
+respectively and GPL version 2 or later. The installed copyright record
+covers the GPL components and separate third-party terms. The matching
+libavformat-dev, libavcodec-dev and libavutil-dev packages supply build
+headers for this same distribution source and ABI. Use only headers matched
+to the installed package version and the distribution checksum. No runtime
+package replacement, static linking or redistribution. Limit the experiment
+to the disposable local worker. Keep production, native patch, codec and
+redistribution review open. The preinstalled GStreamer 1.28.2 plugins used
+to create local synthetic fixtures identify LGPL muxers and AAC, VP8 and
+Opus encoders and a BSD OpenH264 plugin. No runtime or encoder is bundled.
+
+## 2026-12-31 local dependency review
+
+The high-severity audit failed on js-yaml 4.3.2, tar 8.0.5 and ws 8.23.1.
+npm registry metadata identifies compatible corrections for the Node 24
+workspace. Limit js-yaml to the existing 4.x consumers and retain the
+separate 5.x tree. The tar override continues the existing KI-012 restriction
+on streamed node-gyp installs. Keep install scripts disabled.
+
+| Package | License | Compatibility decision |
+| --- | --- | --- |
+| js-yaml 4.3.3 | MIT | Same argparse 2 dependency, satisfies Firebase CLI and schema parser 4.x ranges |
+| tar 8.2.3 | BlueOak-1.0.0 | Existing major override, Node 22 or newer, rerun Firebase CLI checks |
+| ws 8.23.4 | MIT | Node 10 or newer, within CLI range, no optional native peer required |
+
+Reviewed optional recognition components from Ubuntu resolute packages
+using the package hashes in the system distribution index. The amd64
+builds match the local Linux worker. libtesseract5 5.5.0-1build1 and
+tesseract-ocr-eng 1:4.1.0-2build1 list Apache-2.0. libleptonica6 1.86.0-1
+has a BSD-style notice. PocketSphinx 5.0.4-3ubuntu1 lists BSD-2-Clause,
+Expat for jsmn and separate GPL packaging terms. Use an isolated local
+trial with the matching English data files. No system-wide installation,
+model distribution, private recording or production approval is included.

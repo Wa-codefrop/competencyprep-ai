@@ -1,3 +1,4 @@
+import { mediaSamples } from '../fixtures/library-media.js';
 import { audioSamples } from '../fixtures/library-audio.js';
 import { documentSamples } from '../fixtures/library-documents.js';
 import { imageSamples, largePng } from '../fixtures/library-images.js';
@@ -394,4 +395,87 @@ test('audio clips resume privately, expose native controls and stay out of AI st
     await expect(row).toHaveCount(0);
   }
   expect(offsets).toEqual([0, 32768, 32768, 0, 32768]);
+});
+
+test('private M4A and video clips resume, play through verified byte ranges and release previews', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90000);
+  await verifiedLearner(page, request);
+  await page.goto('/library');
+  await page.setViewportSize({ width: 390, height: 844 });
+  let interrupted = false;
+  await page.route('**/files/*/parts', async (route) => {
+    if (!interrupted && route.request().postDataJSON().offset === 32768) {
+      interrupted = true;
+      return route.abort('failed');
+    }
+    await route.continue();
+  });
+  const ranges: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().endsWith('/media') && response.status() === 206)
+      ranges.push(response.headers()['content-range']!);
+  });
+  for (const { name, mimeType, buffer } of mediaSamples) {
+    const input = { name, mimeType, buffer };
+    await page.getByLabel('Add files to your library').setInputFiles(input);
+    const row = page.getByRole('article').filter({ hasText: name });
+    if (mimeType === 'video/webm') {
+      await expect(page.getByRole('alert')).toContainText('Transfer interrupted');
+      await page.reload();
+      await expect(row).toContainText('32 KiB of');
+      await row.getByLabel('Resume with original file').setInputFiles(input);
+    }
+    const start = ranges.length;
+    await row.getByRole('button', { name: 'Preview', exact: true }).click({ timeout: 20000 });
+    const player = row.getByLabel('Preview of ' + name);
+    await expect(player).toBeVisible();
+    await expect.poll(() => player.evaluate((m: HTMLMediaElement) => m.duration)).toBeCloseTo(2, 0);
+    expect(ranges.slice(start)).toEqual(
+      buffer.length > 262144
+        ? [
+            'bytes 0-262143/' + buffer.length,
+            'bytes 262144-' + (buffer.length - 1) + '/' + buffer.length,
+          ]
+        : ['bytes 0-' + (buffer.length - 1) + '/' + buffer.length],
+    );
+    const src = await player.evaluate(async (m: HTMLMediaElement) => {
+      if (!m.controls || m.autoplay || !m.paused) throw Error('Unexpected playback controls');
+      m.muted = true;
+      await m.play();
+      m.currentTime = 1;
+      m.pause();
+      return m.src;
+    });
+    expect(src.startsWith('blob:')).toBe(true);
+    await expect
+      .poll(() => player.evaluate((m: HTMLMediaElement) => m.currentTime))
+      .toBeGreaterThanOrEqual(0.95);
+    await expect(row.getByText('Study selected lines with AI')).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    const saved = page.waitForEvent('download');
+    await row.getByRole('button', { name: 'Download', exact: true }).click();
+    expect((await readFile(await (await saved).path())).equals(buffer)).toBe(true);
+    await row.getByRole('button', { name: 'Close preview' }).click();
+    await expect(player).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (url) =>
+            fetch(url).then(
+              () => false,
+              () => true,
+            ),
+          src,
+        ),
+      )
+      .toBe(true);
+    await row.getByRole('button', { name: 'Remove file' }).click();
+    await row.getByRole('button', { name: 'Confirm removal' }).click();
+    await expect(row).toHaveCount(0);
+  }
 });

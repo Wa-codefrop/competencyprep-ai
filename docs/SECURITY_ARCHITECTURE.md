@@ -263,3 +263,10 @@ Optional image inspection requires a private local socket, an explicitly allowed
 type and a clean scan before decoding in a one-use process. See IMAGE_INSPECTION
 for runtime isolation checks, storage policy and restrictions. The API rejects
 image requests to the text assistance endpoint.
+
+## Local media boundary
+
+Never issue public object URLs. Each range requires a verified owner, active
+format, current revision, server-pinned generation and matching block digests.
+Recheck after reading. A compromised or unavailable local decoder cannot
+grant access to storage. See [media inspection](MEDIA_INSPECTION.md).

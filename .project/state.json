@@ -125,7 +125,9 @@
     "M07-DOCUMENT-PROFILES-PUBLISH",
     "M07-SHORT-AUDIO-LOCAL",
     "M07-SHORT-AUDIO-PUBLISH",
-    "MCQ-FRESH-PRACTICE-LOCAL"
+    "MCQ-FRESH-PRACTICE-LOCAL",
+    "MCQ-FRESH-PRACTICE-PUBLISH",
+    "M07-MEDIA-LOCAL"
   ],
   "inProgressTaskIds": [
     "M07-RESUMABLE-UPLOADS",
@@ -133,7 +135,7 @@
     "M07-EXTRACTION",
     "M07-GROUNDING",
     "M07-AUDIO-VIDEO",
-    "MCQ-FRESH-PRACTICE-PUBLISH"
+    "M07-MEDIA-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -148,18 +150,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/FRESH_PRACTICE_CHECKS.md",
-    "scope": "467 unit cases, 33 focused integration cases, five assessment browser journeys and 50,000 generated MCQs in rotation checks.",
+    "report": "docs/test-reports/M07_MEDIA_CHECKS.md",
+    "scope": "78 focused cases, eight Chromium journeys, isolated native decoder suite and real scanner checks. Local demo only.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "15e3d5cc1075488f9609a977c99f53b8244f74c6",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52599268341"
+    "commit": "92eb3710dbce7a0b3f7a0d87fddfd184529ab2cb",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52612743061"
   },
-  "previousVerifiedCommit": "15e3d5cc1075488f9609a977c99f53b8244f74c6",
+  "previousVerifiedCommit": "92eb3710dbce7a0b3f7a0d87fddfd184529ab2cb",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Audio head 15e3d5c matched remote tree e09918dc33072c72990380ea95b229b8c57567d2. Push CI 52599259237 and PR CI 52599268341 passed.",
+  "githubSynchronizationStatus": "Draft PR20. Fresh practice head 92eb371 matched tree 512dc2a51efab87d3c3772204958877b7d08fba1. Push 52612729937 and PR 52612743061 passed. Verify media head after publishing.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -191,8 +193,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the fresh practice checkpoint on draft PR20, then resume remaining M07 media work. Keep deferred external gates open.",
-  "lastUpdateTimestamp": "2026-12-29T20:59:40.603419+00:00",
+  "recommendedNextAction": "Verify the media checkpoint on draft PR20. Continue M07 with consented OCR and transcription, accessibility and lifecycle checks before protected integration.",
+  "lastUpdateTimestamp": "2026-12-31T14:12:24.235300+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -224,7 +226,8 @@
     "TXT files over 32 KiB up to 256 KiB use private verified parts, confirmed progress and resume after reload. CSV remains limited to 32 KiB.",
     "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB.",
     "Short opt-in WAV and MP3 clips with isolated validation, resumable uploads and private browser playback through 256 KiB.",
-    "Fresh NSCT practice with 50-question Part A mocks and ten-question drills across 40 courses and 120 selectable concepts. Shared owner reservations, worked solutions, filtered review and optional consented AI planning. Generated content is practice only."
+    "Fresh NSCT practice with 50-question Part A mocks and ten-question drills across 40 courses and 120 selectable concepts. Shared owner reservations, worked solutions, filtered review and optional consented AI planning. Generated content is practice only.",
+    "Optional local M4A, MP4 and WebM playback with private authenticated byte ranges and bounded native decoding. Clips only."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

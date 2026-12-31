@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   studyDocumentSchema,
-  isLibraryAudio,
+  isLibraryMedia,
   isLibraryImage,
   isLibraryDocument,
   type DocumentPreview,
@@ -34,11 +34,11 @@ export function documentStudyService(
       if (!file) throw missing();
       if (file.status !== 'available' || file.revision !== expectedRevision)
         throw conflict('The selected file changed. Reload before granting consent.');
-      if (isLibraryImage(file.mime) || isLibraryAudio(file.mime))
+      if (isLibraryImage(file.mime) || isLibraryMedia(file.mime))
         throw new ApiError(
           415,
           'UNSUPPORTED_FORMAT',
-          'Document assistance requires readable text. Images and audio cannot be shared.',
+          'Document assistance requires readable text. Images, audio and video cannot be shared.',
         );
       return file;
     }

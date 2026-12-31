@@ -2,14 +2,17 @@ import { z } from 'zod';
 
 export const libraryPartBytes = 32768;
 export const maxLibraryTransferBytes = 8 * libraryPartBytes;
+export const maxVideoBytes = 64 * libraryPartBytes;
+export const mediaRangeBytes = 8 * libraryPartBytes;
 export const maxTextBytes = maxLibraryTransferBytes;
 export const maxLibraryBytes = (
   mime: LibraryMime,
   policy: Pick<
     LibraryView,
-    'maxFileBytes' | 'maxImageBytes' | 'maxDocumentBytes' | 'maxAudioBytes'
+    'maxFileBytes' | 'maxImageBytes' | 'maxDocumentBytes' | 'maxAudioBytes' | 'maxVideoBytes'
   >,
 ) => {
+  if (isLibraryVideo(mime)) return Math.min(maxVideoBytes, policy.maxVideoBytes);
   if (isLibraryAudio(mime)) return Math.min(maxLibraryTransferBytes, policy.maxAudioBytes);
   if (isLibraryDocument(mime)) return Math.min(maxLibraryTransferBytes, policy.maxDocumentBytes);
   if (isLibraryImage(mime)) return Math.min(maxLibraryTransferBytes, policy.maxImageBytes);
@@ -18,6 +21,9 @@ export const maxLibraryBytes = (
 export const libraryTypes = {
   wav: 'audio/wav',
   mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
   pdf: 'application/pdf',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -31,11 +37,18 @@ export const libraryTypes = {
 export type LibraryFormat = keyof typeof libraryTypes;
 export type LibraryMime = (typeof libraryTypes)[LibraryFormat];
 export const libraryFormatSchema = z.enum(['txt', 'csv']);
-export const audioFormatSchema = z.enum(['wav', 'mp3']);
+export const audioFormatSchema = z.enum(['wav', 'mp3', 'm4a']);
 export type AudioMime = (typeof libraryTypes)[z.infer<typeof audioFormatSchema>];
 export function isLibraryAudio(value: LibraryMime): value is AudioMime {
   return value.startsWith('audio/');
 }
+export const videoFormatSchema = z.enum(['mp4', 'webm']);
+export type VideoMime = (typeof libraryTypes)[z.infer<typeof videoFormatSchema>];
+export function isLibraryVideo(value: LibraryMime): value is VideoMime {
+  return value.startsWith('video/');
+}
+export const isLibraryMedia = (value: LibraryMime): value is VideoMime | AudioMime =>
+  isLibraryVideo(value) || isLibraryAudio(value);
 export const imageFormatSchema = z.enum(['png', 'jpeg', 'webp']);
 export type ImageMime = (typeof libraryTypes)[z.infer<typeof imageFormatSchema>];
 export function isLibraryImage(value: LibraryMime): value is ImageMime {
@@ -76,7 +89,7 @@ const name = z
     'Choose a file or folder name without hidden or path characters.',
   );
 const fileName = name.refine(
-  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp|pdf|docx|pptx|xlsx|wav|mp3)$/i.test(s),
+  (s) => /^[^.]+\.(?:txt|csv|png|jpe?g|webp|pdf|docx|pptx|xlsx|wav|mp3|m4a|mp4|webm)$/i.test(s),
   'Use a single supported extension.',
 );
 const fileHash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -103,12 +116,14 @@ export const libraryEditSchema = libraryFileDetailsSchema.extend({ expectedRevis
 export const uploadIntentSchema = libraryFileDetailsSchema
   .extend({
     mime,
-    bytes: z.number().int().positive().max(maxLibraryTransferBytes),
+    bytes: z.number().int().positive().max(maxVideoBytes),
     sha256: fileHash,
   })
   .refine(matchesName, 'File extension and MIME type must match.')
   .refine(
-    (f) => f.mime !== 'text/csv' || f.bytes <= libraryPartBytes,
+    (f) =>
+      isLibraryVideo(f.mime) ||
+      f.bytes <= (f.mime === 'text/csv' ? libraryPartBytes : maxLibraryTransferBytes),
     'File exceeds the format limit.',
   );
 export const textUploadSchema = z
@@ -125,7 +140,7 @@ export const libraryPartSchema = textUploadSchema.extend({
     .number()
     .int()
     .min(0)
-    .max(maxLibraryTransferBytes - libraryPartBytes)
+    .max(maxVideoBytes - libraryPartBytes)
     .multipleOf(libraryPartBytes),
   sha256: fileHash,
 });
@@ -136,14 +151,16 @@ export const libraryFileSchema = libraryFileDetailsSchema
     id,
     revision,
     mime,
-    bytes: z.number().int().positive().max(maxLibraryTransferBytes),
+    bytes: z.number().int().positive().max(maxVideoBytes),
     createdAt: z.string().datetime(),
     expiresAt: z.string().datetime().nullable(),
     status: z.enum(['reserved', 'uploading', 'available', 'deleting']),
   })
   .refine(matchesName, 'File extension and MIME type must match.')
   .refine(
-    (f) => f.mime !== 'text/csv' || f.bytes <= libraryPartBytes,
+    (f) =>
+      isLibraryVideo(f.mime) ||
+      f.bytes <= (f.mime === 'text/csv' ? libraryPartBytes : maxLibraryTransferBytes),
     'File exceeds the format limit.',
   );
 export type LibraryFile = z.infer<typeof libraryFileSchema> & { uploadedBytes?: number };
@@ -159,6 +176,7 @@ export type LibraryView = {
   maxFileBytes: number;
   maxImageBytes: number;
   maxAudioBytes: number;
+  maxVideoBytes: number;
   maxDocumentBytes: number;
   formats: LibraryFormat[];
   quotaWarning: boolean;

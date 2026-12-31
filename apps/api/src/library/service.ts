@@ -1,3 +1,5 @@
+import { checkVideoHeader, type videoInspector } from './video.js';
+import { mediaReader, rangeDigests } from './media.js';
 import { checkAudioHeader, type audioInspector } from './audio.js';
 import { checkDocumentHeader, type documentExtractor } from './documents.js';
 import { decode, transfers } from './transfers.js';
@@ -8,6 +10,7 @@ import {
   libraryPartBytes,
   isLibraryImage,
   isLibraryAudio,
+  isLibraryVideo,
   isLibraryDocument,
   libraryTypes,
   parseLibraryCsv,
@@ -41,6 +44,7 @@ export function libraryService(
   inspectImage?: ReturnType<typeof imageInspector>,
   extract?: ReturnType<typeof documentExtractor>,
   inspectAudio?: ReturnType<typeof audioInspector>,
+  inspectVideo?: ReturnType<typeof videoInspector>,
 ) {
   function allowed({ mime, bytes }: Pick<UploadIntent, 'mime' | 'bytes'>) {
     if (bytes > maxLibraryBytes(mime, policy))
@@ -48,6 +52,7 @@ export function libraryService(
     if (
       (isLibraryImage(mime) && !inspectImage) ||
       (isLibraryAudio(mime) && !inspectAudio) ||
+      (isLibraryVideo(mime) && !inspectVideo) ||
       (isLibraryDocument(mime) && !extract) ||
       !policy.formats.some((format) => libraryTypes[format] === mime)
     )
@@ -115,6 +120,7 @@ export function libraryService(
   }
   function validate(mime: LibraryMime, bytes: Buffer) {
     if (isLibraryImage(mime)) checkSignature(mime, bytes);
+    else if (isLibraryVideo(mime)) checkVideoHeader(mime, bytes);
     else if (isLibraryAudio(mime)) checkAudioHeader(mime, bytes);
     else if (isLibraryDocument(mime)) checkDocumentHeader(mime, bytes);
     else {
@@ -154,6 +160,7 @@ export function libraryService(
     if (current.file.status === 'available') return current.file;
     const { mime } = current.file;
     let generation: string;
+    let ranges: string[] | undefined;
     let attemptedWrite = false,
       purging = false;
     try {
@@ -162,6 +169,10 @@ export function libraryService(
       await scan(bytes);
       if (isLibraryImage(mime)) await inspectImage!(mime, bytes);
       if (isLibraryAudio(mime)) await inspectAudio!(mime, bytes);
+      if (isLibraryVideo(mime)) {
+        await inspectVideo!(mime, bytes);
+        ranges = rangeDigests(bytes);
+      }
       if (isLibraryDocument(mime)) await extract!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);
@@ -210,6 +221,7 @@ export function libraryService(
       row.file.status = 'available';
       row.file.expiresAt = null;
       row.generation = generation;
+      if (ranges) row.rangeDigests = ranges;
       row.leaseUntil = null;
       row.file.revision++;
       return row.file;
@@ -261,6 +273,7 @@ export function libraryService(
   }
   return {
     list,
+    media: mediaReader(repo, objects, policy, allowed),
     append: stages.append,
     finish: (uid: string, id: string, sha256: string) => publish(uid, id, sha256),
     complete: async (uid: string, id: string, base64: string) => {

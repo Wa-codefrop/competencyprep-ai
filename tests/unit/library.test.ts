@@ -1,3 +1,4 @@
+import { byteRange } from '../../apps/api/src/library/media.js';
 import { scheduleLibraryMaintenance } from '../../apps/api/src/library/maintenance.js';
 import { parseLibraryCsv } from '../../packages/contracts/src/library-csv.js';
 import { randomUUID } from 'node:crypto';
@@ -292,11 +293,66 @@ it('keeps audio opt-in, local and size-limited', () => {
     { LIBRARY_AUDIO_SOCKET: socket },
     { LIBRARY_AUDIO_FORMATS: 'wav' },
     { ...settings, LIBRARY_AUDIO_FORMATS: 'wav,WAV' },
-    { ...settings, LIBRARY_AUDIO_FORMATS: 'wav,m4a' },
+    { ...settings, LIBRARY_AUDIO_FORMATS: 'wav,aac' },
     { ...settings, LIBRARY_AUDIO_SOCKET: 'http://localhost' },
     { ...settings, LIBRARY_MAX_AUDIO_BYTES: '262145' },
     { ...settings, LIBRARY_MAX_AUDIO_BYTES: '0' },
     { ...settings, APP_ENV: 'production' },
   ])
     expect(() => loadConfig(input)).toThrow();
+});
+
+describe('private media profiles and byte ranges', () => {
+  it('enables only selected formats with the matching private worker and local project', () => {
+    const settings = {
+      LIBRARY_VIDEO_SOCKET: '/tmp/test/inspect.sock',
+      LIBRARY_VIDEO_FORMATS: 'mp4, WEBM',
+    };
+    expect(loadConfig(settings).LIBRARY_VIDEO_FORMATS).toEqual(['mp4', 'webm']);
+    expect(
+      loadConfig({ ...settings, LIBRARY_MAX_VIDEO_BYTES: '2097152' }).LIBRARY_MAX_VIDEO_BYTES,
+    ).toBe(2097152);
+    expect(
+      loadConfig({
+        LIBRARY_AUDIO_FORMATS: 'm4a',
+        LIBRARY_AUDIO_SOCKET: settings.LIBRARY_VIDEO_SOCKET,
+      }).LIBRARY_AUDIO_FORMATS,
+    ).toEqual(['m4a']);
+    for (const input of [
+      { LIBRARY_VIDEO_FORMATS: 'mp4' },
+      { LIBRARY_VIDEO_SOCKET: settings.LIBRARY_VIDEO_SOCKET },
+      { ...settings, APP_ENV: 'production' },
+      { ...settings, LIBRARY_VIDEO_FORMATS: 'avi' },
+      { ...settings, LIBRARY_VIDEO_FORMATS: 'WEBM,webm' },
+      { ...settings, LIBRARY_MAX_VIDEO_BYTES: '2097153' },
+      { ...settings, LIBRARY_MAX_VIDEO_BYTES: '0' },
+    ])
+      expect(() => loadConfig(input)).toThrow();
+  });
+  it('only accepts single bounded ranges including suffix and last page', () => {
+    expect(byteRange('bytes=0-15', 200)).toEqual({ start: 0, end: 15 });
+    expect(byteRange('bytes=-9', 200)).toEqual({ start: 191, end: 199 });
+    expect(byteRange('bytes=191-', 200)).toEqual({ start: 191, end: 199 });
+    expect(byteRange('bytes=190-500', 200)).toEqual({ start: 190, end: 199 });
+    for (const bad of [
+      undefined,
+      'bytes=-',
+      'bytes=-0',
+      'invalid=1-8',
+      'bytes=5-3',
+      'bytes=500000-',
+      'bytes=0-262144',
+      'bytes=0-1,2-3',
+      'bytes=3-a',
+    ])
+      expect(() => byteRange(bad, 500000)).toThrow();
+  });
+  it('counts private playback requests independently and recovers after one minute', () => {
+    const s = newState();
+    for (let i = 0; i < 40; i++) consume(s, 'mediaReads', 0, libraryDefaults);
+    expect(() => consume(s, 'mediaReads', 1000, libraryDefaults)).toThrow();
+    consume(s, 'downloads', 1000, libraryDefaults);
+    consume(s, 'mediaReads', 60000, libraryDefaults);
+    expect(s.mediaReads).toEqual([60000]);
+  });
 });

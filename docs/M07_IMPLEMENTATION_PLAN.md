@@ -63,3 +63,13 @@ digest plus the assembled digest, rejected missing and incorrect pieces and
 removed test objects. These were isolated experiments. Use unique private
 staging objects with authenticated, bounded requests and explicit cleanup.
 Do not depend on native resume, conditional creation or composition here.
+
+## Media inspection and private delivery
+
+After verifying the fresh practice checkpoint, extend the optional local
+worker with bounded single-file M4A, MP4 and WebM checks. Reject extra
+streams, invalid containers and partial or excessive decoding. Keep
+audio/video out of document prompts. Test focused browser playback with
+synthetic inputs, authenticated ranges, deletion, disabled options and
+loss of the worker. Preserve source bytes and keep browser codec support
+explicit. Continue with accessible OCR, transcript and lifecycle checks.

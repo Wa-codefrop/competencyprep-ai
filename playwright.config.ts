@@ -25,7 +25,10 @@ export default defineConfig({
       command: 'npm run start:api',
       env: {
         PORT: '3101',
-        LIBRARY_AUDIO_FORMATS: 'wav,mp3',
+        LIBRARY_AUDIO_FORMATS: 'wav,mp3,m4a',
+        LIBRARY_VIDEO_FORMATS: 'mp4,webm',
+        LIBRARY_VIDEO_SOCKET: imageSocket,
+        LIBRARY_MAX_VIDEO_BYTES: '2097152',
         LIBRARY_AUDIO_SOCKET: imageSocket,
         LIBRARY_DOCUMENT_FORMATS: 'pdf,docx,pptx,xlsx',
         LIBRARY_DOCUMENT_SOCKET: imageSocket,

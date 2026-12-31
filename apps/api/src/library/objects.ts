@@ -15,6 +15,7 @@ export interface LibraryObjects {
     size: number,
     sha256: string,
     mime: StoredMime,
+    range?: { start: number; end: number },
   ): Promise<Buffer>;
   remove(uid: string, id: string, objectId: string, staged?: boolean): Promise<void>;
 }
@@ -44,7 +45,7 @@ export function privateObjects(bucket: ReturnType<Storage['bucket']>): LibraryOb
         throw storageError();
       return String(meta.generation);
     },
-    async read(uid, id, objectId, generation, size, sha256, mime) {
+    async read(uid, id, objectId, generation, size, sha256, mime, range) {
       const file = ref(uid, id, objectId, mime === quarantine);
       const [meta] = await file.getMetadata();
       if (
@@ -56,14 +57,17 @@ export function privateObjects(bucket: ReturnType<Storage['bucket']>): LibraryOb
       // Pin each range to the verified generation and bound the SDK stream.
       const snapshot = bucket.file(file.name, { generation });
       const pieces: Buffer[] = [];
-      for (let start = 0; start < size; start += libraryPartBytes) {
-        const end = Math.min(size, start + libraryPartBytes) - 1;
+      const first = range?.start ?? 0,
+        exclusive = (range?.end ?? size - 1) + 1;
+      if (first < 0 || exclusive > size || first >= exclusive) throw storageError();
+      for (let start = first; start < exclusive; start += libraryPartBytes) {
+        const end = Math.min(exclusive, start + libraryPartBytes) - 1;
         const [piece] = await snapshot.download({ start, end, decompress: false });
         if (piece.length !== end - start + 1) throw storageError();
         pieces.push(piece);
       }
       const bytes = Buffer.concat(pieces);
-      if (bytes.length !== size || digest(bytes) !== sha256) throw storageError();
+      if (bytes.length !== exclusive - first || digest(bytes) !== sha256) throw storageError();
       return bytes;
     },
     async remove(uid, id, objectId, staged = false) {

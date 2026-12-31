@@ -1,3 +1,4 @@
+import { RecognitionConsent } from './library-recognition';
 import { MediaPreview, privateClip } from './library-media';
 import { DocumentText } from './library-preview';
 import { TextStudy } from './library-study';
@@ -284,6 +285,7 @@ function OwnerLibrary() {
     id: string;
     text: string;
     document?: DocumentPreview;
+    recognized?: boolean;
     clip?: Blob;
     revision: number;
   } | null>(null);
@@ -383,6 +385,22 @@ function OwnerLibrary() {
     } finally {
       setTransfer(null);
     }
+  }
+  function recognize(file: LibraryFile) {
+    void run(async () => {
+      const document = await submit<DocumentPreview>('/files/' + file.id + '/recognize', {
+        expectedRevision: file.revision,
+        recognitionConsent: true,
+      });
+      checkOwner();
+      setPreview({
+        id: file.id,
+        revision: file.revision,
+        document,
+        recognized: true,
+        text: document.lines.map((line) => line.text).join('\n'),
+      });
+    }, 'Draft ready. Check the text against the original.');
   }
   function receive(file: LibraryFile, download: boolean) {
     void run(
@@ -501,8 +519,8 @@ function OwnerLibrary() {
           {documentFormats.length > 0 && (
             <>
               Text extraction ({documentFormats.join(', ').toUpperCase()}) up to{' '}
-              {size(data.maxDocumentBytes)}. Use text-based documents without attachments or
-              interactive content.{' '}
+              {size(data.maxDocumentBytes)}. Use documents without attachments or interactive
+              content.{' '}
             </>
           )}
           {audioFormats.length > 0 && (
@@ -554,8 +572,10 @@ function OwnerLibrary() {
             <summary>Document preview limits</summary>
             <p>
               Each preview or AI request rechecks the original and uses one download and one
-              processing attempt. Documents display as text. Scanned pages need OCR, which is
-              unavailable.
+              processing attempt. Documents display as text.{' '}
+              {data.recognitionFormats?.includes('pdf')
+                ? 'Choose Read scanned pages for English OCR on up to three image-only pages.'
+                : 'Use a text-based document. OCR is unavailable.'}
             </p>
             <ul>
               {documentFormats.includes('pdf') && (
@@ -741,6 +761,16 @@ function OwnerLibrary() {
                 </Button>
               )}
             </div>
+            {f.status === 'available' &&
+              data.recognitionFormats?.some((format) => libraryTypes[format] === f.mime) &&
+              !(preview?.id === f.id && preview.recognized) && (
+                <RecognitionConsent
+                  key={'consent-' + f.id + '-' + f.revision}
+                  file={f}
+                  busy={busy}
+                  read={() => recognize(f)}
+                />
+              )}
             {preview?.id === f.id && f.status === 'available' && isLibraryImage(f.mime) && (
               <figure className="library-image">
                 <img alt={'Preview of ' + f.name} src={preview.text} />
@@ -758,7 +788,7 @@ function OwnerLibrary() {
               ))}
             {preview?.id === f.id &&
               f.status === 'available' &&
-              !isLibraryMedia(f.mime) &&
+              (!isLibraryMedia(f.mime) || preview.recognized) &&
               !isLibraryImage(f.mime) && (
                 <>
                   {preview.revision !== f.revision ? (
@@ -767,8 +797,18 @@ function OwnerLibrary() {
                     </p>
                   ) : (
                     <>
+                      {preview.recognized && (
+                        <p role="note">
+                          <strong>
+                            {isLibraryMedia(f.mime) ? 'Draft transcript' : 'OCR draft'}
+                          </strong>{' '}
+                          · Recognition can miss or change words. Compare each line with the
+                          original before using or sharing it.
+                        </p>
+                      )}
                       <TextStudy
-                        key={'study-' + f.revision}
+                        key={'study-' + f.revision + '-' + String(preview.recognized)}
+                        recognized={Boolean(preview.recognized)}
                         file={f}
                         text={preview.text}
                         document={preview.document}

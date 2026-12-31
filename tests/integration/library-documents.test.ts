@@ -1,3 +1,4 @@
+import { localRecognition } from '../../apps/api/src/library/recognition.js';
 import { mkdtemp, chmod, rmdir } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { expect, it } from 'vitest';
@@ -26,6 +27,31 @@ it('checks format codes and bounds every document worker response before derivin
   try {
     await chmod(path, 0o600);
     const envelope = (data: unknown) => Buffer.from('TEXT\0' + JSON.stringify(data));
+    const recognizer = localRecognition({ pdf: path, audio: path, video: path });
+    const pdf = documentSamples[0]!;
+    await expect(recognizer.checkPdf(pdf.buffer)).rejects.toMatchObject({ status: 422 });
+    await expect(recognizer.recognize('application/pdf', pdf.buffer)).rejects.toMatchObject({
+      status: 422,
+    });
+    response = Buffer.from('OK');
+    await recognizer.checkPdf(pdf.buffer);
+    expect(received[0]).toBe(13);
+    response = envelope([{ text: 'Scanned data' }]);
+    expect((await recognizer.recognize('application/pdf', pdf.buffer)).lines[0]?.source).toBe(
+      'Page 1',
+    );
+    expect(received[0]).toBe(14);
+    response = envelope([{ text: 'Speech', startMs: 500, endMs: 1300 }]);
+    for (const [i, mime] of (
+      ['audio/wav', 'audio/mpeg', 'audio/mp4', 'video/mp4', 'video/webm'] as const
+    ).entries()) {
+      const preview = await recognizer.recognize(mime, Buffer.from('synthetic socket input'));
+      expect(received[0]).toBe(15 + i);
+      expect(preview.lines[0]?.source).toBe('00:00.500–00:01.300');
+    }
+    await expect(recognizer.recognize('text/plain', pdf.buffer)).rejects.toMatchObject({
+      status: 503,
+    });
     for (const file of documentSamples) {
       response = envelope(file.units);
       const preview = await extract(file.mimeType, file.buffer);

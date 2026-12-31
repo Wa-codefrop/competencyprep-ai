@@ -14,20 +14,23 @@ MAX_BYTES = 256 * 1024
 DOCUMENTS = {4: 'PDF', 5: 'DOCX', 6: 'PPTX', 7: 'XLSX'}
 MEDIA = {10: 'M4A', 11: 'MP4', 12: 'WEBM'}
 PLUGIN = Path(DECODER).parents[2] / '.local/file-worker/media.so'
-TYPES = {**MEDIA, 1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS, 8: 'WAV', 9: 'MP3'}
+SPEECH = {15: 'TRANSCRIBE_WAV', 16: 'TRANSCRIBE_MP3', 17: 'TRANSCRIBE_M4A', 18: 'TRANSCRIBE_MP4', 19: 'TRANSCRIBE_WEBM'}
+MODELS = PLUGIN.parent / 'recognition'
+TYPES = {13: 'CHECK_PDF', 14: 'OCR', **SPEECH, **MEDIA, 1: 'PNG', 2: 'JPEG', 3: 'WEBP', **DOCUMENTS, 8: 'WAV', 9: 'MP3'}
 
 
 def max_bytes(kind):
-    return (2 << 20) if kind in ('MP4', 'WEBM') else MAX_BYTES
+    return (2 << 20) if kind.removeprefix('TRANSCRIBE_') in ('MP4', 'WEBM') else MAX_BYTES
 
 
 def inspect(kind, data, timeout=5):
     if kind not in (*TYPES.values(), 'probe') or len(data) > max_bytes(kind):
         return b'REJECT'
-    document = kind in DOCUMENTS.values()
+    speech = kind in SPEECH.values()
+    document = kind in DOCUMENTS.values() or speech or kind == 'OCR'
     limit = 65536 if document else 8
     plugin = []
-    if kind in MEDIA.values():
+    if kind in MEDIA.values() or speech:
         try:
             info = PLUGIN.lstat()
             if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
@@ -37,6 +40,17 @@ def inspect(kind, data, timeout=5):
             return b'ERROR'
         plugin = ['--ro-bind', str(PLUGIN), '/media.so',
                   '--ro-bind', str(Path(DECODER).with_name('media_check.py')), '/media_check.py']
+    if kind in ('CHECK_PDF', 'OCR') or speech:
+        try:
+            info = MODELS.lstat()
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077 or MODELS.resolve() != MODELS):
+                return b'ERROR'
+        except OSError:
+            return b'ERROR'
+        plugin.extend(['--ro-bind', str(MODELS), '/recognition',
+                       '--setenv', 'OMP_THREAD_LIMIT', '1', '--setenv', 'OMP_NUM_THREADS', '1',
+                       '--ro-bind', str(Path(DECODER).with_name('recognition.py')), '/recognition.py'])
     command = [
         '/usr/bin/bwrap', '--unshare-all', '--unshare-user', '--disable-userns', '--die-with-parent',
         '--new-session', '--clearenv', '--cap-drop', 'ALL', '--ro-bind', '/usr/lib', '/usr/lib',

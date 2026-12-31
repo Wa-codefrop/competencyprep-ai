@@ -203,3 +203,11 @@ has a BSD-style notice. PocketSphinx 5.0.4-3ubuntu1 lists BSD-2-Clause,
 Expat for jsmn and separate GPL packaging terms. Use an isolated local
 trial with the matching English data files. No system-wide installation,
 model distribution, private recording or production approval is included.
+
+The installed libswresample6 and checksum-verified libswresample-dev
+7:8.0.1-3ubuntu2 match the reviewed Ubuntu FFmpeg build. The package
+declares LGPL-2.1+ with additional component terms including GPL. Limit
+use to dynamic linking for local sample-rate conversion under the existing
+FFmpeg restrictions. The installed eSpeak NG 1.52.0 (GPL-3.0-or-later)
+can supply synthetic test speech locally. No executable, shared library,
+voice or model is redistributed.

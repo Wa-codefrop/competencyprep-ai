@@ -1,3 +1,4 @@
+import { scannedPage } from './library-recognition.js';
 import { mediaSamples } from './library-media.js';
 import { audioSamples } from './library-audio.js';
 import { documentSamples } from './library-documents.js';
@@ -18,6 +19,7 @@ export function startLibraryScanner(path: string) {
     'Topic,Example\r\nQueues,"FIFO, first out"\r\n',
     'Private synthetic study note.\n'.repeat(2500),
     largePng.buffer,
+    scannedPage.buffer,
     ...mediaSamples.map((a) => a.buffer),
     ...audioSamples.map((a) => a.buffer),
     ...documentSamples.map((d) => d.buffer),
@@ -61,6 +63,19 @@ export function startImageFixture(path: string) {
       if (data.length < 5) return;
       const length = data.readUInt32BE(1);
       if (data.length >= length + 5 || data.length > 2097157) {
+        const bytes = data.subarray(5);
+        if (
+          data[0] === 13 &&
+          length === bytes.length &&
+          (scannedPage.buffer.equals(bytes) || documentSamples[0]!.buffer.equals(bytes))
+        ) {
+          socket.end('OK');
+          return;
+        }
+        if (data[0] === 14 && length === bytes.length && scannedPage.buffer.equals(bytes)) {
+          socket.end('TEXT\0' + JSON.stringify([{ text: 'Queue stores data in order' }]));
+          return;
+        }
         const doc = documentSamples.find(
           (file) =>
             file.code === data[0] &&

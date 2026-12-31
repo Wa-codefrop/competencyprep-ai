@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   folderInputSchema,
   documentPreviewSchema,
+  recognitionSchema,
   folderEditSchema,
   libraryEditSchema,
   uploadIntentSchema,
@@ -106,6 +107,12 @@ export function libraryRoutes(service: ReturnType<typeof libraryService>, jobs?:
       res,
       await service.preview(owner(res, true), uuid(req.params.id), expectedRevision),
     );
+  });
+  r.post('/files/:id/recognize', async (req, res) => {
+    const uid = owner(res, true);
+    const { expectedRevision } = recognitionSchema.parse(req.body);
+    res.set('Cache-Control', 'private, no-store');
+    return reply(res, await service.recognize(uid, uuid(req.params.id), expectedRevision));
   });
   r.get('/files/:id/media', async (req, res) => {
     noFields.parse(req.query);
@@ -225,6 +232,9 @@ export const libraryPaths = {
       [pathId],
       documentPreviewSchema,
     ),
+  },
+  '/files/{id}/recognize': {
+    post: op('Recognize scanned pages or speech locally with consent', [pathId], recognitionSchema),
   },
   '/files/{id}/media': {
     get: {

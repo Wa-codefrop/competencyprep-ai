@@ -38,11 +38,18 @@ export function checkDocumentHeader(mime: DocumentMime, bytes: Buffer) {
   const magic = mime === libraryTypes.pdf ? Buffer.from('%PDF-') : Buffer.from([80, 75, 3, 4]);
   if (!bytes.subarray(0, magic.length).equals(magic)) throw invalid();
 }
-export function documentExtractor(path: string) {
+export function documentExtractor(path: string, ocr = false) {
   return async (mime: DocumentMime, bytes: Buffer): Promise<DocumentPreview> => {
     checkDocumentHeader(mime, bytes);
     const profile = profiles[mime];
-    const response = await fileWorker(path, profile.code, bytes, 65536, unavailable);
+    if (ocr && mime !== libraryTypes.pdf) throw unavailable();
+    const response = await fileWorker(path, ocr ? 14 : profile.code, bytes, 65536, unavailable);
+    if (ocr && response.equals(Buffer.from('REJECT')))
+      throw new ApiError(
+        422,
+        'NO_TEXT',
+        'No readable text. Try a clearer English scan with up to three scanned pages.',
+      );
     if (response.equals(Buffer.from('REJECT'))) throw invalid();
     if (!response.subarray(0, 5).equals(Buffer.from('TEXT\0'))) throw unavailable();
     try {

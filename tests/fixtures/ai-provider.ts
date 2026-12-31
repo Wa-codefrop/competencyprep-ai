@@ -144,8 +144,10 @@ const server = createServer(async (req, res) => {
     ).excerpt;
     if (
       excerpt.length !== 1 ||
-      excerpt[0].line !== 2 ||
-      excerpt[0].text !== 'First-in first-out. <b>Plain text</b>'
+      !(
+        (excerpt[0].line === 2 && excerpt[0].text === 'First-in first-out. <b>Plain text</b>') ||
+        (excerpt[0].line === 1 && excerpt[0].text === 'Queue stores data in order')
+      )
     ) {
       res.writeHead(400).end('{}');
       return;
@@ -155,8 +157,8 @@ const server = createServer(async (req, res) => {
         {
           title: 'Removal order',
           explanation: 'The first entry leaves first.',
-          line: 2,
-          quote: 'First-in first-out.',
+          line: excerpt[0].line,
+          quote: excerpt[0].line === 1 ? 'Queue stores data in order' : 'First-in first-out.',
         },
       ],
     });

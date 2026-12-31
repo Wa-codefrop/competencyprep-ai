@@ -38,6 +38,8 @@ const schema = z.object({
   FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
   FIRESTORE_EMULATOR_HOST: z.string().optional(),
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
+  LIBRARY_OCR_ENABLED: z.enum(['true', 'false']).optional(),
+  LIBRARY_TRANSCRIPTION_ENABLED: z.enum(['true', 'false']).optional(),
   LIBRARY_VIDEO_FORMATS: optionalFormats(videoFormatSchema),
   LIBRARY_VIDEO_SOCKET: privateSocket,
   LIBRARY_MAX_VIDEO_BYTES: z.coerce
@@ -95,6 +97,14 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env) {
         kind + ' uploads require a local inspection socket and explicit format selection.',
       );
   }
+  if (config.LIBRARY_OCR_ENABLED === 'true' && !config.LIBRARY_DOCUMENT_FORMATS?.includes('pdf'))
+    throw new Error('OCR requires the local PDF worker.');
+  if (
+    config.LIBRARY_TRANSCRIPTION_ENABLED === 'true' &&
+    !config.LIBRARY_AUDIO_SOCKET &&
+    !config.LIBRARY_VIDEO_SOCKET
+  )
+    throw new Error('Transcription requires a local audio or video worker.');
   if (local) {
     if (!config.FIREBASE_PROJECT_ID.startsWith('demo-')) {
       throw new Error('Local development/tests require a demo- project.');

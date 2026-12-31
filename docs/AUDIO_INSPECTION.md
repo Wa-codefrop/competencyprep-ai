@@ -49,7 +49,8 @@ and files with common Xing, Info or VBRI headers. It checks each frame boundary,
 then feeds the bounded clip to the installed decoder. Decoded sample count,
 rate and channel count must agree with the frame headers. Decoder acceptance
 cannot establish audio quality or suitability for every browser. See [media inspection](MEDIA_INSPECTION.md) for M4A and video.
-Lecture-length streams and transcription remain pending.
+See [local recognition](LOCAL_RECOGNITION.md) for short English speech drafts.
+Lecture-length streams remain pending.
 
 ## Privacy and processing
 

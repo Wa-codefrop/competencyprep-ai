@@ -20,3 +20,10 @@ The CI scanner recognizes only allowlisted fixture inputs. Native decoder and
 real scanner checks require the separate local worker. The results cover
 short clips, with no claim about arbitrary browser codecs, long lectures,
 manual accessibility, OCR, transcription or production infrastructure.
+
+## Remote verification
+
+The branch head fa7492edb1f59d34c33bd1c99283983764a7fc06 matched remote tree
+eedc7e72163ad28e2a1e11f5344f417f095099f6. Push run 52979614528 and PR run
+52979621574 passed with 831 backend cases, including the 470 unit cases,
+33 Chromium journeys and 17 separate calibration cases.

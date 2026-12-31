@@ -67,3 +67,13 @@ Worker codes 10 through 12 select M4A, MP4 and WebM. The supervisor mounts
 the private native plug-in for these jobs only. The API accepts a complete
 OK verdict after scanning. See [media inspection](MEDIA_INSPECTION.md) for
 codec, decode budget and private delivery constraints.
+
+## Recognition profiles
+
+Code 13 validates the restricted scanned PDF profile. Code 14 preserves page
+order and runs OCR only for image pages lacking embedded text. Codes 15–19
+request speech from WAV, MP3, M4A, MP4 and WebM. The single-use sandbox
+preloads English resources before the syscall filter denies filesystem and
+socket access. OCR uses 384 MiB and two CPU seconds. Speech uses 512 MiB
+and four CPU seconds. The supervisor keeps the five-second wall limit.
+The output limit is 65,536 bytes. See LOCAL_RECOGNITION for setup.

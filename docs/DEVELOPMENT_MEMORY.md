@@ -936,3 +936,21 @@ M07 remains open for OCR, transcription, accessibility, longer transfers
 and lifecycle verification.
 
 Reinstall from the patched lockfile with scripts disabled. The high audit gate passes. One low and eight moderate findings remain.
+
+## 2026-12-31 — Recognition and lifecycle checks
+
+Media head fa7492e passed push 52979614528 and PR 52979621574.
+
+## Optional English recognition
+
+The local worker can read up to three scanned pages in a supported PDF
+and transcribe 0.5 to 15 seconds of continuous English speech. The student
+chooses when to process a file and separately authorizes any provider call.
+Drafts carry page numbers or approximate time intervals. The server rechecks
+the lines and locations before sharing selected text. Synthetic speech tests
+revealed word errors. See LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS.
+
+Review the bounded local profiles, larger transfers, lifecycle, accessibility
+and production limitations before release. No live provider was contacted.
+
+Run browser journeys separately from workspace builds. Concurrent compilation triggered a Vite reload in the first combined run. Four repeated speech trials passed with the revised worker CPU limit. Cleanup drained twelve expired reservations and preserved one active reservation.

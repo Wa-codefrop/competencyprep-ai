@@ -947,8 +947,8 @@
       "designArtifact": "docs/DIGITAL_LIBRARY.md",
       "implementation": "apps/api/src/library/study.ts",
       "requiredTest": "Scenario coverage of every clause in brief §15.3; see TEST_STRATEGY and milestone gate",
-      "testEvidence": "docs/test-reports/M07_TEXT_LIBRARY_CHECKS.md",
-      "status": "Partial local support for selected TXT and CSV lines, scoped consent, source-linked summaries and study assistance. OCR, transcription, video and live semantic verification remain open."
+      "testEvidence": "docs/test-reports/M07_RECOGNITION_CHECKS.md",
+      "status": "Local consented OCR, short speech drafts, page and time citations. See docs/test-reports/M07_DOCUMENT_CHECKS.md for document study. Recognition accuracy, live semantic verification and longer lectures remain open."
     },
     {
       "id": "SR-15.4",
@@ -3409,8 +3409,8 @@
       "designArtifact": "docs/FILE_PROCESSING_ARCHITECTURE.md",
       "implementation": null,
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for grounded document q&a/ocr/transcription with consent",
-      "testEvidence": null,
-      "status": "Planned"
+      "testEvidence": "docs/test-reports/M07_RECOGNITION_CHECKS.md",
+      "status": "Local consented OCR, short speech drafts, page and time citations. See docs/test-reports/M07_DOCUMENT_CHECKS.md for document study. Recognition accuracy, live semantic verification and longer lectures remain open."
     },
     {
       "id": "FR-031",
@@ -3453,7 +3453,7 @@
       "implementation": null,
       "requiredTest": "Positive, boundary, failure and owner-isolation tests for private upload/download quotas and cleanup",
       "testEvidence": "docs/test-reports/M07_MEDIA_CHECKS.md",
-      "status": "Partial local quotas, private transfers and cleanup. See docs/test-reports/M07_TRANSFER_CHECKS.md and docs/test-reports/M07_MEDIA_CHECKS.md. Large media and M08 pending."
+      "status": "Local private quotas, storage cleanup and multi-owner batch checks. See docs/test-reports/M07_TRANSFER_CHECKS.md and docs/test-reports/M07_RECOGNITION_CHECKS.md. Production scheduling and M08 remain open."
     },
     {
       "id": "FR-034",

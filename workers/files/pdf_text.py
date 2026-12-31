@@ -30,7 +30,10 @@ scripts = bind(poppler, 'poppler_document_has_javascript', integer, pointer)
 get_text = bind(poppler, 'poppler_page_get_text', ctypes.c_char_p, pointer)
 
 
-def extract(kind, source):
+images = bind(poppler, 'poppler_page_get_image_mapping', pointer, pointer)
+
+
+def extract(kind, source, ocr=None, validate_scan=False):
     if kind != 'PDF' or not re.match(br'^%PDF-1\.[4-7]\r?\n', source):
         raise ValueError
     # Strict local profile. Neither incremental updates nor interactive content
@@ -51,6 +54,7 @@ def extract(kind, source):
     if not 1 <= total <= 30:
         raise ValueError
     pages = []
+    scans = 0
     for i in range(total):
         page = get_page(document, i)
         if not page or annotations(page) or links(page) or forms(page):
@@ -58,5 +62,14 @@ def extract(kind, source):
         text = get_text(page)
         if text is None or len(text) > 8192:
             raise ValueError
-        pages.append({'text': text.decode('utf-8')})
+        value = text.decode('utf-8')
+        if (ocr or validate_scan) and not value.strip() and images(page):
+            scans += 1
+            if scans > 3:
+                raise ValueError
+            if ocr:
+                value = ocr(page)
+        pages.append({'text': value})
+    if validate_scan and not scans and not any(page['text'].strip() for page in pages):
+        raise ValueError
     return pages

@@ -119,6 +119,10 @@ def pdf(lines=('Private page', 'First-in first-out. <b>Plain text</b>'), annotat
                        f'/Resources << /Font << /F1 3 0 R >> >> /Contents {5 + 2*i} 0 R {extra} >>')
         body = f'BT /F1 12 Tf 60 700 Td ({text}) Tj ET\n'
         objects.append(f'<< /Length {len(body)} >>\nstream\n{body}endstream')
+    return pdf_objects(objects)
+
+
+def pdf_objects(objects):
     output = bytearray(b'%PDF-1.4\n')
     offsets = []
     for i, item in enumerate(objects, 1):

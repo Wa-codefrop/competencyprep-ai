@@ -1,3 +1,4 @@
+import { mediaSamples } from '../fixtures/library-media.js';
 import { libraryDefaults } from '../../apps/api/src/library/policy.js';
 import { documentSamples } from '../fixtures/library-documents.js';
 import { getStorage } from 'firebase-admin/storage';
@@ -110,7 +111,7 @@ async function fixture(configured = true) {
     libraryRepository(db, now),
     privateObjects(bucket),
     async () => {},
-    { ...libraryDefaults, formats: ['txt', 'csv', 'pdf'] },
+    { ...libraryDefaults, formats: ['txt', 'csv', 'pdf', 'mp4'] },
     undefined,
     async () => {
       const lines = [
@@ -118,6 +119,21 @@ async function fixture(configured = true) {
         { source: 'Page 2', text: page },
       ];
       return { lines, previewDigest: digest(JSON.stringify(lines)) };
+    },
+    undefined,
+    async () => {},
+    {
+      supports: (m) => m === 'video/mp4',
+      checkPdf: async () => {
+        throw new Error('Unexpected PDF check');
+      },
+      recognize: async () => {
+        const lines = [
+          { source: '00:00.010–00:00.500', text: 'Private speech' },
+          { source: '00:00.800–00:01.200', text: page },
+        ];
+        return { lines, previewDigest: digest(JSON.stringify(lines)) };
+      },
     },
   );
   const id = randomUUID();
@@ -329,4 +345,44 @@ it('requires the approved extraction and derives citations without sharing unsel
     expect(prompt).not.toContain(previewDigest);
     expect(prompt).not.toContain(pdf.name);
   }
+});
+
+it('rechecks consent and transcript digests and derives timestamps without exposing raw video', async () => {
+  const f = await fixture(),
+    id = randomUUID(),
+    clip = mediaSamples[1]!;
+  await f.library.reserve(f.uid, id, {
+    name: clip.name,
+    bytes: clip.buffer.length,
+    sha256: digest(clip.buffer),
+    mime: 'video/mp4',
+    description: '',
+    tags: [],
+    subject: '',
+    topic: '',
+    roadmapId: null,
+    folderId: null,
+    bookmarked: false,
+  });
+  await f.library.complete(f.uid, id, clip.buffer.toString('base64'));
+  const { previewDigest } = await f.library.recognize(f.uid, id, 1);
+  const consent = { ...input, previewDigest, recognitionConsent: true };
+  await f.ask({ ...input, previewDigest }, randomUUID(), id).expect(415);
+  await f.ask({ ...consent, aiConsent: false }, randomUUID(), id).expect(400);
+  await f.ask({ ...input, recognitionConsent: true }, randomUUID(), id).expect(409);
+  f.changePage('Different speech.');
+  await f.ask(consent, randomUUID(), id).expect(409);
+  expect(f.prompts).toHaveLength(0);
+  f.changePage(answer.quote);
+  const result = await f.ask(consent, randomUUID(), id).expect(200);
+  expect(result.body.data.items[0].source).toBe('00:00.800–00:01.200');
+  expect(f.prompts[0]).toContain(answer.quote);
+  for (const hidden of [
+    'Private speech',
+    clip.name,
+    '00:00.800',
+    previewDigest,
+    clip.buffer.toString('base64'),
+  ])
+    expect(f.prompts[0]).not.toContain(hidden);
 });

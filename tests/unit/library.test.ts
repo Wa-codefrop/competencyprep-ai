@@ -1,3 +1,4 @@
+import { transcript } from '../../apps/api/src/library/recognition.js';
 import { byteRange } from '../../apps/api/src/library/media.js';
 import { scheduleLibraryMaintenance } from '../../apps/api/src/library/maintenance.js';
 import { parseLibraryCsv } from '../../packages/contracts/src/library-csv.js';
@@ -355,4 +356,46 @@ describe('private media profiles and byte ranges', () => {
     consume(s, 'mediaReads', 60000, libraryDefaults);
     expect(s.mediaReads).toEqual([60000]);
   });
+});
+
+it('requires local, explicitly enabled worker formats for recognition', () => {
+  const socket = '/tmp/test/inspect.sock';
+  expect(loadConfig({}).LIBRARY_OCR_ENABLED).toBeUndefined();
+  expect(() => loadConfig({ LIBRARY_OCR_ENABLED: 'true' })).toThrow();
+  expect(() => loadConfig({ LIBRARY_TRANSCRIPTION_ENABLED: 'true' })).toThrow();
+  expect(() => loadConfig({ LIBRARY_TRANSCRIPTION_ENABLED: 'yes' })).toThrow();
+  expect(
+    loadConfig({
+      LIBRARY_OCR_ENABLED: 'true',
+      LIBRARY_DOCUMENT_FORMATS: 'pdf',
+      LIBRARY_DOCUMENT_SOCKET: socket,
+    }).LIBRARY_OCR_ENABLED,
+  ).toBe('true');
+  expect(
+    loadConfig({
+      LIBRARY_TRANSCRIPTION_ENABLED: 'true',
+      LIBRARY_VIDEO_FORMATS: 'mp4',
+      LIBRARY_VIDEO_SOCKET: socket,
+    }).LIBRARY_TRANSCRIPTION_ENABLED,
+  ).toBe('true');
+});
+it('denies fabricated, ambiguous, overlapping or unsupported time anchors', () => {
+  const row = { text: 'Valid speech', startMs: 250, endMs: 1720 };
+  const encode = (data: unknown) => Buffer.from('TEXT\0' + JSON.stringify(data));
+  const data = transcript(encode([row]));
+  expect(data.lines).toEqual([{ text: row.text, source: '00:00.250–00:01.720' }]);
+  expect(transcript(encode([{ ...row, startMs: 200 }])).previewDigest).not.toBe(data.previewDigest);
+  for (const bad of [
+    [],
+    [row, row],
+    [{ ...row, startMs: -1 }],
+    [{ ...row, endMs: 15001 }],
+    [{ ...row, endMs: 250 }],
+    [{ ...row, source: 'Page 1' }],
+    [{ ...row, text: ' ' }],
+    [{ ...row, text: 'first\nsecond' }],
+  ])
+    expect(() => transcript(encode(bad))).toThrow();
+  for (const raw of ['ERROR', 'REJECT', 'TEXT\0{'])
+    expect(() => transcript(Buffer.from(raw))).toThrow();
 });

@@ -104,3 +104,10 @@ Run the library integration and browser suites with deterministic scanner
 fixtures. Independently run the real local decoder suite and repeat playback
 with the real scanner and supervisor. Keep CI and native results separate.
 See [media checks](test-reports/M07_MEDIA_CHECKS.md).
+
+## Recognition
+
+Use synthetic scanned pages, silent clips and fixed locally synthesized
+numbers. Check one-use consent, fresh preview digests, malformed speech
+times, quota charging, UI reset and exact source anchoring. Include the
+native speech journey on a host with reviewed assets. See M07_RECOGNITION_CHECKS.

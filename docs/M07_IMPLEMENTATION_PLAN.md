@@ -73,3 +73,13 @@ audio/video out of document prompts. Test focused browser playback with
 synthetic inputs, authenticated ranges, deletion, disabled options and
 loss of the worker. Preserve source bytes and keep browser codec support
 explicit. Continue with accessible OCR, transcript and lifecycle checks.
+
+## Opt-in local recognition
+
+Keep recognition off by default. Permit scanned PDF intake only with the
+restricted PDF profile and an explicitly configured OCR worker. Require
+student consent before recognizing pages or speech. Present temporary,
+fallible English output with checked page or time references. Require a
+second, separate consent to send selected text to a configured provider.
+Check changed previews, unavailable models, empty results, timestamps,
+quota and owner isolation with synthetic inputs.

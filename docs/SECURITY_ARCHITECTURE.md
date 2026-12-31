@@ -270,3 +270,13 @@ Never issue public object URLs. Each range requires a verified owner, active
 format, current revision, server-pinned generation and matching block digests.
 Recheck after reading. A compromised or unavailable local decoder cannot
 grant access to storage. See [media inspection](MEDIA_INSPECTION.md).
+
+## Recognition consent
+
+Scanned PDF validation inspects page structure without running OCR. Only
+verified owners can request local recognition. Scope each request to a
+revision, charge download and processing limits, then recheck availability
+and generation. Keep recognized text transient. Require renewed consent to
+reprocess a draft for a provider request. Match the digest over both text
+and locations, check quoted substrings and attach server-derived locations.
+The worker can misread its source. A quote match cannot validate accuracy.

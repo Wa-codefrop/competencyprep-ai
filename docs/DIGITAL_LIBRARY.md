@@ -95,7 +95,9 @@ setup and worker limitations. See [document extraction](DOCUMENT_EXTRACTION.md)
 for the restricted PDF and Office profiles, source labels and consent checks.
 See [audio inspection](AUDIO_INSPECTION.md) for private WAV and MP3 clips.
 See [media inspection](MEDIA_INSPECTION.md) for M4A, MP4 and WebM clips.
-Cloud access, broad editor compatibility, larger streaming transfers, conversion, OCR and transcription are pending. External document assistance requires
+[Local recognition](LOCAL_RECOGNITION.md) covers the optional English OCR
+and transcript settings LIBRARY_OCR_ENABLED and LIBRARY_TRANSCRIPTION_ENABLED.
+Cloud access, broad editor compatibility, larger streaming transfers and conversion are pending. External document assistance requires
 a separate action and explicit consent for the selected text. See M07_IMPLEMENTATION_PLAN for the remaining requirements.
 
 ## CSV handling

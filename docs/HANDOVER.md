@@ -9,7 +9,7 @@ The local TXT and CSV pilot covers private storage, folders, metadata, quotas,
 scanning, recovery, text and table previews, download, deletion, background
 expiry, opt-in quota alerts and consented document study.
 Read DIGITAL_LIBRARY and M07_TEXT_LIBRARY_CHECKS for actual limits and test results.
-The milestone is open. The remaining formats and processing requirements are in
+The milestone is open. The format profiles and processing requirements are in
 M07_IMPLEMENTATION_PLAN.
 
 Read NEXT_ACTIONS and M07_DIGITAL_LIBRARY_REPORT. Preserve separate QA ports, never log private content, and do not request credentials again.
@@ -78,8 +78,19 @@ The optional local worker now checks M4A, MP4 and WebM. The owner can resume
 an upload, play a short clip using authenticated byte ranges, download it
 or delete it. Browser playback buffers the complete clip. See MEDIA_INSPECTION
 and test-reports/M07_MEDIA_CHECKS for configuration and evidence.
-M07 remains open for OCR, transcription, accessibility, longer transfers
-and lifecycle verification.
+Media head fa7492e passed push 52979614528 and PR 52979621574.
+
+## Optional English recognition
+
+The local worker can read up to three scanned pages in a supported PDF
+and transcribe 0.5 to 15 seconds of continuous English speech. The student
+chooses when to process a file and separately authorizes any provider call.
+Drafts carry page numbers or approximate time intervals. The server rechecks
+the lines and locations before sharing selected text. Synthetic speech tests
+revealed word errors. See LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS.
+
+Review the bounded local profiles, larger transfers, lifecycle, accessibility
+and production limitations before release. No live provider was contacted.
 M08 follows protected integration under ADR-013. No completion tag was issued.
 
 ## Historical M06 work

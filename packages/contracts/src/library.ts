@@ -62,6 +62,9 @@ export function isLibraryDocument(value: LibraryMime): value is DocumentMime {
 export const documentPreviewSchema = z
   .object({ expectedRevision: z.number().int().nonnegative() })
   .strict();
+export const recognitionSchema = documentPreviewSchema.extend({
+  recognitionConsent: z.literal(true),
+});
 export type DocumentPreview = { previewDigest: string; lines: { source: string; text: string }[] };
 const mime = z.enum(libraryTypes);
 export function libraryFormat(name: string) {
@@ -179,6 +182,7 @@ export type LibraryView = {
   maxVideoBytes: number;
   maxDocumentBytes: number;
   formats: LibraryFormat[];
+  recognitionFormats?: LibraryFormat[];
   quotaWarning: boolean;
   dailyRemaining: number;
   scansRemaining: number;

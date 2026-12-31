@@ -54,7 +54,7 @@ allows 8,192 UTF-8 bytes per unit, 2,048 lines total and a 65,536-byte
 framed reply. Complex layouts, export metadata, unsupported fonts and writer
 variations can lead to rejection or incomplete text. Text order can differ
 from visual reading order. Review the preview before sharing. Scanned pages
-need OCR, which remains pending. No general Office compatibility, full
+can use the separate [local OCR option](LOCAL_RECOGNITION.md). No general Office compatibility, full
 visibility detection or guarantee of safe originals is implied.
 
 ## Processing and consent

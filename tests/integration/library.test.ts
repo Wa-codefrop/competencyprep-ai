@@ -1,3 +1,4 @@
+import type { localRecognition } from '../../apps/api/src/library/recognition.js';
 import type { videoInspector } from '../../apps/api/src/library/video.js';
 import { mediaSamples } from '../fixtures/library-media.js';
 import { audioSamples } from '../fixtures/library-audio.js';
@@ -70,6 +71,7 @@ function fixture(
     maxAudioBytes?: number;
     videoCheck?: ReturnType<typeof videoInspector>;
     maxVideoBytes?: number;
+    recognition?: ReturnType<typeof localRecognition>;
     documents?: ReturnType<typeof documentExtractor>;
     maxDocumentBytes?: number;
   } = {},
@@ -105,6 +107,7 @@ function fixture(
     options.documents,
     options.audioCheck,
     options.videoCheck,
+    options.recognition,
   );
   const client = request(
     createApp({
@@ -597,6 +600,36 @@ describe('background library cleanup', () => {
     };
     return { ...f, pending, sweep, step };
   }
+  it('drains more than one cleanup batch and keeps active reservations isolated', async () => {
+    const owners = Array.from({ length: 13 }, () => maintenance());
+    const active = owners.pop()!;
+    await Promise.all(
+      [...owners, active].map(async (f) => {
+        if (f === active) f.step(60000);
+        await f.s.reserve(f.uid, randomUUID(), intent());
+        if (f !== active) f.step(86400000);
+      }),
+    );
+    const touched = new Set<string>();
+    const sweep = libraryMaintenance(
+      db,
+      async (uid) => {
+        const match = owners.find((f) => f.uid === uid);
+        if (!match || touched.has(uid)) throw new Error('Unexpected cleanup target');
+        touched.add(uid);
+        await match.s.list(uid, true);
+      },
+      () => owners[0]!.clock.at,
+    );
+    expect(await sweep()).toEqual({ processed: 10, failed: 0 });
+    expect(await sweep()).toEqual({ processed: 2, failed: 0 });
+    expect(await sweep()).toEqual({ processed: 0, failed: 0 });
+    expect(touched.size).toBe(12);
+    for (const f of owners) expect((await f.pending.get()).exists).toBe(false);
+    expect((await active.pending.get()).exists).toBe(true);
+    expect((await active.s.list(active.uid)).reservedBytes).toBe(sample.length);
+    await active.s.remove(active.uid, (await active.s.list(active.uid)).files[0]!.id);
+  });
   it('expires abandoned reservations without a library visit and claims each task once', async () => {
     const f = maintenance();
     await f.s.reserve(f.uid, randomUUID(), intent());
@@ -1178,6 +1211,58 @@ describe('private document extraction', () => {
     lines: [{ source: 'Page 1', text: 'Private extracted text' }],
     previewDigest: digest('preview'),
   };
+  it('requires one-use recognition consent, current ownership and a processing allowance', async () => {
+    const events: string[] = [];
+    const f = fixture({
+      scan: async () => {
+        events.push('scan');
+      },
+      documents: async () => {
+        events.push('native');
+        return example;
+      },
+      recognition: {
+        supports: (m) => m === 'application/pdf',
+        checkPdf: async () => {
+          events.push('check');
+        },
+        recognize: async () => {
+          events.push('ocr');
+          return example;
+        },
+      },
+    });
+    const id = randomUUID(),
+      path = '/files/' + id,
+      route = path + '/recognize';
+    const body = { expectedRevision: 1, recognitionConsent: true };
+    await f.call('post', upload, info, id).expect(200);
+    await f.call('post', path + '/complete', content(pdf.buffer)).expect(200);
+    expect(events).toEqual(['scan', 'check']);
+    await f.client
+      .post('/api/v1' + route)
+      .send(body)
+      .expect(401);
+    await fixture({ verified: false }).call('post', route, body).expect(403);
+    await fixture().call('post', route, body).expect(404);
+    await f.call('post', route, { expectedRevision: 1 }).expect(400);
+    await f.call('post', route, { ...body, recognitionConsent: false }).expect(400);
+    await f.call('post', route, { ...body, uid: f.uid }).expect(400);
+    await f.call('post', route, { ...body, expectedRevision: 0 }).expect(409);
+    expect(events).toEqual(['scan', 'check']);
+    const result = await f.call('post', route, body).expect(200);
+    expect(result.body.data).toEqual(example);
+    expect(result.headers['cache-control']).toContain('no-store');
+    expect(events).toEqual(['scan', 'check', 'ocr']);
+    expect((await f.s.list(f.uid)).scansRemaining).toBe(libraryDefaults.scanLimit - 2);
+    expect(
+      JSON.stringify((await f.doc.collection('private').doc('library').get()).data()),
+    ).not.toContain('Private extracted text');
+    for (let i = 0; i < 4; i++) await f.call('post', route, body).expect(200);
+    await f.call('post', route, body).expect(429);
+    await f.call('delete', path).expect(200);
+    await f.call('post', route, body).expect(404);
+  });
   it('rejects disabled uploads, oversized and mislabelled documents, with no worker before scanning', async () => {
     const events: string[] = [];
     const f = fixture({
@@ -1205,6 +1290,9 @@ describe('private document extraction', () => {
     await f.call('post', path + '/preview', { expectedRevision: 0 }).expect(409);
     await f.call('post', path + '/complete', content(pdf.buffer)).expect(200);
     expect(events).toEqual(['scan', 'extract']);
+    await f
+      .call('post', path + '/recognize', { expectedRevision: 1, recognitionConsent: true })
+      .expect(415);
     const request = { expectedRevision: 1 };
     await f.client
       .post('/api/v1' + path + '/preview')

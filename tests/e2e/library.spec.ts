@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { scannedPage } from '../fixtures/library-recognition.js';
 import { mediaSamples } from '../fixtures/library-media.js';
 import { audioSamples } from '../fixtures/library-audio.js';
 import { documentSamples } from '../fixtures/library-documents.js';
@@ -479,3 +481,106 @@ test('private M4A and video clips resume, play through verified byte ranges and 
     await expect(row).toHaveCount(0);
   }
 });
+
+test('scanned PDF recognition requires local consent and a second decision for sharing', async ({
+  page,
+  request,
+}) => {
+  await verifiedLearner(page, request);
+  await connectStudyFixture(page);
+  await page.goto('/library');
+  await page.setViewportSize({ width: 390, height: 844 });
+  let calls = 0;
+  page.on('request', (r) => {
+    if (r.url().endsWith('/recognize')) calls++;
+  });
+  await page.getByLabel('Add files to your library').setInputFiles(scannedPage);
+  const row = page.getByRole('article').filter({ hasText: scannedPage.name });
+  const disclosure = row.getByText('Read scanned pages', { exact: true });
+  await disclosure.focus();
+  await disclosure.press('Enter');
+  const read = row.getByRole('button', { name: 'Read with OCR' });
+  await expect(read).toBeDisabled();
+  expect(calls).toBe(0);
+  await page.keyboard.press('Tab');
+  await expect(row.getByLabel(/I agree to run OCR/)).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(read).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(row.getByRole('list', { name: 'Source lines' })).toContainText(
+    'Queue stores data in order',
+  );
+  expect(calls).toBe(1);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await mkdir('.local/diagnostics/screenshots', { recursive: true });
+  await row.screenshot({ path: '.local/diagnostics/screenshots/m07-recognized.png' });
+  await row.getByText('Study selected lines with AI').click();
+  const send = row.getByRole('button', { name: 'Request document assistance' });
+  await row.getByLabel(/I agree to send/).check();
+  await expect(send).toBeDisabled();
+  await row.getByLabel(/I reviewed the draft/).check();
+  await send.click();
+  await expect(row.getByRole('region', { name: 'Document study results' })).toContainText(
+    'Scanned.pdf · Page 1 · Line 1',
+  );
+  await expect(row.getByLabel(/I reviewed the draft/)).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await row.getByRole('button', { name: 'Close preview' }).click();
+  await row.getByText('Read scanned pages', { exact: true }).click();
+  await expect(read).toBeDisabled();
+  await expect(row.getByText('Study selected lines with AI')).toHaveCount(0);
+});
+
+test('speech recognition is opt-in and silence leaves no study text', async ({ page, request }) => {
+  await verifiedLearner(page, request);
+  await page.goto('/library');
+  const { name, mimeType, buffer } = audioSamples[0];
+  await page.getByLabel('Add files to your library').setInputFiles({ name, mimeType, buffer });
+  const row = page.getByRole('article').filter({ hasText: name });
+  await row.getByText('Transcribe speech', { exact: true }).click();
+  const create = row.getByRole('button', { name: 'Create draft transcript' });
+  await expect(create).toBeDisabled();
+  const agree = row.getByLabel(/I agree to transcribe/);
+  await agree.check();
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('No usable speech');
+  await expect(agree).not.toBeChecked();
+  await expect(row.getByText('Study selected lines with AI')).toHaveCount(0);
+});
+
+// The opt-in native run also exercises a real synthesized voice. No speech
+// model, voice, or private audio is required by the deterministic CI suite.
+if (process.env.LIBRARY_REAL_SCAN === '1') {
+  test('real local speech creates temporary time anchors without a provider', async ({
+    page,
+    request,
+  }) => {
+    await verifiedLearner(page, request);
+    await page.goto('/library');
+    const buffer = execFileSync('/usr/bin/python3', [
+      '-B',
+      'workers/files/test_recognition.py',
+      '--spoken-numbers',
+    ]);
+    const name = 'Spoken numbers.wav';
+    await page
+      .getByLabel('Add files to your library')
+      .setInputFiles({ name, mimeType: 'audio/wav', buffer });
+    const row = page.getByRole('article').filter({ hasText: name });
+    await row.getByText('Transcribe speech', { exact: true }).click();
+    await row.getByLabel(/I agree to transcribe/).check();
+    await row.getByRole('button', { name: 'Create draft transcript' }).click();
+    await expect(row.getByText('Draft transcript', { exact: true })).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(row.getByRole('list', { name: 'Source lines' })).toContainText(
+      /00:00[.]\d{3}–00:0[0-2][.]\d{3}/,
+    );
+    await page.reload();
+    await expect(row.getByText('Transcribe speech', { exact: true })).toBeVisible();
+    await expect(row.getByRole('list', { name: 'Source lines' })).toHaveCount(0);
+  });
+}

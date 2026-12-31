@@ -1,3 +1,4 @@
+import type { localRecognition } from './recognition.js';
 import { checkVideoHeader, type videoInspector } from './video.js';
 import { mediaReader, rangeDigests } from './media.js';
 import { checkAudioHeader, type audioInspector } from './audio.js';
@@ -45,6 +46,7 @@ export function libraryService(
   extract?: ReturnType<typeof documentExtractor>,
   inspectAudio?: ReturnType<typeof audioInspector>,
   inspectVideo?: ReturnType<typeof videoInspector>,
+  recognition?: ReturnType<typeof localRecognition>,
 ) {
   function allowed({ mime, bytes }: Pick<UploadIntent, 'mime' | 'bytes'>) {
     if (bytes > maxLibraryBytes(mime, policy))
@@ -173,7 +175,9 @@ export function libraryService(
         await inspectVideo!(mime, bytes);
         ranges = rangeDigests(bytes);
       }
-      if (isLibraryDocument(mime)) await extract!(mime, bytes);
+      if (mime === libraryTypes.pdf && recognition?.supports(mime))
+        await recognition.checkPdf(bytes);
+      else if (isLibraryDocument(mime)) await extract!(mime, bytes);
       attemptedWrite = true;
       generation = await objects.put(uid, id, objectId, bytes, mime);
       await objects.read(uid, id, objectId, generation, bytes.length, hash, mime);
@@ -232,13 +236,13 @@ export function libraryService(
     }
     return saved;
   }
-  async function read(uid: string, id: string, expected?: number) {
+  async function read(uid: string, id: string, expected?: number, recognize = false) {
     const r = await repo.change(uid, (s, at) => {
       const row = rowById(s, id);
       if (row.file.status !== 'available') throw conflict('The document is unavailable.');
       if (expected !== undefined) {
         checkRevision(row.file.revision, expected);
-        if (!isLibraryDocument(row.file.mime))
+        if (recognize ? !recognition?.supports(row.file.mime) : !isLibraryDocument(row.file.mime))
           throw new ApiError(415, 'UNSUPPORTED_FORMAT', 'Choose a document for extraction.');
         allowed(row.file);
         consume(s, 'scans', at, policy);
@@ -260,19 +264,31 @@ export function libraryService(
     } catch {
       throw storageError();
     }
-    const preview =
-      expected !== undefined && isLibraryDocument(r.file.mime)
+    const preview = recognize
+      ? await recognition!.recognize(r.file.mime, bytes)
+      : expected !== undefined && isLibraryDocument(r.file.mime)
         ? await extract!(r.file.mime, bytes)
         : undefined;
     await repo.change(uid, (s) => {
       const current = rowById(s, id);
       if (expected !== undefined) checkRevision(current.file.revision, expected);
-      if (current.file.status !== 'available' || current.objectId !== r.objectId) throw missing();
+      if (
+        current.file.status !== 'available' ||
+        current.objectId !== r.objectId ||
+        current.generation !== r.generation
+      )
+        throw missing();
     });
     return { name: r.file.name, bytes, preview };
   }
   return {
-    list,
+    list: async (uid: string, maintenance = false) => {
+      const result = await list(uid, maintenance);
+      const formats = policy.formats.filter((f) => recognition?.supports(libraryTypes[f]));
+      return formats.length ? { ...result, recognitionFormats: formats } : result;
+    },
+    recognize: async (uid: string, id: string, expected: number) =>
+      (await read(uid, id, expected, true)).preview!,
     media: mediaReader(repo, objects, policy, allowed),
     append: stages.append,
     finish: (uid: string, id: string, sha256: string) => publish(uid, id, sha256),

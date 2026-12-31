@@ -338,7 +338,7 @@ content returns 422 and unavailable extraction returns 503. See DOCUMENT_EXTRACT
 
 Optional wav (audio/wav) and mp3 (audio/mpeg) use the existing file endpoints
 and maxAudioBytes. The client plays the authenticated original. The text
-preview and study endpoints reject audio with 415. See AUDIO_INSPECTION.
+preview endpoint and study requests without recognition reject audio with 415. See AUDIO_INSPECTION.
 
 ## Fresh practice routes
 
@@ -362,3 +362,17 @@ and a single Range header such as bytes=0-65535. A 206 includes Content-Range,
 the media MIME and private, no-store caching. The maximum is 256 KiB per
 request and 40 reads per owner per minute. Invalid ranges return 416.
 See [media inspection](MEDIA_INSPECTION.md) for the bounded player.
+
+## Local page and speech drafts
+
+GET /api/v1/files includes recognitionFormats when supported. POST
+/api/v1/files/{id}/recognize requires a verified owner, expectedRevision
+and recognitionConsent equal to true. The response carries lines with text
+and source plus previewDigest. A source is a PDF page or an approximate
+time interval. A disabled format returns 415, unusable content returns 422,
+and an unavailable worker returns 503. Limits apply even after a rejected
+recognition attempt. No raw clip can enter a provider request.
+
+For a recognized draft, /questions requires recognitionConsent, aiConsent
+and the matching previewDigest. The server reprocesses the file and checks
+the selected lines. A changed preview returns 409. See LOCAL_RECOGNITION.

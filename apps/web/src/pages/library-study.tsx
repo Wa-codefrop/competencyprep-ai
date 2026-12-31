@@ -12,7 +12,9 @@ export function TextStudy({
   file,
   text,
   document,
+  recognized = false,
 }: {
+  recognized?: boolean;
   file: LibraryFile;
   text: string;
   document: DocumentPreview | undefined;
@@ -22,12 +24,14 @@ export function TextStudy({
     [last, setLast] = useState(String(Math.min(20, lines.length))),
     [purpose, setPurpose] = useState<string>('Summary'),
     [question, setQuestion] = useState(''),
+    [recheck, setRecheck] = useState(false),
     [consent, setConsent] = useState(false),
     [busy, setBusy] = useState(false),
     [result, setResult] = useState<DocumentStudyResult | null>(null),
     [error, setError] = useState('');
   function reset() {
     setConsent(false);
+    setRecheck(false);
     setResult(null);
     setError('');
   }
@@ -47,7 +51,7 @@ export function TextStudy({
         .join('\n')
     : '';
   async function send() {
-    if (!consent || busy || !valid) return;
+    if (!consent || busy || !valid || (recognized && !recheck)) return;
     setBusy(true);
     reset();
     try {
@@ -61,6 +65,7 @@ export function TextStudy({
           question,
           expectedRevision: file.revision,
           aiConsent: true,
+          ...(recognized ? { recognitionConsent: true } : {}),
           ...(document ? { previewDigest: document.previewDigest } : {}),
         }),
       });
@@ -162,6 +167,17 @@ export function TextStudy({
           Your selected provider receives this passage, your activity and your question. Provider
           terms and charges may apply. The app keeps usage records without saving this response.
         </p>
+        {recognized && (
+          <label className="check-option">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={recheck}
+              onChange={(e) => setRecheck(e.target.checked)}
+            />
+            I reviewed the draft and agree to run local recognition again to verify these lines.
+          </label>
+        )}
         <label className="check-option">
           <input
             disabled={busy}
@@ -171,7 +187,7 @@ export function TextStudy({
           />
           I agree to send these selected lines and my question for this request.
         </label>
-        <Button disabled={busy || !consent || !valid}>
+        <Button disabled={busy || !consent || !valid || (recognized && !recheck)}>
           {busy ? 'Checking sources…' : 'Request document assistance'}
         </Button>
       </form>
@@ -180,8 +196,8 @@ export function TextStudy({
         <section aria-label="Document study results">
           <h4>AI-generated {result.purpose.toLowerCase()}</h4>
           <p>
-            {result.providerId} · {result.model}. Quotations match the source. Check the
-            interpretation yourself.
+            {result.providerId} · {result.model}. Quotations match{' '}
+            {recognized ? 'the recognized draft' : 'the source'}. Check the interpretation yourself.
           </p>
           {result.items.length === 0 && <p>The selected lines did not provide enough evidence.</p>}
           {result.items.map((item, i) => (

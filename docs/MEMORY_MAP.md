@@ -17,7 +17,7 @@ flowchart TB
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
   Grade --> Fresh[LOCAL fresh Part A mocks / ten-question drills / optional AI planning / worked review]
   Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
-  Policy --> Files[IN PROGRESS M07: private TXT, CSV, images, short audio and video and restricted PDF and Office text previews]
+  Policy --> Files[IN PROGRESS M07: private uploads, bounded playback, consented OCR and timed speech drafts]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
   Policy --> Events[PENDING M09: consented traffic / daily aggregates]
   Events --> Leads[PENDING: scoped lead management + consent]
@@ -125,3 +125,6 @@ Read FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for the assessment ex
 
 MEDIA_INSPECTION covers format limits, the native plug-in, verified ranges and
 browser playback. M07_MEDIA_CHECKS records automated and native evidence.
+
+LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS cover the optional worker,
+student consent, recognition errors, pages, speech offsets and private study.

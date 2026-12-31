@@ -7,7 +7,7 @@ uses authenticated storage. Never use private recordings as test data.
 ## Set up the worker
 
 Use the Linux prerequisites in [document extraction](DOCUMENT_EXTRACTION.md).
-The additional build requires a C11 compiler, the three Ubuntu runtime
+The additional build requires a C11 compiler, the four Ubuntu runtime
 libraries and matching development headers in [the review](TECHNOLOGY_REVIEW.md).
 Set MEDIA_INCLUDE to the directory containing the libavcodec, libavformat
 and libavutil headers if using a private unpacked header tree. The build

@@ -25,6 +25,8 @@ export default defineConfig({
       command: 'npm run start:api',
       env: {
         PORT: '3101',
+        LIBRARY_OCR_ENABLED: 'true',
+        LIBRARY_TRANSCRIPTION_ENABLED: 'true',
         LIBRARY_AUDIO_FORMATS: 'wav,mp3,m4a',
         LIBRARY_VIDEO_FORMATS: 'mp4,webm',
         LIBRARY_VIDEO_SOCKET: imageSocket,

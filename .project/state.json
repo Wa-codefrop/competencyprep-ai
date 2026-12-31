@@ -127,7 +127,12 @@
     "M07-SHORT-AUDIO-PUBLISH",
     "MCQ-FRESH-PRACTICE-LOCAL",
     "MCQ-FRESH-PRACTICE-PUBLISH",
-    "M07-MEDIA-LOCAL"
+    "M07-MEDIA-LOCAL",
+    "M07-MEDIA-PUBLISH",
+    "M07-LOCAL-OCR",
+    "M07-LOCAL-TRANSCRIPTION",
+    "M07-RECOGNIZED-STUDY",
+    "M07-LOCAL-CLEANUP-BATCH"
   ],
   "inProgressTaskIds": [
     "M07-RESUMABLE-UPLOADS",
@@ -135,7 +140,7 @@
     "M07-EXTRACTION",
     "M07-GROUNDING",
     "M07-AUDIO-VIDEO",
-    "M07-MEDIA-PUBLISH"
+    "M07-RECOGNITION-PUBLISH"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -150,18 +155,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_MEDIA_CHECKS.md",
-    "scope": "78 focused cases, eight Chromium journeys, isolated native decoder suite and real scanner checks. Local demo only.",
+    "report": "docs/test-reports/M07_RECOGNITION_CHECKS.md",
+    "scope": "83 focused cases, 10 Chromium journeys, real scanner repeat and additional native speech journey. 21 native decoder tests. Local English drafts only.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "92eb3710dbce7a0b3f7a0d87fddfd184529ab2cb",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52612743061"
+    "commit": "fa7492edb1f59d34c33bd1c99283983764a7fc06",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52979621574"
   },
-  "previousVerifiedCommit": "92eb3710dbce7a0b3f7a0d87fddfd184529ab2cb",
+  "previousVerifiedCommit": "fa7492edb1f59d34c33bd1c99283983764a7fc06",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Fresh practice head 92eb371 matched tree 512dc2a51efab87d3c3772204958877b7d08fba1. Push 52612729937 and PR 52612743061 passed. Verify media head after publishing.",
+  "githubSynchronizationStatus": "Draft PR20. Media head fa7492e matched tree eedc7e72163ad28e2a1e11f5344f417f095099f6. Push 52979614528 and PR 52979621574 passed. Verify recognition after publishing.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -193,8 +198,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify the media checkpoint on draft PR20. Continue M07 with consented OCR and transcription, accessibility and lifecycle checks before protected integration.",
-  "lastUpdateTimestamp": "2026-12-31T14:12:24.235300+00:00",
+  "recommendedNextAction": "Verify recognition CI on PR20. Review local format boundaries, accessibility and lifecycle evidence before protected M07 integration. Start M08 only from verified develop.",
+  "lastUpdateTimestamp": "2026-12-31T14:28:14.581192+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",
@@ -227,7 +232,8 @@
     "Optional local PDF, DOCX, PPTX and XLSX text previews with checked page, paragraph, slide and cell locations. Selected-line study requires fresh extraction and consent. Restricted profiles through 256 KiB.",
     "Short opt-in WAV and MP3 clips with isolated validation, resumable uploads and private browser playback through 256 KiB.",
     "Fresh NSCT practice with 50-question Part A mocks and ten-question drills across 40 courses and 120 selectable concepts. Shared owner reservations, worked solutions, filtered review and optional consented AI planning. Generated content is practice only.",
-    "Optional local M4A, MP4 and WebM playback with private authenticated byte ranges and bounded native decoding. Clips only."
+    "Optional local M4A, MP4 and WebM playback with private authenticated byte ranges and bounded native decoding. Clips only.",
+    "Optional local English OCR and speech drafts for short clips. Source lines carry PDF page numbers or speech intervals. Separate consent and matching excerpt digest for AI study."
   ],
   "repositoryPolicySnapshot": {
     "checkedAt": "2026-12-06T20:47:57.436106+00:00",

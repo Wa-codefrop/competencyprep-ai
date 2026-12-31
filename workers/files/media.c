@@ -6,6 +6,7 @@
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/avutil.h>
+#include <libswresample/swresample.h>
 
 #define VIDEO_SECONDS 60
 #define MAX_PIXELS (1280 * 720)
@@ -51,7 +52,34 @@ typedef struct {
     AVStream *stream;
     int frames, packets, samples, rate, channels;
     int64_t pixels, end;
+    int16_t *speech;
+    int written, sample_format;
+    SwrContext *converter;
 } Track;
+
+// Produce at most fifteen seconds of mono speech. Require a continuous
+// timeline from zero so speech offsets also address the original clip.
+#define SPEECH_SAMPLES (15 * 16000)
+static int speech_frame(Track *t, AVFrame *frame) {
+    CHECK(frame->pts != AV_NOPTS_VALUE && t->samples <= 15 * t->rate);
+    const int64_t actual = av_rescale_q(frame->pts, t->stream->time_base, (AVRational){1, t->rate});
+    const int expected = t->samples - frame->nb_samples;
+    CHECK(actual >= expected - t->rate / 50 && actual <= expected + t->rate / 50);
+    if (!t->converter) {
+        t->sample_format = frame->format;
+        AVChannelLayout mono = AV_CHANNEL_LAYOUT_MONO;
+        CHECK(swr_alloc_set_opts2(&t->converter, &mono, AV_SAMPLE_FMT_S16, 16000,
+                                  &frame->ch_layout, frame->format, t->rate, 0, NULL) == 0);
+        CHECK(swr_init(t->converter) == 0);
+    }
+    CHECK(frame->format == t->sample_format && t->written < SPEECH_SAMPLES);
+    uint8_t *out = (uint8_t *)(t->speech + t->written);
+    int n = swr_convert(t->converter, &out, SPEECH_SAMPLES - t->written,
+                        (const uint8_t *const *)frame->extended_data, frame->nb_samples);
+    CHECK(n >= 0 && n <= SPEECH_SAMPLES - t->written);
+    t->written += n;
+    return 1;
+}
 
 static int decode(Track *t, AVPacket *packet, AVFrame *frame) {
     CHECK(avcodec_send_packet(t->decoder, packet) == 0);
@@ -72,6 +100,7 @@ static int decode(Track *t, AVPacket *packet, AVFrame *frame) {
             CHECK(frame->nb_samples > 0 && frame->nb_samples <= AUDIO_SAMPLES - t->samples);
             t->samples += frame->nb_samples;
             CHECK(t->samples <= 60 * t->rate);
+            if (t->speech) CHECK(speech_frame(t, frame));
             if (p->codec_id == AV_CODEC_ID_AAC) CHECK(t->decoder->profile == AV_PROFILE_AAC_LOW);
         }
         av_frame_unref(frame);
@@ -83,16 +112,17 @@ static int decode(Track *t, AVPacket *packet, AVFrame *frame) {
 int media_ready(void) {
     av_log_set_level(AV_LOG_QUIET);
     av_max_alloc(32 * 1024 * 1024);
-    return avformat_version() == AV_VERSION_INT(62, 3, 100) &&
+    return swresample_version() == AV_VERSION_INT(6, 1, 100) &&
+           avformat_version() == AV_VERSION_INT(62, 3, 100) &&
            avcodec_version() == AV_VERSION_INT(62, 11, 100) &&
            avutil_version() == AV_VERSION_INT(60, 8, 100);
 }
 
-int inspect_media(const uint8_t *data, int length, int kind) {
-    CHECK(length > 0 && length <= (2 << 20) && kind >= 10 && kind <= 12);
-    const int webm = kind == 12, audio_only = kind == 10;
+static int process_media(const uint8_t *data, int length, int kind, int16_t *speech) {
+    CHECK(length > 0 && length <= (2 << 20) && kind >= (speech ? 8 : 10) && kind <= 12);
+    const int webm = kind == 12, audio_only = kind <= 10;
     Input input = {data, length, 0};
-    const AVInputFormat *demux = av_find_input_format(webm ? "matroska" : "mov");
+    const AVInputFormat *demux = av_find_input_format(kind == 8 ? "wav" : kind == 9 ? "mp3" : webm ? "matroska" : "mov");
     AVFormatContext *fmt = avformat_alloc_context();
     uint8_t *buffer = av_malloc(32768);
     CHECK(fmt && buffer && demux);
@@ -105,6 +135,10 @@ int inspect_media(const uint8_t *data, int length, int kind) {
     CHECK(avformat_open_input(&fmt, NULL, demux, NULL) == 0);
     CHECK(fmt->nb_streams > 0 && fmt->nb_streams <= 2 && !fmt->nb_chapters && !fmt->nb_programs);
     CHECK(fmt->duration == AV_NOPTS_VALUE || (fmt->duration > 0 && fmt->duration <= 60 * AV_TIME_BASE));
+    if (kind == 9) {
+        CHECK(fmt->nb_streams == 1 && fmt->streams[0]->codecpar->codec_id == AV_CODEC_ID_MP3);
+        CHECK(avformat_find_stream_info(fmt, NULL) == 0 && fmt->nb_streams == 1);
+    }
     Track tracks[2] = {0};
     int audio = 0, video = 0;
     for (unsigned i = 0; i < fmt->nb_streams; i++) {
@@ -121,7 +155,9 @@ int inspect_media(const uint8_t *data, int length, int kind) {
             CHECK(p->width > 0 && p->width <= 1280 && p->height > 0 && p->height <= 720);
         } else {
             CHECK(p->codec_type == AVMEDIA_TYPE_AUDIO && ++audio == 1);
-            CHECK(p->codec_id == (webm ? AV_CODEC_ID_OPUS : AV_CODEC_ID_AAC));
+            CHECK(p->codec_id == (kind == 8 ? AV_CODEC_ID_PCM_S16LE : kind == 9 ? AV_CODEC_ID_MP3
+                                   : webm ? AV_CODEC_ID_OPUS : AV_CODEC_ID_AAC));
+            t->speech = speech;
             t->channels = p->ch_layout.nb_channels;
             t->rate = p->sample_rate;
             CHECK(t->channels >= 1 && t->channels <= 2 && t->rate >= 8000 && t->rate <= 48000);
@@ -137,6 +173,8 @@ int inspect_media(const uint8_t *data, int length, int kind) {
         CHECK(avcodec_open2(t->decoder, codec, NULL) == 0);
     }
     CHECK(audio_only ? audio == 1 : video == 1);
+    CHECK(!speech || audio == 1);
+    int samples = 0;
     AVPacket *pkt = av_packet_alloc();
     AVFrame *frame = av_frame_alloc();
     CHECK(pkt && frame);
@@ -150,6 +188,9 @@ int inspect_media(const uint8_t *data, int length, int kind) {
         t->packets++;
         CHECK(pkt->pts != AV_NOPTS_VALUE && pkt->duration >= 0);
         AVRational unit = t->stream->time_base;
+        if (speech) {
+            CHECK(av_compare_ts(pkt->pts, unit, -20, (AVRational){1, 1000}) >= 0);
+        }
         CHECK(av_compare_ts(pkt->pts, unit, -1, (AVRational){1, 1}) >= 0);
         CHECK(pkt->pts <= INT64_MAX - pkt->duration);
         int64_t end = pkt->pts + pkt->duration;
@@ -163,6 +204,22 @@ int inspect_media(const uint8_t *data, int length, int kind) {
         Track *t = tracks + i;
         CHECK(t->packets && decode(t, NULL, frame) && t->frames && t->end > 0);
         CHECK(!t->stream->nb_frames || t->stream->nb_frames == t->packets);
+        if (t->speech) {
+            CHECK(t->converter);
+            uint8_t *out = (uint8_t *)(speech + t->written);
+            int n = swr_convert(t->converter, &out, SPEECH_SAMPLES - t->written, NULL, 0);
+            CHECK(n >= 0 && n <= SPEECH_SAMPLES - t->written);
+            samples = t->written + n;
+        }
     }
-    return 1;
+    return speech ? samples : 1;
+}
+
+int inspect_media(const uint8_t *data, int length, int kind) {
+    return process_media(data, length, kind, NULL);
+}
+
+int speech_samples(const uint8_t *data, int length, int kind, int16_t *out, int capacity) {
+    CHECK(out && capacity == SPEECH_SAMPLES);
+    return process_media(data, length, kind, out);
 }

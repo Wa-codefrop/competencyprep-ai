@@ -21,6 +21,7 @@ export const studyDocumentSchema = z
     lastLine: z.number().int().positive().max(maxTextBytes),
     question: z.string().trim().max(600),
     aiConsent: z.literal(true),
+    recognitionConsent: z.literal(true).optional(),
     previewDigest: z
       .string()
       .regex(/^[a-f0-9]{64}$/)

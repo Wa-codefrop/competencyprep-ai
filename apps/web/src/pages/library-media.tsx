@@ -52,7 +52,7 @@ export function MediaPreview({ file, clip }: { file: LibraryFile; clip: Blob }) 
         <audio ref={audio} {...controls} />
       )}
       <figcaption>
-        {file.name} · Private {isVideo ? 'video' : 'audio'}. Transcription is unavailable.
+        {file.name} · Private {isVideo ? 'video' : 'audio'}.
       </figcaption>
       {error && (
         <p role="alert">

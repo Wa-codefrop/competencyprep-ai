@@ -12,11 +12,11 @@ import warnings
 MAX_BYTES = 256 * 1024
 
 
-def restrict(memory_mb=192):
+def restrict(memory_mb=192, cpu_seconds=2):
     if os.geteuid() == 0 or sys.version_info[:2] != (3, 14):
         raise RuntimeError
     resource.setrlimit(resource.RLIMIT_AS, (memory_mb << 20, memory_mb << 20))
-    resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
     resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
@@ -112,9 +112,19 @@ if __name__ == '__main__':
     sys.path.insert(0, '/usr/lib/python3/dist-packages')
     sys.path.insert(0, '/')
     kind = sys.argv[1]
+    speech = kind.startswith('TRANSCRIBE_')
+    pdf_check = kind == 'CHECK_PDF'
+    ocr = kind == 'OCR'
+    if ocr or pdf_check:
+        kind = 'PDF'
     document = kind in ('PDF', 'DOCX', 'PPTX', 'XLSX')
     media = kind in ('M4A', 'MP4', 'WEBM')
-    if media:
+    if speech:
+        from recognition import init_speech
+        transcribe = init_speech(kind.removeprefix('TRANSCRIBE_'))
+        if kind in ('TRANSCRIBE_MP4', 'TRANSCRIBE_WEBM'):
+            MAX_BYTES = 2 << 20
+    elif media:
         from media_check import init_media
         check_media = init_media(kind)
         if kind != 'M4A':
@@ -124,6 +134,9 @@ if __name__ == '__main__':
         check_audio = check_wave if kind == 'WAV' else init_mp3()
     elif kind == 'PDF':
         from pdf_text import extract
+        if ocr:
+            from recognition import init_ocr
+            read_page = init_ocr()
     elif document:
         from office import extract
     else:
@@ -132,7 +145,7 @@ if __name__ == '__main__':
             sys.exit(2)
         Image.MAX_IMAGE_PIXELS = 4000000
     warnings.simplefilter('error')
-    restrict(384 if media else 192)
+    restrict(512 if speech else 384 if media or ocr else 192, 4 if speech else 2)
     if not (blocked(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM))
             and blocked(lambda: socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
             and blocked(lambda: os.open('/decode.py', os.O_RDONLY))):
@@ -150,9 +163,14 @@ if __name__ == '__main__':
         elif kind in ('WAV', 'MP3'):
             check_audio(payload)
             result = b'OK'
-        elif document:
-            units = extract(kind, payload)
-            if not 1 <= len(units) <= 1000 or not any(u['text'].strip() for u in units):
+        elif document or speech:
+            if speech:
+                units = transcribe(payload)
+            elif ocr or pdf_check:
+                units = extract(kind, payload, read_page if ocr else None, pdf_check)
+            else:
+                units = extract(kind, payload)
+            if not 1 <= len(units) <= 1000 or not (pdf_check or any(u['text'].strip() for u in units)):
                 raise ValueError
             if sum(1 + unit['text'].count('\n') for unit in units) > 2048:
                 raise ValueError
@@ -163,6 +181,8 @@ if __name__ == '__main__':
             result = b'TEXT\0' + json.dumps(units, ensure_ascii=False, separators=(',', ':')).encode()
             if len(result) > 65536:
                 raise ValueError
+            if pdf_check:
+                result = b'OK'
         else:
             result = b'OK' if inspect(kind, payload) else b'REJECT'
     except Exception:

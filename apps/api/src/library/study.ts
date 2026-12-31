@@ -15,7 +15,7 @@ import { digest, inspectText } from './inspection.js';
 import { conflict, missing } from './policy.js';
 
 export function documentStudyService(
-  library: Pick<ReturnType<typeof libraryService>, 'list' | 'download' | 'preview'>,
+  library: Pick<ReturnType<typeof libraryService>, 'list' | 'download' | 'preview' | 'recognize'>,
   jobs: AiJobs,
 ) {
   return async (
@@ -27,14 +27,21 @@ export function documentStudyService(
     if (!identity.emailVerified)
       throw new ApiError(403, 'EMAIL_UNVERIFIED', 'Verify your email to use document assistance.');
     const key = z.string().uuid().parse(rawKey).toLowerCase();
-    const { expectedRevision, purpose, firstLine, lastLine, question, previewDigest } =
-      studyDocumentSchema.parse(input);
+    const {
+      expectedRevision,
+      purpose,
+      firstLine,
+      lastLine,
+      question,
+      previewDigest,
+      recognitionConsent,
+    } = studyDocumentSchema.parse(input);
     async function current() {
       const file = (await library.list(identity.uid)).files.find((row) => row.id === id);
       if (!file) throw missing();
       if (file.status !== 'available' || file.revision !== expectedRevision)
         throw conflict('The selected file changed. Reload before granting consent.');
-      if (isLibraryImage(file.mime) || isLibraryMedia(file.mime))
+      if (isLibraryImage(file.mime) || (isLibraryMedia(file.mime) && !recognitionConsent))
         throw new ApiError(
           415,
           'UNSUPPORTED_FORMAT',
@@ -45,9 +52,11 @@ export function documentStudyService(
     const file = await current();
     let preview: DocumentPreview | undefined;
     let lines: string[];
-    if (isLibraryDocument(file.mime)) {
+    if (isLibraryDocument(file.mime) || recognitionConsent) {
       if (!previewDigest) throw conflict('Preview the document before giving consent.');
-      preview = await library.preview(identity.uid, id, expectedRevision);
+      preview = recognitionConsent
+        ? await library.recognize(identity.uid, id, expectedRevision)
+        : await library.preview(identity.uid, id, expectedRevision);
       if (preview.previewDigest !== previewDigest)
         throw conflict('The text changed. Preview it again before giving consent.');
       lines = preview.lines.map((line) => line.text);

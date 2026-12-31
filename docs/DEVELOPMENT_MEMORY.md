@@ -954,3 +954,14 @@ Review the bounded local profiles, larger transfers, lifecycle, accessibility
 and production limitations before release. No live provider was contacted.
 
 Run browser journeys separately from workspace builds. Concurrent compilation triggered a Vite reload in the first combined run. Four repeated speech trials passed with the revised worker CPU limit. Cleanup drained twelve expired reservations and preserved one active reservation.
+
+## 2026-12-31 — Local M07 verification
+
+
+All fourteen file profiles passed the owner, transfer and deletion checks.
+The focused run passed 97 tests. Recognition commit 71a5b87 passed GitHub
+push 52981887358 and PR 52981893099 with 836 backend cases, 35 browser
+journeys and 17 separate calibration checks. See test-reports/M07_PROFILE_CHECKS
+for the limits, individual reports and native evidence. PR20 targets protected
+develop. Verify the final commit and the resulting merge before starting M08.
+ADR-013 preserves all open release gates.

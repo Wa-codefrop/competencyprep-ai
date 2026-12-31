@@ -46,7 +46,7 @@ still accompany an inaccurate explanation. Live quality remains unverified.
 | Contracts | packages/contracts/src/library.ts, library-csv.ts and library-study.ts define bounded inputs and output types. study-reminders.ts adds the storage category. |
 | Browser | apps/web/src/pages/library.tsx, library-preview.tsx, library-study.tsx and library.css provide the private workspace. main, workspace and the reminder preferences expose controls. |
 | Storage | The private owner document tracks files and folders. Storage holds original bytes under opaque IDs. Client rules remain closed. The AI job and study reminder services handle one-time responses and quota warnings. |
-| Endpoints | /api/v1/files, /files/upload-intents, /files/{id}, /complete, /parts, /finish, /download, /preview, /questions and /library/folders operations are detailed in API_DOCUMENTATION. |
+| Endpoints | /api/v1/files, /files/upload-intents, /files/{id}, /complete, /parts, /finish, /download, /preview, /media, /recognize, /questions and /library/folders operations are detailed in API_DOCUMENTATION. |
 | Tests | Library unit, integration, scan, study and Chromium tests plus a constrained test socket. The checkpoint pagination regression verifies ID and version in cursor order. |
 
 ## Verification and limitations
@@ -55,16 +55,16 @@ See [text library checks](../test-reports/M07_TEXT_LIBRARY_CHECKS.md) for execut
 checks, bugs and fixes. The test data and browser screenshots are local synthetic
 fixtures. No private documents or emulator exports belong in the repository.
 
-The M07_IMPLEMENTATION_PLAN retains all remaining file types, broader extraction,
-OCR, transcription, media handling, larger streaming uploads and production cleanup
-verification. Conversion remains M08. No M07 completion tag, production deployment,
+The later checkpoints below extend the local pilot across the requested file types.
+The M07_IMPLEMENTATION_PLAN retains larger transfers, broader format compatibility
+and production cleanup verification. Conversion remains M08. No M07 completion tag, production deployment,
 paid storage or external provider testing is claimed. The local pilot incurs no
 cloud usage. Future costs depend on retained bytes, authenticated downloads,
 Firestore operations, worker scans and optional provider usage. M08 follows M07
 development integration under the documented workflow.
 
 [PR20](https://github.com/Wa-codefrop/competencyprep-ai/pull/20) is the open
-M07 draft. The TXT and CSV checkpoint 756dde6 passed push run 51112323817 and
+M07 development PR. The TXT and CSV checkpoint 756dde6 passed push run 51112323817 and
 PR run 51112401035 with 776 backend cases, 24 Chromium journeys and 17 offline
 calibration tests. The static image extension adds private PNG, JPEG and WebP
 inspection, preview and filtering. Images require an explicitly configured
@@ -151,3 +151,13 @@ previews and preserves original bytes. No new cloud service or paid usage is
 enabled. Native dependency maintenance, codec and OS updates, large transfers,
 orphan recovery and deployment isolation remain separate checks. The Python
 worker tests run on the reviewed local host. CI exercises a fixed socket fixture.
+
+## Local profile verification
+
+All fourteen file profiles passed the owner, transfer and deletion checks.
+The focused run passed 97 tests. Recognition commit 71a5b87 passed GitHub
+push 52981887358 and PR 52981893099 with 836 backend cases, 35 browser
+journeys and 17 separate calibration checks. See test-reports/M07_PROFILE_CHECKS
+for the limits, individual reports and native evidence. PR20 targets protected
+develop. Verify the final commit and the resulting merge before starting M08.
+ADR-013 preserves all open release gates.

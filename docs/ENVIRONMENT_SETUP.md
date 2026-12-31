@@ -154,6 +154,8 @@ The optional Linux image worker is described in [image inspection](IMAGE_INSPECT
 For the two native services in Chromium QA, export LIBRARY_REAL_SCAN=1 and
 LIBRARY_IMAGE_SOCKET set to the supervisor's absolute socket path. Without an
 explicit socket, Playwright uses fixed synthetic worker replies. Playwright
-uses this same socket for native document tests. Development does not start
+uses this same socket for native document tests. For a complete native run,
+prepare the reviewed models and updated plug-in in LOCAL_RECOGNITION first.
+MEDIA_INSPECTION documents the additional compiler headers and runtime versions. Development does not start
 test fixtures. See [document extraction](DOCUMENT_EXTRACTION.md) to enable the
 PDF and Office profiles independently with LIBRARY_DOCUMENT_SOCKET.

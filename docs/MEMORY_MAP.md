@@ -117,7 +117,7 @@ M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
 IMAGE_INSPECTION documents the isolated local static image worker.
 See M07_IMAGE_CHECKS for the verified theme repair and M07_TRANSFER_CHECKS
 for resumable TXT, transfer failure tests and inventory evidence.
-M07_RESUMABLE_IMAGE_CHECKS covers the opt-in image extension. See M07_DOCUMENT_CHECKS and M07_AUDIO_CHECKS. Larger media and full lifecycle verification remain open.
+M07_RESUMABLE_IMAGE_CHECKS covers the opt-in image extension. See M07_DOCUMENT_CHECKS and M07_AUDIO_CHECKS. Longer clips and production lifecycle verification remain open.
 
 Read FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for the assessment extension after short audio.
 
@@ -128,3 +128,6 @@ browser playback. M07_MEDIA_CHECKS records automated and native evidence.
 
 LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS cover the optional worker,
 student consent, recognition errors, pages, speech offsets and private study.
+
+M07_PROFILE_CHECKS maps every local profile to private transfer, cleanup,
+worker and consent evidence. Use PR20 and develop CI to verify integration.

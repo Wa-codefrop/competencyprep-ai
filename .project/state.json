@@ -132,15 +132,17 @@
     "M07-LOCAL-OCR",
     "M07-LOCAL-TRANSCRIPTION",
     "M07-RECOGNIZED-STUDY",
-    "M07-LOCAL-CLEANUP-BATCH"
+    "M07-LOCAL-CLEANUP-BATCH",
+    "M07-RECOGNITION-PUBLISH",
+    "M07-LOCAL-PROFILE-CHECKS"
   ],
   "inProgressTaskIds": [
+    "M07-PROTECTED-INTEGRATION",
     "M07-RESUMABLE-UPLOADS",
     "M07-DOCUMENTS",
     "M07-EXTRACTION",
     "M07-GROUNDING",
-    "M07-AUDIO-VIDEO",
-    "M07-RECOGNITION-PUBLISH"
+    "M07-AUDIO-VIDEO"
   ],
   "pendingTaskIds": [
     "M04-PROVIDER-EVALUATION",
@@ -155,18 +157,18 @@
   "blockedTaskIds": [],
   "latestLocalTestStatus": {
     "status": "passed",
-    "report": "docs/test-reports/M07_RECOGNITION_CHECKS.md",
-    "scope": "83 focused cases, 10 Chromium journeys, real scanner repeat and additional native speech journey. 21 native decoder tests. Local English drafts only.",
+    "report": "docs/test-reports/M07_PROFILE_CHECKS.md",
+    "scope": "836 backend and 35 browser cases. The subsequent 97 focused checks include 14 added profile cases. 21 local native tests, 11 real worker browser journeys and 17 calibration checks.",
     "negativeTestsPassed": 30
   },
   "latestAvailableCiStatus": {
     "status": "passed",
-    "commit": "fa7492edb1f59d34c33bd1c99283983764a7fc06",
-    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52979621574"
+    "commit": "71a5b87c279e4a9dcde1afc5adb0c72cf7648b0e",
+    "runUrl": "https://github.com/Wa-codefrop/competencyprep-ai/actions/runs/52981893099"
   },
-  "previousVerifiedCommit": "fa7492edb1f59d34c33bd1c99283983764a7fc06",
+  "previousVerifiedCommit": "71a5b87c279e4a9dcde1afc5adb0c72cf7648b0e",
   "latestVerifiedMilestoneTag": "milestone-03-complete",
-  "githubSynchronizationStatus": "Draft PR20. Media head fa7492e matched tree eedc7e72163ad28e2a1e11f5344f417f095099f6. Push 52979614528 and PR 52979621574 passed. Verify recognition after publishing.",
+  "githubSynchronizationStatus": "Recognition head 71a5b87 matched tree 64f694ba2fa1da1768cd4279a53fcb7050331e7b. Push 52981887358 and PR 52981893099 passed. Verify final profile checks, protected merge and resulting develop CI on PR20.",
   "issueReferences": [
     "https://github.com/Wa-codefrop/Full-stack-AI-powered-website/issues/1"
   ],
@@ -198,8 +200,8 @@
     "KI-013",
     "KI-014"
   ],
-  "recommendedNextAction": "Verify recognition CI on PR20. Review local format boundaries, accessibility and lifecycle evidence before protected M07 integration. Start M08 only from verified develop.",
-  "lastUpdateTimestamp": "2026-12-31T14:28:14.581192+00:00",
+  "recommendedNextAction": "Verify final profile checks on PR20. Complete protected M07 development integration and verify develop before M08. Keep deferred release gates, bounded profiles and longer transfers explicit.",
+  "lastUpdateTimestamp": "2026-12-31T14:38:22.597238+00:00",
   "featuresImplemented": [
     "Local Firebase registration/login/Google-provider emulation/email verification/password recovery/logout",
     "Owner-scoped persistent profile and recent-auth session revocation",

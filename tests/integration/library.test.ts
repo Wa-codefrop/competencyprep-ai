@@ -1,3 +1,9 @@
+import {
+  libraryFormat,
+  libraryPartBytes,
+  libraryTypes,
+  type LibraryFormat,
+} from '@competencyprep/contracts';
 import type { localRecognition } from '../../apps/api/src/library/recognition.js';
 import type { videoInspector } from '../../apps/api/src/library/video.js';
 import { mediaSamples } from '../fixtures/library-media.js';
@@ -61,6 +67,7 @@ const intent = (bytes: Buffer = sample): UploadIntent => ({
 const content = (bytes: Buffer = sample) => ({ base64: bytes.toString('base64') });
 function fixture(
   options: {
+    formats?: LibraryFormat[];
     allowanceBytes?: number;
     scan?: (bytes: Buffer) => Promise<void>;
     verified?: boolean;
@@ -92,15 +99,17 @@ function fixture(
       maxDocumentBytes: options.maxDocumentBytes ?? libraryDefaults.maxDocumentBytes,
       maxAudioBytes: options.maxAudioBytes ?? libraryDefaults.maxAudioBytes,
       maxVideoBytes: options.maxVideoBytes ?? libraryDefaults.maxVideoBytes,
-      formats: options.videoCheck
-        ? ['txt', 'mp4', 'webm', 'm4a']
-        : options.audioCheck
-          ? ['txt', 'wav', 'mp3', 'm4a']
-          : options.documents
-            ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
-            : options.imageCheck
-              ? ['txt', 'csv', 'png', 'jpeg', 'webp']
-              : libraryDefaults.formats,
+      formats:
+        options.formats ??
+        (options.videoCheck
+          ? ['txt', 'mp4', 'webm', 'm4a']
+          : options.audioCheck
+            ? ['txt', 'wav', 'mp3', 'm4a']
+            : options.documents
+              ? ['pdf', 'docx', 'pptx', 'xlsx', 'txt']
+              : options.imageCheck
+                ? ['txt', 'csv', 'png', 'jpeg', 'webp']
+                : libraryDefaults.formats),
       maxImageBytes: options.maxImageBytes ?? libraryDefaults.maxImageBytes,
     },
     options.imageCheck,
@@ -1635,4 +1644,113 @@ describe('verified private media delivery', () => {
     await expect(f.s.finish(f.uid, id, request.sha256)).rejects.toMatchObject({ status: 404 });
     expect((await bucket.getFiles({ prefix: 'users/' + f.uid + '/' }))[0]).toHaveLength(0);
   });
+});
+
+describe('private file lifecycle for each local profile', () => {
+  // Native format-specific decoder tests run separately. The scanner and
+  // inspector here must see the exact bytes that will be offered for download.
+  const samples = [
+    { name: 'Note.txt', mimeType: 'text/plain', buffer: sample },
+    { name: 'Table.csv', mimeType: 'text/csv', buffer: Buffer.from('Topic,Example\nQueue,FIFO') },
+    ...documentSamples,
+    ...imageSamples,
+    ...audioSamples,
+    ...mediaSamples,
+  ];
+  it.each(samples)(
+    'enforces the transfer and privacy rules for $mimeType',
+    async ({ name, buffer, mimeType }) => {
+      const format = libraryFormat(name)!;
+      expect(libraryTypes[format]).toBe(mimeType);
+      const payload = { ...intent(buffer), name, mime: libraryTypes[format] };
+      let scans = 0,
+        inspections = 0;
+      async function inspect(mime: string, bytes: Buffer) {
+        expect(mime).toBe(payload.mime);
+        expect(bytes.equals(buffer)).toBe(true);
+        inspections++;
+      }
+      const owner = fixture({
+        formats: [format],
+        allowanceBytes: buffer.length,
+        maxVideoBytes: 2097152,
+        scan: async (bytes) => {
+          expect(bytes.equals(buffer)).toBe(true);
+          scans++;
+        },
+        documents: async (mime, bytes) => {
+          await inspect(mime, bytes);
+          return {
+            lines: [{ text: 'Checked', source: 'Synthetic' }],
+            previewDigest: digest('Checked'),
+          };
+        },
+        imageCheck: inspect,
+        audioCheck: inspect,
+        videoCheck: inspect,
+      });
+      const other = fixture(),
+        id = randomUUID(),
+        path = '/files/' + id,
+        upload = '/files/upload-intents';
+      await owner
+        .call('post', upload, {
+          ...payload,
+          mime: mimeType === 'text/plain' ? 'text/csv' : 'text/plain',
+        })
+        .expect(400);
+      await owner.call('post', upload, { ...payload, bytes: 2097153 }).expect(400);
+      const invalid = Buffer.alloc(8),
+        rejected = randomUUID();
+      await owner
+        .call(
+          'post',
+          upload,
+          { ...payload, bytes: invalid.length, sha256: digest(invalid) },
+          rejected,
+        )
+        .expect(200);
+      await owner.call('post', '/files/' + rejected + '/complete', content(invalid)).expect(422);
+      expect(scans).toBe(0);
+      await owner.call('delete', '/files/' + rejected).expect(200);
+      await owner.call('post', upload, payload, id).expect(200);
+      await owner.call('post', upload, payload, randomUUID()).expect(429);
+      expect((await owner.s.list(owner.uid)).reservedBytes).toBe(buffer.length);
+      await owner.call('post', path + '/download', {}).expect(409);
+      await other.call('post', path + '/download', {}).expect(404);
+      // A retry of the same reservation returns its current offset. Files
+      // below the multipart threshold retry the complete body atomically.
+      if (buffer.length > libraryPartBytes) {
+        const part = (offset: number) => ({
+          offset,
+          sha256: payload.sha256,
+          ...content(buffer.subarray(offset, offset + libraryPartBytes)),
+        });
+        await owner.call('post', path + '/parts', part(0)).expect(200);
+        expect((await owner.s.list(owner.uid)).files[0]?.uploadedBytes).toBe(libraryPartBytes);
+        await owner.call('post', path + '/parts', part(0)).expect(200);
+        for (let offset = libraryPartBytes; offset < buffer.length; offset += libraryPartBytes)
+          await owner.call('post', path + '/parts', part(offset)).expect(200);
+        await owner.call('post', path + '/finish', { sha256: payload.sha256 }).expect(200);
+      } else {
+        await owner.call('post', upload, payload, id).expect(200);
+        await owner.call('post', path + '/complete', content(buffer)).expect(200);
+      }
+      expect(scans).toBe(1);
+      expect(inspections).toBe(mimeType.startsWith('text/') ? 0 : 1);
+      expect((await owner.s.list(owner.uid)).usedBytes).toBe(buffer.length);
+      await other.call('post', path + '/download', {}).expect(404);
+      await other.call('delete', path).expect(200);
+      const reply = await owner.call('post', path + '/download', {}).expect(200);
+      expect(reply.body.data).toEqual({ name, ...content(buffer) });
+      await owner.call('delete', path).expect(200);
+      await owner.call('post', path + '/download', {}).expect(404);
+      expect(await owner.s.list(owner.uid)).toMatchObject({
+        usedBytes: 0,
+        reservedBytes: 0,
+        files: [],
+      });
+      expect((await bucket.getFiles({ prefix: 'users/' + owner.uid + '/' }))[0]).toHaveLength(0);
+    },
+  );
 });

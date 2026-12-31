@@ -30,3 +30,10 @@ checked the source interval and withheld other lines, the raw video and the
 file name from the provider prompt. These checks do not establish human
 screen-reader usability, commercial scanner coverage, full lecture support,
 transcription accuracy, live provider quality or cloud lifecycle performance.
+
+## Remote verification
+
+The branch head 71a5b87c279e4a9dcde1afc5adb0c72cf7648b0e matched remote tree
+64f694ba2fa1da1768cd4279a53fcb7050331e7b. Push 52981887358 and required
+PR 52981893099 passed. The PR covered 836 backend tests, including 472 unit
+cases, 35 Chromium journeys and 17 separate calibration cases.

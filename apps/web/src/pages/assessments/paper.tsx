@@ -1,3 +1,4 @@
+import { NewSet, WorkedSolution } from './fresh-practice';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { AttemptView, CheckpointSessionView, AttemptAnswer } from '@competencyprep/contracts';
@@ -116,28 +117,69 @@ export function AssessmentAttemptPage() {
                   </li>
                 ))}
               </ul>
-              <h3>Strong and weak topics</h3>
-              <p>
-                Topics below 80% need more practice; this feedback is separate from the approved
-                mastery policy.
-              </p>
-              <ul>
-                {view.result!.objective.byTopic.map((t) => (
-                  <li key={t.id}>
-                    {t.id}: {t.percentage ?? 'Pending'}% ·{' '}
-                    {(t.percentage ?? 0) >= 80 ? 'Strong practice result' : 'Needs practice'}
-                  </li>
-                ))}
-              </ul>
+              {'practiceSelection' in view && view.practiceSelection ? (
+                <NewSet
+                  selection={view.practiceSelection}
+                  topics={view.result!.objective.byTopic.map((t) => {
+                    const question = view.questions.find((q) => q.topicId === t.id)!;
+                    const review = view.result!.questions.find((r) => r.questionId === question.id);
+                    return {
+                      id: t.id,
+                      percentage: t.percentage,
+                      courseId: question.courseId,
+                      name: review?.explanation?.split(' · ')[0] ?? t.id,
+                    };
+                  })}
+                />
+              ) : (
+                <>
+                  <h3>Strong and weak topics</h3>
+                  <p>
+                    Topics below 80% need more practice; this feedback is separate from the approved
+                    mastery policy.
+                  </p>
+                  <ul>
+                    {view.result!.objective.byTopic.map((t) => (
+                      <li key={t.id}>
+                        {t.id}: {t.percentage ?? 'Pending'}% ·{' '}
+                        {(t.percentage ?? 0) >= 80 ? 'Strong practice result' : 'Needs practice'}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </>
           )}
           {'pendingSubjectiveCount' in view.result! && view.result!.pendingSubjectiveCount > 0 && (
             <EvaluationPanel kind="practice" id={id} />
           )}
           <h2>Review your responses</h2>
+          {'practiceSource' in view && view.practiceSource && (
+            <label>
+              Show questions
+              <select
+                value={params.get('review') ?? 'all'}
+                onChange={(e) => setParams({ review: e.target.value }, { replace: true })}
+              >
+                <option value="all">All questions</option>
+                <option value="incorrect">Incorrect ({view.result!.objective.incorrect})</option>
+                <option value="unanswered">Unanswered ({view.result!.objective.unanswered})</option>
+                <option value="correct">Correct ({view.result!.objective.correct})</option>
+              </select>
+            </label>
+          )}
           {view.questions.map((q, i) => {
             const r = view.result!.questions.find((r) => r.questionId === q.id),
               a = view.answers.find((a) => a.questionId === q.id);
+            const filter = params.get('review');
+            if (
+              'practiceSource' in view &&
+              view.practiceSource &&
+              filter &&
+              ['correct', 'incorrect', 'unanswered'].includes(filter) &&
+              r?.outcome !== filter
+            )
+              return null;
             return (
               <section className="card" key={q.id}>
                 <h3 className="exam-text">
@@ -145,7 +187,7 @@ export function AssessmentAttemptPage() {
                 </h3>
                 <p className="exam-text">
                   Your response:{' '}
-                  {a
+                  {a && ('text' in a || a.selectedOptionIds.length > 0)
                     ? 'text' in a
                       ? a.text
                       : a.selectedOptionIds
@@ -170,7 +212,12 @@ export function AssessmentAttemptPage() {
                       .join(', ')}
                   </p>
                 )}
-                {r?.explanation && <p>{r.explanation}</p>}
+                {r?.explanation &&
+                  ('practiceSource' in view && view.practiceSource ? (
+                    <WorkedSolution explanation={r.explanation} />
+                  ) : (
+                    <p>{r.explanation}</p>
+                  ))}
                 <ReportForm
                   kind={kind === 'checkpoint' ? 'checkpoint' : 'practice'}
                   attemptId={id}

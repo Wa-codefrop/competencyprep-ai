@@ -1,3 +1,4 @@
+import { FreshPractice } from './fresh-practice';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -94,8 +95,7 @@ export function AssessmentsPage() {
       <p className="eyebrow">PRACTISE AND DEMONSTRATE</p>
       <h1>Assessments</h1>
       <p className="page-intro">
-        Take reviewed practice papers, demonstrate topic skills, or write a prompt under a separate
-        timer.
+        Build a fresh set, take a reviewed paper or practise writing a prompt.
       </p>
       <ErrorNotice
         error={
@@ -108,12 +108,14 @@ export function AssessmentsPage() {
           prompts.error
         }
       />
+      <FreshPractice />
       <div className="assessment-grid">
         <section className="card">
           <h2>Timed practice and mocks</h2>
           <p>
-            NSCT Part A uses 50–70 questions, 120 minutes and no negative marking. Historical mocks
-            use their separate 100-question subject allocation. Practice does not award mastery.
+            These fixed banks can repeat questions. NSCT Part A uses 50–70 questions, 120 minutes
+            and no negative marking. Historical mocks use their separate 100-question subject
+            allocation. Practice does not award mastery.
           </p>
           {banks.isPending ? (
             <p role="status">Loading reviewed banks…</p>

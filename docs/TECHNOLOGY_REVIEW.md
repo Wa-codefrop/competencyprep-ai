@@ -113,3 +113,101 @@ https://developers.openai.com/api/reference/resources/responses/methods/create,
 https://aistudio.google.com/api-reference/generate-content,
 https://platform.claude.com/docs/en/api/messages.
 Selected real provider/model/terms/usage evaluation remains mandatory in PROVIDER_EVALUATION.
+
+The M07 TXT and CSV pilot uses the pinned Firebase Admin SDK and Node built-ins. No new
+package or binary was installed. The local host has ClamAV 1.5.5 as a separate
+daemon. Its installed Debian copyright lists GPL-2 and an OpenSSL exception for
+specified components. The repository does not bundle or distribute that binary.
+The installed clamd manual describes the INSTREAM socket framing used by the
+adapter. Production scanner operations, signature currency and deployment license
+review remain unverified.
+
+## Local image inspector
+
+The optional M07 inspector uses existing host packages. No package was installed
+or redistributed. The local test host provided Python 3.14.4, Pillow
+12.1.1 (Debian package python3-pil 12.1.1-2ubuntu1.6), Bubblewrap
+0.11.1-1ubuntu0.3 and libseccomp2 2.6.0-2ubuntu5. Installed Debian copyright
+records list HPND for Pillow's main code, LGPL-2+ for Bubblewrap and LGPL-2.1
+for libseccomp. Python, JPEG, WebP and zlib components retain their respective
+licenses. This local experiment does not approve redistribution or deployment.
+The decoder requires Python 3.14 and Pillow 12.1.1. Recheck platform packages,
+security updates, codec dependencies and licenses before changing runtimes or
+devising a production image. No native dependency enters the web or API bundle.
+See IMAGE_INSPECTION for the tested environment and disabled-by-default policy.
+
+## Optional document extraction on the local Linux test host
+
+The same unprivileged supervisor uses Python 3.14.4, Bubblewrap and libseccomp
+as above. The disposable decoder resolves native symbols and codecs before
+enforcing syscall restrictions. It checks the Poppler 26.01.0 and defusedxml
+0.7.1 versions on the respective paths. The installed package records for
+the tested host list these components.
+
+| Host package | Installed build | Main license in installed copyright record |
+| --- | --- | --- |
+| libpoppler-glib8t64 | 26.01.0-2ubuntu0.3 | GPL-2 or GPL-3 for core code, with component-specific terms |
+| libglib2.0-0t64 | 2.88.0-1ubuntu0.1 | LGPL with component-specific terms |
+| python3-defusedxml | 0.7.1-3build1 | Python |
+| libexpat1 | 2.7.4-1ubuntu0.5 | MIT |
+| zlib1g | 1:1.3.dfsg+really1.3.1-1ubuntu3.2 | Zlib |
+| python3-openpyxl | 3.1.5+dfsg-3 | MIT, synthetic test generation only |
+
+No package installation, bundling or redistribution occurred. CI generates
+fixed documents with Python standard library modules. Native tests need the
+reviewed Linux runtime. Validate patched versions, platform isolation, licensing
+and obligations separately before any redistribution or production use.
+
+## Local short audio
+
+Python standard library byte and structure checks handle the narrow WAV
+profile. MP3 uses the preinstalled libmpg123-0t64 1.33.3-2 library in the
+disposable worker. Its installed copyright record lists LGPL-2.1. The worker
+checks version 1.33.3 before decoding. No binary was installed or bundled.
+Review patches, packaging and redistribution before deployment.
+
+## Local container media inspection
+
+The installed Ubuntu libavformat62, libavcodec62 and libavutil60 packages are
+7:8.0.1-3ubuntu2 on amd64. They report 62.3.100, 62.11.100 and 60.8.100
+respectively and GPL version 2 or later. The installed copyright record
+covers the GPL components and separate third-party terms. The matching
+libavformat-dev, libavcodec-dev and libavutil-dev packages supply build
+headers for this same distribution source and ABI. Use only headers matched
+to the installed package version and the distribution checksum. No runtime
+package replacement, static linking or redistribution. Limit the experiment
+to the disposable local worker. Keep production, native patch, codec and
+redistribution review open. The preinstalled GStreamer 1.28.2 plugins used
+to create local synthetic fixtures identify LGPL muxers and AAC, VP8 and
+Opus encoders and a BSD OpenH264 plugin. No runtime or encoder is bundled.
+
+## 2026-12-31 local dependency review
+
+The high-severity audit failed on js-yaml 4.3.2, tar 8.0.5 and ws 8.23.1.
+npm registry metadata identifies compatible corrections for the Node 24
+workspace. Limit js-yaml to the existing 4.x consumers and retain the
+separate 5.x tree. The tar override continues the existing KI-012 restriction
+on streamed node-gyp installs. Keep install scripts disabled.
+
+| Package | License | Compatibility decision |
+| --- | --- | --- |
+| js-yaml 4.3.3 | MIT | Same argparse 2 dependency, satisfies Firebase CLI and schema parser 4.x ranges |
+| tar 8.2.3 | BlueOak-1.0.0 | Existing major override, Node 22 or newer, rerun Firebase CLI checks |
+| ws 8.23.4 | MIT | Node 10 or newer, within CLI range, no optional native peer required |
+
+Reviewed optional recognition components from Ubuntu resolute packages
+using the package hashes in the system distribution index. The amd64
+builds match the local Linux worker. libtesseract5 5.5.0-1build1 and
+tesseract-ocr-eng 1:4.1.0-2build1 list Apache-2.0. libleptonica6 1.86.0-1
+has a BSD-style notice. PocketSphinx 5.0.4-3ubuntu1 lists BSD-2-Clause,
+Expat for jsmn and separate GPL packaging terms. Use an isolated local
+trial with the matching English data files. No system-wide installation,
+model distribution, private recording or production approval is included.
+
+The installed libswresample6 and checksum-verified libswresample-dev
+7:8.0.1-3ubuntu2 match the reviewed Ubuntu FFmpeg build. The package
+declares LGPL-2.1+ with additional component terms including GPL. Limit
+use to dynamic linking for local sample-rate conversion under the existing
+FFmpeg restrictions. The installed eSpeak NG 1.52.0 (GPL-3.0-or-later)
+can supply synthetic test speech locally. No executable, shared library,
+voice or model is redistributed.

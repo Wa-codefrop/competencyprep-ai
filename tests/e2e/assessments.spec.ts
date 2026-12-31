@@ -195,3 +195,76 @@ test('prompt phase preserves exact autosaved text and denies AI features until s
     page.getByRole('link', { name: 'View original feedback', exact: true }),
   ).toHaveAttribute('href', new URL(url).pathname);
 });
+
+test('fresh mock works without a connection and fresh concept sets regenerate after review', async ({
+  page,
+  request,
+}) => {
+  await prepare(page, request);
+  await page.goto('/assessments');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const start = page.getByRole('button', { name: 'Start 50-question mock' });
+  await expect(start).toBeEnabled();
+  await page.getByText('Optional AI study agent').click();
+  await page.getByLabel(/I agree to share my programme/).check();
+  await page.getByRole('button', { name: 'Suggest a study plan' }).click();
+  await expect(page.getByText(/You can still start the set without AI/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await start.click();
+  await expect(page.getByText(/Question 1 of 50/)).toBeVisible();
+  await expect(page.getByText('Worked solution')).toHaveCount(0);
+  await page.getByRole('radio').first().check();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
+  await expect(page.getByRole('heading', { name: 'Worked solution' })).toHaveCount(50);
+  await expect(page.getByText('Exam tip', { exact: true })).toHaveCount(50);
+  await page.getByLabel('Show questions').selectOption('unanswered');
+  await expect(page.getByRole('heading', { name: 'Worked solution' })).toHaveCount(49);
+  await expect(page.getByRole('button', { name: /Stack order · / })).toBeVisible();
+  await page.getByRole('link', { name: 'Change selection' }).click();
+  await page.getByRole('button', { name: 'One concept' }).click();
+  await page.getByLabel('Practice course').selectOption('data-structures');
+  await page.getByLabel('Practice concept').selectOption({ label: 'Stack order' });
+  await page.getByRole('button', { name: 'Start 10-question practice' }).click();
+  await expect(page.getByText(/Question 1 of 10/)).toBeVisible();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
+  await expect(page.getByRole('heading', { name: 'Worked solution' })).toHaveCount(10);
+  await expect(page.getByText(/Stack order · A stack/)).toHaveCount(10);
+  const first = await page.locator('h3.exam-text').allTextContents();
+  await page.getByRole('button', { name: 'Practise 10 new questions' }).click();
+  await expect(page.getByText(/Question 1 of 10/)).toBeVisible();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
+  await expect(page.getByRole('heading', { name: 'Worked solution' })).toHaveCount(10);
+  const second = await page.locator('h3.exam-text').allTextContents();
+  expect(first.some((t) => second.includes(t))).toBe(false);
+  await page.getByRole('button', { name: 'Stack order · 0%' }).click();
+  await expect(page.getByText(/Question 1 of 10/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('fresh AI plan needs consent and can be removed before starting', async ({
+  page,
+  request,
+}) => {
+  await prepare(page, request);
+  await connection(page);
+  await page.goto('/assessments');
+  await page.getByRole('button', { name: 'One course' }).click();
+  await page.getByText('Optional AI study agent').click();
+  const consent = page.getByLabel(/I agree to share my programme/);
+  const plan = page.getByRole('button', { name: 'Suggest a study plan' });
+  await expect(plan).toBeDisabled();
+  await consent.check();
+  await plan.click();
+  await expect(page.getByText(/Draw a small example/)).toBeVisible();
+  await expect(consent).not.toBeChecked();
+  await page.getByRole('button', { name: 'Remove AI plan' }).click();
+  await expect(page.getByText(/Draw a small example/)).toHaveCount(0);
+  await consent.check();
+  await plan.click();
+  await expect(page.getByText(/Draw a small example/)).toBeVisible();
+  const started = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith('/practice-sets'),
+  );
+  await page.getByRole('button', { name: 'Start 10-question practice' }).click();
+  expect((await started).postDataJSON().priorities).toEqual(['programming-fundamentals-t011']);
+  await expect(page.getByText(/Question 1 of 10/)).toBeVisible();
+});

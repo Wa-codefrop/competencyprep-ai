@@ -17,6 +17,7 @@ const labels: Record<StudyReminderKind, string> = {
   'missed-study': 'Missed study sessions',
   'roadmap-deadline': 'Roadmap deadlines',
   'learning-milestone': 'Learning milestones',
+  'storage-quota': 'Storage quota warnings',
 };
 const root = '/study-reminders';
 function Categories({ settings }: { settings: StudyReminderView }) {

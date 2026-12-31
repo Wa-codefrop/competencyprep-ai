@@ -1,7 +1,7 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Uploads are unavailable until the private library milestone is verified.
+    // Library objects are available only through the authenticated owner API.
     match /{object=**} { allow read, write: if false; }
   }
 }

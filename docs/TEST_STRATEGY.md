@@ -80,3 +80,34 @@ read acknowledgments, stale preferences and retained source IDs. Browser coverag
 includes mobile, reload, cancellation and keyboard-accessible regions. Analytics
 checks include real graded sources, moderation, separate civil days and 40,000
 logged sessions. See M06_REMINDER_CHECKS and M06_ANALYTICS_CHECKS for results.
+
+M07 uses synthetic owner accounts and content, isolated Storage and Firestore, real local ClamAV for an opt-in browser run, fixed document and image test sockets in CI, and a synthetic model for citation, consent and Part B checks. Keep real provider quality, scanner freshness and cloud security unverified until separately tested.
+
+For M07 document changes run both native suites from DOCUMENT_EXTRACTION.
+Repeat library.spec.ts with the fixed sockets and with ClamAV and the private
+supervisor. Test blank source positions, slide relationship order, sparse cells,
+malformed containers, size and expansion limits, worker errors, deletion during
+extraction, disabled formats, stale consent, unselected text and invented quotes.
+Record native and CI evidence separately in M07_DOCUMENT_CHECKS.
+
+## Fresh practice regression
+
+Exercise all programmes and concepts, independent arithmetic checks,
+mixed mock and drill rotation, replay, concurrent creation, corruption,
+owner isolation and AI-free fallback. Use synthetic plans for provider
+checks and verify mobile review filters and retries. See
+test-reports/FRESH_PRACTICE_CHECKS.md for the executed scope.
+
+## Short clips
+
+Run the library integration and browser suites with deterministic scanner
+fixtures. Independently run the real local decoder suite and repeat playback
+with the real scanner and supervisor. Keep CI and native results separate.
+See [media checks](test-reports/M07_MEDIA_CHECKS.md).
+
+## Recognition
+
+Use synthetic scanned pages, silent clips and fixed locally synthesized
+numbers. Check one-use consent, fresh preview digests, malformed speech
+times, quota charging, UI reset and exact source anchoring. Include the
+native speech journey on a host with reviewed assets. See M07_RECOGNITION_CHECKS.

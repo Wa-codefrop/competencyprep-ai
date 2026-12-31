@@ -1,3 +1,6 @@
+import type { AiJobs } from './ai/jobs.js';
+import { libraryRoutes } from './library/routes.js';
+import type { libraryService } from './library/service.js';
 import { studyReminderRoutes } from './reminders/routes.js';
 import type { studyReminderRepository } from './reminders/repository.js';
 import { performanceRoutes } from './analytics/routes.js';
@@ -76,6 +79,8 @@ type Dependencies = {
   roadmaps?: RoadmapService;
   memory?: MemoryService;
   revisionGenerations?: ReturnType<typeof revisionGenerationService>;
+  libraryJobs?: AiJobs | undefined;
+  library?: ReturnType<typeof libraryService> | undefined;
   studyReminders?: ReturnType<typeof studyReminderRepository>;
   performance?: ReturnType<typeof performanceService>;
   placement?: ReturnType<typeof placementService>;
@@ -104,6 +109,8 @@ export function createApp({
   memory,
   revision,
   placement,
+  libraryJobs,
+  library,
   studyReminders,
   performance,
   revisionGenerations,
@@ -233,6 +240,7 @@ export function createApp({
   if (revisionGenerations) protectedApi.use(revisionGenerationRoutes(revisionGenerations));
   if (revision) protectedApi.use(revisionRoutes(revision));
   if (placement) protectedApi.use(placementRoutes(placement));
+  if (library) protectedApi.use(libraryRoutes(library, libraryJobs));
   if (studyReminders) protectedApi.use(studyReminderRoutes(studyReminders));
   if (performance) protectedApi.use(performanceRoutes(performance));
   if (mistakes) protectedApi.use(mistakeRoutes(mistakes));

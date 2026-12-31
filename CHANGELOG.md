@@ -86,3 +86,22 @@
   graph revision used by concurrent context readers. Add private reports and deletion.
 - Real selected-provider quality/terms/usage and protected release gates remain open;
   no M04 completion tag, deployment, paid activation or M05 implementation.
+
+## Unreleased development through M07 — 2026-12-31
+
+- Integrated assessment attempts, NSCT Part A practice, separate prompt
+  writing and checkpoint evaluation into develop. Live model evaluation
+  and independent grading calibration remain open.
+- Integrated revision cards and notes, mistake review, placement practice,
+  private performance summaries and optional study reminders.
+- Added a private local library with folders, search, metadata, bookmarks,
+  quotas, resumable transfers, authenticated downloads and deletion.
+  Supported profiles cover TXT, CSV, PDF, DOCX, PPTX, XLSX, PNG, JPEG,
+  WebP, WAV, MP3, M4A, MP4 and WebM. Worker-backed profiles are opt-in.
+- Added source-checked study with explicit consent, local English OCR and
+  approximate speech timestamps for short clips. Verify draft text before use.
+- Added 50-question mocks and ten-question practice without a required AI
+  key. Shared owner history avoids reissuing used cases. Detailed review
+  includes explanations, distractors and tips. AI planning is optional.
+- Patched three high-severity dependency findings. Local native processing
+  requires reviewed assets outside Git. No deployment or release tag is included.

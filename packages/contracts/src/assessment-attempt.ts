@@ -1,3 +1,4 @@
+import { freshSetSchema } from './fresh-practice.js';
 import { z } from 'zod';
 import {
   assessmentCurriculumRefSchema,
@@ -121,6 +122,8 @@ export const attemptBlueprintSchema = z
   .strict();
 export const attemptStateSchema = z
   .object({
+    practiceSource: z.literal('nsct-exercises-v1').optional(),
+    practiceSelection: freshSetSchema.optional(),
     id: z.string().uuid(),
     bank: assessmentVersionRefSchema,
     curriculum: assessmentCurriculumRefSchema,

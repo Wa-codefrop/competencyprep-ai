@@ -1,6 +1,6 @@
 # Private storage and isolated file processing
 
-No uploads or converters are implemented. Original files use opaque keys
+M07 enables small UTF-8 TXT and CSV files in the local workspace. See DIGITAL_LIBRARY for the implemented checks. IMAGE_INSPECTION describes optional local PNG, JPEG and WebP validation. DOCUMENT_EXTRACTION describes the opt-in PDF and Office text profiles. MEDIA_INSPECTION and LOCAL_RECOGNITION describe short clips, OCR and speech drafts. Broader compatibility, conversion and cloud processing remain pending. Original files use opaque keys
 users/{uid}/originals/{fileId}/{objectId}; raw student filenames are metadata only.
 Separate quarantine, originals and temporary outputs in distinct buckets/prefixes with
 least-privilege identities. Deny public ACLs; short-lived download URLs (proposed 60 s)
@@ -49,3 +49,31 @@ terms. Do not silently select Ghostscript for proprietary distribution. PDF-to-D
 requires a separate accuracy/license decision; scanned pages may need OCR. No tool
 guarantees every conversion. Keep originals, warn about layout loss and label unsupported
 formats. Additional audio/video/spreadsheet operations remain planned and cost gated.
+
+## M07 local transport
+
+DIGITAL_LIBRARY documents the implemented TXT profile up to 256 KiB, the
+32 KiB CSV limit, optional images up to 256 KiB and generation-checked
+private quarantine.
+Parts use distinct object names with a Firestore lease before writing.
+The API assembles bounded plain text and image bytes. Image decoding
+runs only in the isolated worker. The larger planning limits above
+still require streaming, isolated extraction and separate deployment testing.
+Inventory uses metadata only and leaves unverified ownership untouched.
+
+## Optional local clip inspection
+
+Worker codes 10 through 12 select M4A, MP4 and WebM. The supervisor mounts
+the private native plug-in for these jobs only. The API accepts a complete
+OK verdict after scanning. See [media inspection](MEDIA_INSPECTION.md) for
+codec, decode budget and private delivery constraints.
+
+## Recognition profiles
+
+Code 13 validates the restricted scanned PDF profile. Code 14 preserves page
+order and runs OCR only for image pages lacking embedded text. Codes 15–19
+request speech from WAV, MP3, M4A, MP4 and WebM. The single-use sandbox
+preloads English resources before the syscall filter denies filesystem and
+socket access. OCR uses 384 MiB and two CPU seconds. Speech uses 512 MiB
+and four CPU seconds. The supervisor keeps the five-second wall limit.
+The output limit is 65,536 bytes. See LOCAL_RECOGNITION for setup.

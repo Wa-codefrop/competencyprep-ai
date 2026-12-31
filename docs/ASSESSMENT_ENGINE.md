@@ -52,3 +52,10 @@ an internal core: CHECKPOINT_GRADING.md. It verifies response/quote/version bind
 never writes scores or mastery. Student checkpoint issuance, approved policy persistence,
 evaluation orchestration, trusted M03 receipts and remediation/unlocks remain integration
 work; the existing practice result is not promoted to a trusted checkpoint.
+
+## Owner-requested fresh practice extension
+
+See [Fresh practice](FRESH_PRACTICE.md) for locally generated NSCT Part A
+mocks and drills. The generator uses the current blueprint and independent
+formula keys. Generated keys require a matching practice source. Published
+bank checks, diagnostic and checkpoint requirements remain in force.

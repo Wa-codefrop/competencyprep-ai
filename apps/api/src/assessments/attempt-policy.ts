@@ -132,6 +132,7 @@ export function gradeAttempt(state: AttemptState, keys: BankQuestion[]): Attempt
       key,
       { selectedOptionIds: selection },
       state.wrongAnswerPenaltyBps,
+      state.practiceSource,
     );
     for (const [map, id] of [
       [courses, question.courseId],

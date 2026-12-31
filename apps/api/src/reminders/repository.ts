@@ -33,7 +33,11 @@ const stateSchema = z
   .strict();
 type State = z.infer<typeof stateSchema>;
 const missing = () => new ApiError(404, 'NOT_FOUND', 'Schedule or reminder not found.');
-export function studyReminderRepository(db: Firestore, now = () => new Date()) {
+export function studyReminderRepository(
+  db: Firestore,
+  now = () => new Date(),
+  quotaWarning?: (tx: Transaction, uid: string, at: Date) => Promise<boolean>,
+) {
   const owner = (uid: string) => db.collection('users').doc(encodeURIComponent(uid));
   const ref = (uid: string) => owner(uid).collection('private').doc('studyReminders');
   async function access<T>(
@@ -133,7 +137,23 @@ export function studyReminderRepository(db: Firestore, now = () => new Date()) {
         const recent = s.sent.filter((item) => at.getTime() - Date.parse(item.at) < 14 * 24 * hour);
         const keys = new Set(recent.map((item) => item.key));
         const notices: StudyNotice[] = [];
-        for (const { key, ...candidate } of studyCandidates(at, zone, s.events, plan)) {
+        const candidates = studyCandidates(at, zone, s.events, plan);
+        if (
+          s.enabled.includes('storage-quota') &&
+          quotaWarning &&
+          !keys.has('storage-quota') &&
+          (await quotaWarning(tx, uid, at))
+        ) {
+          candidates.unshift({
+            key: 'storage-quota',
+            kind: 'storage-quota',
+            eventId: null,
+            date: day,
+            timeZone: zone,
+            title: 'Stored files and upload reservations used at least 80% of your allowance.',
+          });
+        }
+        for (const { key, ...candidate } of candidates) {
           if (keys.has(key) || !s.enabled.includes(candidate.kind)) continue;
           keys.add(key);
           recent.push({ key, at: at.toISOString() });

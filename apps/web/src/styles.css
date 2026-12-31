@@ -211,7 +211,6 @@ p {
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.15s;
 }
 .button:hover {
   text-decoration: none;
@@ -219,6 +218,8 @@ p {
 .button-primary {
   background: #4338ca;
   color: white;
+  /* Only the fixed primary palette can fade without crossing the text color. */
+  transition: background-color 0.15s;
 }
 .button-primary:hover {
   background: #3730a3;

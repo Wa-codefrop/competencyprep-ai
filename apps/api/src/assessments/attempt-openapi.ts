@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   attemptCreateSchema,
+  freshPlanSchema,
+  freshSetSchema,
   attemptSaveSchema,
   attemptSubmitSchema,
   attemptViewSchema,
@@ -44,6 +46,26 @@ const response = {
 };
 const body = (schema: object) => ({ required: true, content: { 'application/json': { schema } } });
 export const attemptOpenapiPaths = {
+  '/practice-sets': {
+    get: {
+      summary: 'List available course and concept selections',
+      responses: { '200': { description: 'NSCT practice catalogue' }, ...errors },
+    },
+    post: {
+      summary: 'Start a new 50-question NSCT mock or 10-question practice set without a provider',
+      parameters: [key],
+      requestBody: body(z.toJSONSchema(freshSetSchema)),
+      responses: { '201': response, '200': response, ...errors },
+    },
+  },
+  '/practice-sets/plan': {
+    post: {
+      summary: 'Request optional AI priorities for the selected concepts with consent',
+      parameters: [key],
+      requestBody: body(z.toJSONSchema(freshPlanSchema)),
+      responses: { '200': { description: 'Validated topic IDs and study guidance' }, ...errors },
+    },
+  },
   '/assessment-attempts': {
     post: {
       summary: 'Issue one owner-bound version-pinned practice attempt; verified email required',

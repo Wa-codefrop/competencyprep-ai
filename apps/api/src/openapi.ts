@@ -1,3 +1,4 @@
+import { libraryPaths } from './library/routes.js';
 import { placementOpenapiPaths } from './placement/openapi.js';
 import { evaluationOpenapiPaths } from './assessments/evaluation-openapi.js';
 import { revisionOpenapiPaths } from './revision/openapi.js';
@@ -63,6 +64,7 @@ export const openapi = {
     ...checkpointSessionOpenapiPaths,
     ...evaluationOpenapiPaths,
     ...revisionOpenapiPaths,
+    ...libraryPaths,
     ...placementOpenapiPaths,
     '/personal-performance': {
       get: {

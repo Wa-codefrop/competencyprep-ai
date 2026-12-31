@@ -15,8 +15,9 @@ flowchart TB
   Data --> Context[IN PROGRESS M04: private context / consent / quota / mentor]
   Context --> Gemini[LOCAL connections, roadmap advice, mentor/private cache; PENDING real-model evaluation]
   Graph --> Grade[IN PROGRESS M05: LOCAL implementation merged / full CI passed / offline calibration tool; actual pilot pending]
+  Grade --> Fresh[LOCAL fresh Part A mocks / ten-question drills / optional AI planning / worked review]
   Grade --> Revision[IN PROGRESS M06: LOCAL private revision accepted / LOCAL objective mistakes and generated materials accepted / LOCAL placement and analytics / LOCAL study reminders; ADR-013]
-  Policy --> Files[PENDING M07: private quarantine / Storage / metadata]
+  Policy --> Files[IN PROGRESS M07: private uploads, bounded playback, consented OCR and timed speech drafts]
   Files --> Worker[PENDING M08: queue / supervisor / restricted converter]
   Policy --> Events[PENDING M09: consented traffic / daily aggregates]
   Events --> Leads[PENDING: scoped lead management + consent]
@@ -107,3 +108,26 @@ Placement local acceptance passed 743 unique application cases. PLACEMENT_PREPAR
 describes the versioned bank, private interview drafts and submitted responses, and
 consented AI coaching through the shared provider job boundary. Read M06_PLACEMENT_CHECKS
 for the recorded results. Current GitHub metadata remains authoritative for publication.
+
+## M07 local private library
+
+The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
+inspection, retention, per-student usage and one-time study requests. See
+M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
+IMAGE_INSPECTION documents the isolated local static image worker.
+See M07_IMAGE_CHECKS for the verified theme repair and M07_TRANSFER_CHECKS
+for resumable TXT, transfer failure tests and inventory evidence.
+M07_RESUMABLE_IMAGE_CHECKS covers the opt-in image extension. See M07_DOCUMENT_CHECKS and M07_AUDIO_CHECKS. Longer clips and production lifecycle verification remain open.
+
+Read FRESH_PRACTICE and test-reports/FRESH_PRACTICE_CHECKS for the assessment extension after short audio.
+
+## M07 local clips
+
+MEDIA_INSPECTION covers format limits, the native plug-in, verified ranges and
+browser playback. M07_MEDIA_CHECKS records automated and native evidence.
+
+LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS cover the optional worker,
+student consent, recognition errors, pages, speech offsets and private study.
+
+M07_PROFILE_CHECKS maps every local profile to private transfer, cleanup,
+worker and consent evidence. Use PR20 and develop CI to verify integration.

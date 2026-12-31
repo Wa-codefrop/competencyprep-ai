@@ -257,3 +257,15 @@ M06 stores the owner schedule in users/{uid}/private/studyReminders. The transac
 also reads revisionWorkspace for the timezone and optionally the owner roadmap.
 The document has bounded preferences, schedules, retired IDs, delivery receipts and
 notices. See STUDY_REMINDERS for retention. Direct client writes and reads are denied.
+
+## Local library records
+
+users/{uid}/private/library contains bounded owner folders, metadata, file lifecycle,
+hashes, storage generations, upload leases and rolling usage timestamps.
+users/{uid}/libraryOperations/{id} retains an opaque creation receipt with the request
+digest. Private bytes use users/{uid}/originals/{fileId}/{objectId} in the Storage
+emulator. File and folder relationships and quota deltas are checked in transactions.
+users/{uid}/libraryMaintenance/pending holds only dueAt in epoch milliseconds.
+This queue is transactionally updated with the library and consumed by a bounded
+collection group query against the local emulator. See DIGITAL_LIBRARY for
+recovery and pending independent orphan reconciliation.

@@ -1,3 +1,7 @@
+import { freshSetSchema } from '@competencyprep/contracts';
+import { prepareFreshSet } from './practice/generator.js';
+import { practicePlan } from './practice/plan.js';
+import type { AiJobs } from '../ai/jobs.js';
 import { Buffer } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
@@ -18,8 +22,27 @@ export function assessmentAttemptService(
   repository: AttemptRepository,
   banks: AssessmentBankRepository,
   catalogue: CurriculumCatalogue,
+  jobs?: AiJobs,
 ) {
   return {
+    async plan(identity: Identity, body: unknown, key: unknown) {
+      return practicePlan(identity, body, key, jobs);
+    },
+    async fresh(identity: Identity, body: unknown, key: unknown) {
+      if (!identity.emailVerified)
+        throw new ApiError(403, 'EMAIL_UNVERIFIED', 'Verify your email before starting practice.');
+      const input = freshSetSchema.parse(body),
+        id = z.string().uuid().parse(key).toLowerCase();
+      const hash = attemptDigest(['fresh-v1', input]);
+      const prior = await repository.created(identity.uid, id, hash);
+      if (prior) return { created: false, attempt: prior };
+      // Reading an expired active paper finalizes it before the issuance transaction.
+      await repository.active(identity.uid);
+      const seed = randomBytes(32).toString('hex');
+      return repository.create(identity.uid, id, hash, (seen) =>
+        prepareFreshSet(input, seed, seen),
+      );
+    },
     async create(identity: Identity, body: unknown, key: unknown) {
       if (!identity.emailVerified)
         throw new ApiError(

@@ -14,6 +14,7 @@ export const bankQuestionSchema = z
     explanation: z.string().trim().min(1).max(6000),
     review: z.discriminatedUnion('status', [
       z.object({ status: z.literal('draft') }).strict(),
+      z.object({ status: z.literal('generated'), source: z.literal('nsct-exercises-v1') }).strict(),
       z
         .object({
           status: z.literal('published'),
@@ -62,13 +63,15 @@ export function gradeObjective(
   input: unknown,
   submitted: unknown,
   wrongAnswerPenaltyBps = 0,
+  practiceSource?: 'nsct-exercises-v1',
 ): {
   outcome: 'correct' | 'incorrect' | 'unanswered';
   earnedUnits: number;
   possibleUnits: number;
 } {
   const bank = bankQuestionSchema.parse(input);
-  if (bank.review.status !== 'published') throw new Error('Unreviewed question cannot be graded.');
+  if (bank.review.status !== (practiceSource ? 'generated' : 'published'))
+    throw new Error('Unreviewed question cannot be graded.');
   const answer = objectiveAnswerSchema.parse(submitted);
   const penalty = z.number().int().min(0).max(10000).parse(wrongAnswerPenaltyBps);
   const options = new Set(bank.question.options.map((option) => option.id));

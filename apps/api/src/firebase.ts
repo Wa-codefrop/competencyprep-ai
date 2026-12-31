@@ -1,3 +1,15 @@
+import { localRecognition } from './library/recognition.js';
+import { videoInspector } from './library/video.js';
+import { audioInspector } from './library/audio.js';
+import { documentExtractor } from './library/documents.js';
+import { libraryInventory } from './library/inventory.js';
+import { imageInspector } from './library/images.js';
+import { libraryMaintenance } from './library/maintenance.js';
+import { getStorage } from 'firebase-admin/storage';
+import { libraryRepository } from './library/repository.js';
+import { privateObjects } from './library/objects.js';
+import { localTextScan } from './library/inspection.js';
+import { libraryService } from './library/service.js';
 import { studyReminderRepository } from './reminders/repository.js';
 import { performanceSources } from './analytics/source.js';
 import { performanceService } from './analytics/service.js';
@@ -58,6 +70,7 @@ export function firebaseServices(config: AppConfig) {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = config.FIREBASE_AUTH_EMULATOR_HOST;
     process.env.FIRESTORE_EMULATOR_HOST = config.FIRESTORE_EMULATOR_HOST;
     process.env.FIREBASE_STORAGE_EMULATOR_HOST = config.FIREBASE_STORAGE_EMULATOR_HOST;
+    process.env.STORAGE_EMULATOR_HOST = 'http://' + config.FIREBASE_STORAGE_EMULATOR_HOST;
   }
   const app =
     getApps().find((a) => a.name === config.FIREBASE_PROJECT_ID) ??
@@ -164,6 +177,7 @@ export function firebaseServices(config: AppConfig) {
     attemptRepository(db),
     assessmentBankStore,
     catalogue,
+    jobs,
   );
   const memory = memoryService(memoryRepository(db), catalogue);
   const checkpointSessions = checkpointSessionService(
@@ -217,6 +231,60 @@ export function firebaseServices(config: AppConfig) {
     enabled:
       config.AI_MENTOR_ENABLED === undefined ? config.local : config.AI_MENTOR_ENABLED === 'true',
   });
+  const libraryStore = libraryRepository(db);
+  const libraryPolicy = {
+    formats: [
+      ...config.LIBRARY_TEXT_FORMATS,
+      ...(config.LIBRARY_IMAGE_FORMATS ?? []),
+      ...(config.LIBRARY_VIDEO_FORMATS ?? []),
+      ...(config.LIBRARY_AUDIO_FORMATS ?? []),
+      ...(config.LIBRARY_DOCUMENT_FORMATS ?? []),
+    ],
+    maxDocumentBytes: config.LIBRARY_MAX_DOCUMENT_BYTES,
+    maxAudioBytes: config.LIBRARY_MAX_AUDIO_BYTES,
+    maxVideoBytes: config.LIBRARY_MAX_VIDEO_BYTES,
+    maxImageBytes: config.LIBRARY_MAX_IMAGE_BYTES,
+    allowanceBytes: config.LIBRARY_ALLOWANCE_BYTES,
+    maxFileBytes: config.LIBRARY_MAX_TEXT_BYTES,
+    dailyLimit: config.LIBRARY_DAILY_UPLOADS,
+    scanLimit: config.LIBRARY_DAILY_SCANS,
+  };
+  const libraryBucket = config.local
+    ? getStorage(app).bucket(config.FIREBASE_PROJECT_ID + '.appspot.com')
+    : undefined;
+  const library = libraryBucket
+    ? libraryService(
+        libraryStore,
+        privateObjects(libraryBucket),
+        config.APP_ENV === 'test' && process.env.LIBRARY_TEST_SOCKET
+          ? (bytes) => localTextScan(bytes, process.env.LIBRARY_TEST_SOCKET)
+          : localTextScan,
+        libraryPolicy,
+        config.LIBRARY_IMAGE_SOCKET ? imageInspector(config.LIBRARY_IMAGE_SOCKET) : undefined,
+        config.LIBRARY_DOCUMENT_SOCKET
+          ? documentExtractor(config.LIBRARY_DOCUMENT_SOCKET)
+          : undefined,
+        config.LIBRARY_AUDIO_SOCKET ? audioInspector(config.LIBRARY_AUDIO_SOCKET) : undefined,
+        config.LIBRARY_VIDEO_SOCKET ? videoInspector(config.LIBRARY_VIDEO_SOCKET) : undefined,
+        localRecognition({
+          pdf: config.LIBRARY_OCR_ENABLED === 'true' ? config.LIBRARY_DOCUMENT_SOCKET : undefined,
+          audio:
+            config.LIBRARY_TRANSCRIPTION_ENABLED === 'true'
+              ? config.LIBRARY_AUDIO_SOCKET
+              : undefined,
+          video:
+            config.LIBRARY_TRANSCRIPTION_ENABLED === 'true'
+              ? config.LIBRARY_VIDEO_SOCKET
+              : undefined,
+        }),
+      )
+    : undefined;
+  const cleanup =
+    library &&
+    libraryMaintenance(db, async (uid) => {
+      await library.list(uid, true);
+    });
+  const inventory = libraryBucket && libraryInventory(libraryBucket, libraryStore);
   const revision = revisionService(
     revisionRepository(db),
     undefined,
@@ -237,7 +305,23 @@ export function firebaseServices(config: AppConfig) {
     roadmaps,
     mentor,
     revision,
-    studyReminders: studyReminderRepository(db),
+    libraryJobs: config.local ? jobs : undefined,
+    library,
+    sweepLibrary:
+      cleanup && inventory
+        ? async () => {
+            const due = await cleanup();
+            const orphans = await inventory();
+            return { processed: due.processed, failed: due.failed + orphans.failed };
+          }
+        : undefined,
+    studyReminders: studyReminderRepository(
+      db,
+      undefined,
+      config.local
+        ? (tx, uid, at) => libraryStore.quotaWarning(tx, uid, at, libraryPolicy)
+        : undefined,
+    ),
     performance: performanceService({
       memory,
       roadmaps,

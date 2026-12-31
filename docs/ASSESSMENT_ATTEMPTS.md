@@ -69,10 +69,11 @@ null and masteryAwarded is false. No M03 trusted evidence, unlock or Part B resu
 | Owner-scoped storage below users/{uid} | Role |
 |---|---|
 | assessmentAttempts/{id} | Public-to-owner paper/state and private integrity/create hashes; server mutations only |
-| assessmentAttemptKeys/{id} | Separate seed and reviewed key snapshot; never directly returned |
+| assessmentAttemptKeys/{id} | Separate seed and published or generated key snapshot; never directly returned |
 | assessmentAttemptResults/{id} | Immutable backend result and submission binding; owner review DTO only after submission |
 | assessmentAttempts/{id}/operations/{uuid} | Action/content replay binding; no response text |
 | assessmentAttempts/{id}/events/{revision} | Lifecycle action/revision/logical time only; no answers/prompts/keys |
+| private/practiceRotation | At most 5,000 normalized problem digests across fresh attempts, bound to owner and quota. The array is exempted from indexing in source. |
 | private/assessmentAttemptQuota | At most one active attempt and 100 saved attempts, including completed history |
 
 A maximum 1000 saved changes bounds each attempt; final submission remains available.
@@ -85,3 +86,8 @@ fails closed. No version deletion, score setter, impersonation or code execution
 
 Tests and exact limitations: test-reports/M05_ATTEMPT_CHECKS.md. Remaining full scope:
 M05_IMPLEMENTATION_PLAN.md. API keys/live model tests remain deferred under owner ADR-010.
+
+Fresh attempts enter through /practice-sets. Their source, priorities and
+selection are immutable with the issued paper. All fresh modes share one
+transactional reservation history. Reviewed bank replays are separate.
+See FRESH_PRACTICE.md for boundaries and duration.

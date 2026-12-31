@@ -812,3 +812,156 @@ journeys (756 distinct application cases across the full and focused runs). The 
 The new study check verifies opt-in, event creation, persistence across reload,
 duplicate prevention, acknowledgment and removal. Mobile dark-mode layout and axe
 passed. The new analytics journey also passed after the date and keyboard fixes.
+
+## M06 integration and M07 development base
+
+PR18 merged into protected develop at 1cb78464a81bc6c108dfe033ed150e4f744809d0.
+The merge parents were 39da9cf and cd6acb0. The published head and merge match
+tree d37e62260d9c5cac4f82c6d7f33138e721ec81f4. Push CI 50879069765, required
+PR CI 50879079038 and develop CI 50880593696 passed. The PR verified 733 backend
+cases, 23 Chromium journeys and 17 separate offline calibration cases in one run.
+The implementation is integrated. M04 live evaluation, M05 human and live calibration
+and release closure through M06 remain open. No release or completion tag was issued.
+ADR-013 allows M07 development from this verified integration.
+
+## M07 local private library
+
+The verified M06 merge 1cb7846 is the base. DIGITAL_LIBRARY describes text upload,
+inspection, retention, per-student usage and one-time study requests. See
+M07_TEXT_LIBRARY_CHECKS for the test scope and the version-aware pagination fix.
+Binary uploads, complex file workers and full lifecycle verification remain open.
+
+The initial full regression passed 760 backend cases and 24 Chromium journeys.
+After CSV and automatic cleanup, 43 focused library cases passed. The updated
+mixed upload journey passed with local ClamAV. The offline calibration suite
+passed 17 cases. Verify the complete combined regression against the exact
+branch commit on GitHub.
+
+## M07 static image support
+
+[PR20](https://github.com/Wa-codefrop/competencyprep-ai/pull/20) is the open
+M07 draft. The TXT and CSV checkpoint 756dde6 passed push run 51112323817 and
+PR run 51112401035 with 776 backend cases, 24 Chromium journeys and 17 offline
+calibration tests. The static image extension adds private PNG, JPEG and WebP
+inspection, preview and filtering. Images require an explicitly configured
+local supervisor. Text AI does not receive images. See IMAGE_INSPECTION and
+M07_IMAGE_CHECKS for limits and evidence. All 48 focused library cases, six
+native tests and two Chromium journeys passed locally with synthetic data.
+The browser checks passed with real ClamAV and the isolated worker as well as
+the CI fixtures. Check GitHub for the latest image branch commit and CI.
+The working folder was recovered after an interrupted test. The original local
+Git metadata and branches are preserved. All 446 tracked and pending source
+files matched the recovery checkout when development resumed. A failed trace
+write during the interruption was rerun successfully. Keep ordinary test runs
+isolated from development services.
+
+## 2026-12-23 — M07 theme change regression
+
+The image branch 890931b passed push CI but failed PR20 run 51115360438. A
+150 ms background transition temporarily reduced text contrast. Keep the
+primary hover effect and change the theme-dependent palette atomically. The
+new regression and unchanged axe checks passed twice. See M07_IMAGE_CHECKS.
+The next transfer work uses separate private objects for verified parts.
+
+## 2026-12-23 — M07 verified image repair and resumable TXT
+
+The 9e64009 repair matched remote tree 5a8314f and passed both GitHub runs.
+PR20 is still a draft. The transfer implementation uses unique private 32 KiB
+parts and owner transactions after the native emulator experiment described
+in M07_IMPLEMENTATION_PLAN. It resumes TXT up to 256 KiB and handles orphaned
+late writes by checking the inventory against private receipts and metadata.
+Larger reads use bounded generation-specific ranges after observing SDK stream
+warnings. M07_TRANSFER_CHECKS records checks and limitations. Other formats,
+large media and release gates remain open.
+
+## 2026-12-23 — M07 verified transfer and optional image extension
+
+Both CI runs on e30b8f6 passed 790 backend and 26 Chromium cases. The
+published tree and links are in M07_TRANSFER_CHECKS. Reuse the tested part
+protocol for PNG, JPEG and WebP only with a configured matching inspector.
+The 32 KiB image default, four-megapixel and side limits, scan and decode
+order, owner check and AI exclusion still apply. See M07_RESUMABLE_IMAGE_CHECKS.
+
+Separate synthetic Office feasibility trials passed 25 DOCX and 12 XLSX
+checks on the local host. The experiments in .local/diagnostics/m07-office-trials-e30b8f6
+are optional, untracked and separate from the app. See draft PR20 for
+their limits. Neither format is enabled. Continue with a reviewed worker
+and broader writer compatibility tests before exposing either format.
+
+## 2026-12-24 — M07 local document profiles
+
+Verified the prior image checkpoint 7545b6f against the remote tree and both
+CI runs. Added opt-in PDF, DOCX, PPTX and XLSX text previews. A shared private
+socket supervisor gives every job a new restricted process. The API checks
+original bytes, validates worker output and recomputes the source digest before
+sharing selected lines. Only the API attaches location labels. See
+DOCUMENT_EXTRACTION and M07_DOCUMENT_CHECKS. Use the committed synthetic samples
+and native suites in workers/files for repeatable tests. The earlier isolated
+experiments are superseded. No new packages, production deployment or live AI
+calls. Keep M07 open for the remaining scope in NEXT_ACTIONS.
+
+## 2026-12-30 — M07 short audio
+
+Verified both document runs and resumed the interrupted opt-in WAV and MP3
+work in the Desktop checkout. The original scratch directory did not survive
+the interruption. Use the tracked worker and tests in AUDIO_INSPECTION.
+The owner prioritizes fresh mocks and section practice after this change.
+
+## 2026-12-30 — Fresh assessment extension
+
+Audio commit 15e3d5cc1075488f9609a977c99f53b8244f74c6 matched remote tree
+e09918dc33072c72990380ea95b229b8c57567d2 on draft PR20. Push run 52599259237
+and PR run 52599268341 passed. The latter recorded 803 backend cases including
+450 unit cases, 30 Chromium journeys and 17 calibration-tool checks.
+
+The owner requested independent MCQ generation next. The new path on
+/assessments shares a private reservation history across fresh papers.
+Its optional planner can recommend concepts. It has no control over questions,
+weights, keys or scores. Read FRESH_PRACTICE before expanding the inventory.
+The qualitative cases are finite and the ten-question drills use a 15-minute
+practice timer. Reviewed fixed-bank retakes keep their earlier semantics.
+Continue M07 under ADR-013. There has been no live provider call or deployment.
+
+## 2026-12-31
+
+Fresh practice head 92eb371 passed push 52612729937 and PR 52612743061.
+
+## Bounded audio and video
+
+The optional local worker now checks M4A, MP4 and WebM. The owner can resume
+an upload, play a short clip using authenticated byte ranges, download it
+or delete it. Browser playback buffers the complete clip. See MEDIA_INSPECTION
+and test-reports/M07_MEDIA_CHECKS for configuration and evidence.
+M07 remains open for OCR, transcription, accessibility, longer transfers
+and lifecycle verification.
+
+Reinstall from the patched lockfile with scripts disabled. The high audit gate passes. One low and eight moderate findings remain.
+
+## 2026-12-31 — Recognition and lifecycle checks
+
+Media head fa7492e passed push 52979614528 and PR 52979621574.
+
+## Optional English recognition
+
+The local worker can read up to three scanned pages in a supported PDF
+and transcribe 0.5 to 15 seconds of continuous English speech. The student
+chooses when to process a file and separately authorizes any provider call.
+Drafts carry page numbers or approximate time intervals. The server rechecks
+the lines and locations before sharing selected text. Synthetic speech tests
+revealed word errors. See LOCAL_RECOGNITION and M07_RECOGNITION_CHECKS.
+
+Review the bounded local profiles, larger transfers, lifecycle, accessibility
+and production limitations before release. No live provider was contacted.
+
+Run browser journeys separately from workspace builds. Concurrent compilation triggered a Vite reload in the first combined run. Four repeated speech trials passed with the revised worker CPU limit. Cleanup drained twelve expired reservations and preserved one active reservation.
+
+## 2026-12-31 — Local M07 verification
+
+
+All fourteen file profiles passed the owner, transfer and deletion checks.
+The focused run passed 97 tests. Recognition commit 71a5b87 passed GitHub
+push 52981887358 and PR 52981893099 with 836 backend cases, 35 browser
+journeys and 17 separate calibration checks. See test-reports/M07_PROFILE_CHECKS
+for the limits, individual reports and native evidence. PR20 targets protected
+develop. Verify the final commit and the resulting merge before starting M08.
+ADR-013 preserves all open release gates.

@@ -215,6 +215,7 @@ async function fixture(verified = true, capabilities: string[] = []) {
       clock = new Date(clock.getTime() + ms);
     },
     create,
+    post,
     get,
     save,
     submit,
@@ -822,5 +823,86 @@ describe('owner-bound timed attempts and immutable submission', () => {
         await assertFails(getDoc(doc(context.firestore(), path)));
         await assertFails(setDoc(doc(context.firestore(), path), { score: 100 }));
       }
+  });
+});
+
+describe('fresh MCQ attempts', () => {
+  const path = '/practice-sets',
+    mock = { programme: 'CS', scope: 'mock' };
+  const section = { programme: 'CS', scope: 'course', courseId: 'data-structures' };
+  it('issues without a connection, keeps keys private and rotates across practice and mocks after submission', async () => {
+    const f = await fixture(),
+      other = await fixture();
+    const catalogueResponse = await f.get(path).expect(200);
+    expect(catalogueResponse.body.data).toHaveLength(40);
+    const id = randomUUID();
+    const first = (await f.post(path, mock, id).expect(201)).body.data as AttemptView;
+    expect(first.questions).toHaveLength(50);
+    expect(first.result).toBeNull();
+    expect(JSON.stringify(first)).not.toMatch(
+      /correctOptionIds|explanation|reviewerUid|rotationHash/,
+    );
+    const replay = await f.post(path, mock, id, f.replica()).expect(200);
+    expect(replay.body.data.questions).toEqual(first.questions);
+    expect(replay.body.data.deadlineAt).toBe(first.deadlineAt);
+    await f.post(path, section, id).expect(409);
+    await f.post(path, section).expect(409);
+    await other.get('/assessment-attempts/' + id).expect(404);
+    const keyData = (
+      await db.doc('users/' + f.owner.uid + '/assessmentAttemptKeys/' + id).get()
+    ).data()!.keys;
+    const result = (
+      await f
+        .submit(id, {
+          expectedRevision: 0,
+          answers: [{ questionId: first.questions[0]!.id, selectedOptionIds: keyData[0].key }],
+        })
+        .expect(200)
+    ).body.data.result;
+    expect(result.objective).toMatchObject({ correct: 1, unanswered: 49, percentage: 2 });
+    expect(
+      result.questions.every(
+        (q: { explanation: string }) => q.explanation.split('\n\n').length === 4,
+      ),
+    ).toBe(true);
+    const second = (await f.post(path, section, randomUUID(), f.replica()).expect(201)).body
+      .data as AttemptView;
+    expect(second.questions).toHaveLength(10);
+    expect(second.questions.every((q) => q.courseId === 'data-structures')).toBe(true);
+    await f.submit(second.id, { expectedRevision: 0 }).expect(200);
+    const third = (await f.post(path, mock).expect(201)).body.data as AttemptView;
+    expect(
+      new Set([...first.questions, ...second.questions, ...third.questions].map((q) => q.id)).size,
+    ).toBe(110);
+    expect(
+      (await db.doc('users/' + f.owner.uid + '/private/practiceRotation').get()).data()!.seen,
+    ).toHaveLength(110);
+  });
+  it('serializes concurrent starts and refuses to silently reset a corrupted rotation', async () => {
+    const f = await fixture();
+    const attempts = await Promise.all([
+      f.post(path, section),
+      f.post(path, section, randomUUID(), f.replica()),
+    ]);
+    expect(attempts.map((a) => a.status).sort()).toEqual([201, 409]);
+    const id = attempts.find((a) => a.status === 201)!.body.data.id;
+    await f.submit(id, { expectedRevision: 0 }).expect(200);
+    const rotation = db.doc('users/' + f.owner.uid + '/private/practiceRotation');
+    expect((await rotation.get()).data()!.seen).toHaveLength(10);
+    await rotation.set({ seen: [] });
+    await f.post(path, mock).expect(503);
+  });
+  it('requires verified ownership and explicit AI consent, and can still start after AI is unavailable', async () => {
+    const unverified = await fixture(false),
+      f = await fixture();
+    await unverified.post(path, mock).expect(403);
+    await unverified
+      .post(path + '/plan', { ...mock, goal: 'Fundamentals', aiConsent: true })
+      .expect(403);
+    await f.post(path + '/plan', { ...mock, goal: 'Fundamentals' }).expect(400);
+    await f.post(path + '/plan', { ...mock, goal: 'Fundamentals', aiConsent: true }).expect(409);
+    await f.post(path, { ...mock, ownerUid: f.owner.uid }).expect(400);
+    await f.post(path, { ...mock, priorities: ['other'] }).expect(400);
+    await f.post(path, { ...mock, scope: 'domain' }).expect(201);
   });
 });
